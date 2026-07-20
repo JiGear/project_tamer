@@ -1,0 +1,12 @@
+# Unreal Engine 생성 폴더 (커밋 불필요, 열 때 자동 생성됨)
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+*.sln
+*.VC.db
+*.opensdf
+*.opendb
+*.sdf
