@@ -1,0 +1,33 @@
+# Temporary Directives (TTL register)
+
+Live register of user-issued temporary directives. NOT append-only: an
+entry is REMOVED when it expires (retirement gets a one-line note in
+`DECISIONS.md`). Read at session start; report active entries alongside the
+cursor; the orchestrator injects relevant entries into every dispatch
+binding. Expiry is evaluated at session start and at cycle boundaries
+(integration/cleanup) — an in-flight unit finishes under the directive it
+started with. A directive never bypasses owner gates on its own and never
+grants remote/CI/push/PR/tag/release/visibility/credential/destructive
+authority by itself.
+
+Entry format:
+
+```
+## TD-<nnn> — <one-line directive>
+- issued: <YYYY-MM-DD>
+- scope: <what it overrides/affects; which milestones/repos/stages>
+- expires: <YYYY-MM-DD | end of cycle <id> | this session (<date>) | condition: <text>>
+- on-expiry: revert to <recorded default>; <cleanup action if any>
+```
+
+Worked example (illustration only, not active):
+
+```
+## TD-000 — Run CI locally except critical jobs (GitHub Actions quota)
+- issued: 2026-07-17
+- scope: all milestones; replaces remote CI gate runs with local gates
+- expires: 2026-07-31
+- on-expiry: revert to the recorded CI policy; note retirement in DECISIONS.md
+```
+
+No active directives.

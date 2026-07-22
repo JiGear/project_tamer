@@ -1,0 +1,20 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(node:*)",
+      "Bash(git:*)",
+      "Bash(npm test:*)",
+      "Bash(mkdir:*)",
+      "PowerShell(node:*)",
+      "PowerShell(git:*)",
+      "PowerShell(npm test:*)",
+      "PowerShell(New-Item:*)",
+      "PowerShell(Get-Content:*)",
+      "PowerShell(Set-Location:*)"
+    ]
+  },
+  "env": {
+    "CODEX_HOME": "C:\\Users\\wlghd\\.codex-companions\\project_Tamer"
+  }
+}
