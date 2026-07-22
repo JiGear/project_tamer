@@ -10,3 +10,21 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+### Unreal Engine generated output
+Unreal/Binaries/
+Unreal/Build/
+Unreal/DerivedDataCache/
+Unreal/Intermediate/
+Unreal/Saved/
+Unreal/.vs/
+Unreal/*.sln
+
+### Per-user editor content
+Unreal/Content/Developers/
+Unreal/Content/Collections/
+
+### Large third-party packs (D-0009; do not add without an LFS decision)
+Unreal/Content/Paragon*/
+Unreal/Content/Megascans/
+Unreal/Content/MSPresets/

@@ -30,4 +30,8 @@ Worked example (illustration only, not active):
 - on-expiry: revert to the recorded CI policy; note retirement in DECISIONS.md
 ```
 
-No active directives.
+## TD-001 — Stop dependent progress at incomplete human work
+- issued: 2026-07-22
+- scope: this full development cycle; when required Blueprint/editor/PIE work by the owner is incomplete, stop only the dependent path and ask the owner to finish it; independent required features, documentation, and preparation may continue
+- expires: end of the current full development cycle
+- on-expiry: revert to the default no-mid-run-approval execution policy; remove this entry and append a retirement note to `DECISIONS.md`

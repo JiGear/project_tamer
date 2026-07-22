@@ -41,3 +41,30 @@ ALL product authoring (C++), design, review.** Therefore:
 Docs convention for this project: human-facing guides in `docs/plan/` are
 written in **Korean** (per user); Codex-facing C++ orders stay in English.
 Milestone specs live as drafts in `docs/plan/` (course-map + spec-M0-M1..M5).
+
+## D-0009 (2026-07-22) — Blueprint/Behavior Tree learning direction
+
+The owner selected all recommended options in the upfront planning QA:
+
+1. Use a **Blueprint-first hybrid**: implement and learn systems in Blueprint
+   first, adding C++ only when reuse, maintainability, or performance provides a
+   concrete reason.
+2. Author Behavior Tree Tasks, Services, and Decorators in Blueprint first;
+   selectively migrate proven nodes to C++ later.
+3. Start with the current UE 5.8 template character and build movement/AI before
+   adding Paragon assets or GAS.
+4. Track owner-authored BP/BT/BB/maps and Config; exclude generated data and
+   large third-party asset packs from normal Git history (use LFS only after an
+   explicit later decision).
+
+This supersedes the C++-first sequencing assumptions in the draft `docs/plan/`
+specs. Those files are reference material until rewritten; formal execution
+authority lives in `docs/milestones/` and `ROADMAP.md`.
+
+## D-0010 (2026-07-22) — Unreal project folder and project name
+
+The owner replaced the Intro to Unreal template project with a new Blueprint
+project at `Unreal/Unreal.uproject`. The filesystem project root and `.uproject`
+name are therefore `Unreal`; the game/product concept remains Tamer, and
+owner-authored assets continue under `/Game/Tamer/**`. This supersedes the
+earlier `Tamer/Tamer.uproject` path assumption.
