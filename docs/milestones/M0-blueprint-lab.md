@@ -45,3 +45,11 @@ every following Behavior Tree exercise.
 - The owner then replaced the Intro to Unreal project. Current verified asset:
   `Unreal/Content/Tamer/maps/L_TamerLab.umap` (13,372 bytes, 2026-07-22
   16:58:30 KST). This supersedes the earlier path/size evidence.
+- 2026-07-23 session evidence:
+  - `Get-Item Unreal\Content\Tamer\maps\L_TamerLab.umap` → 46,799 bytes,
+    modified 2026-07-23 00:24:19 KST.
+  - `rg 'MapCheck:' Unreal\Saved\Logs\Unreal.log` → three map checks, each
+    reporting zero errors and zero warnings.
+  - PIE log count → three matched starts/stops at 00:21-00:23 KST.
+  - Blocking evidence: the PIE log repeatedly reports `Unable to find
+    RecastNavMesh instance`; the green NavMesh human check remains pending.

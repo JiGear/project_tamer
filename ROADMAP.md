@@ -8,11 +8,16 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
-- **Next action:** M0 owner gate — make the empty map visible, replace the
-  accidental TriggerBox with PlayerStart, and verify movement in PIE in
-  `L_TamerLab`, then confirm the template pawn can move for 10 seconds in PIE.
-  Independent work may continue under TD-001, but NavMesh/M1 do not begin until
-  this gate is confirmed.
+- **Next action:** M3 (barrier) is IN PROGRESS. Party/command Blueprint
+  components are authored (`BPC_Party`, `BPC_Command`, `E_TamerCommand`); the
+  owner has PIE-verified the detect→chase→melee-attack loop (M1–M2). Remaining
+  M3 owner work, each with a `[사람·PIE]` check: defeat flow (`WBP_Defeat` +
+  GameMode `EndRun`), 8s revive VFX/flow, command input wiring (Q/E/R instant),
+  and the enemy trainer-aggro tension. No UI/Widget assets exist yet — that is
+  the first M3 gap.
+- Residual M0 hardening (non-blocking): the latest log reports no persistent
+  `RecastNavMesh` instance; add/size a `NavMeshBoundsVolume` in `L_TamerLab`
+  and confirm green coverage (`P`) so chase MoveTo stays reliable.
 - Open decisions at start target: 0 (pre-answer everything in
   `DECISIONS.md` during PLANNING).
 
@@ -20,10 +25,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 | ID | Title | Depends on | Complexity | Status |
 |---|---|---|---|---|
-| M0 | Blueprint lab baseline | — | simple | IN PROGRESS |
-| M1 | First Behavior Tree: detect, chase, idle | M0 | simple | PLANNED |
-| M2 | Allied/hostile teams and attack loop | M1 | complex | PLANNED |
-| M3 | Trainer commands and three-creature party | M2 | complex | PLANNED |
+| M0 | Blueprint lab baseline | — | simple | DONE (NavMesh hardening residual) |
+| M1 | First Behavior Tree: detect, chase, idle | M0 | simple | DONE (PIE-verified) |
+| M2 | Allied/hostile teams and attack loop | M1 | complex | DONE (attack loop PIE-verified) |
+| M3 | Trainer commands and three-creature party | M2 | complex | IN PROGRESS (party built; UI/revive/aggro pending) |
 | M4 | Enemy variants, boss, and waves | M3 | complex | PLANNED |
 | M5 | UI, feedback, tuning, and playable slice | M4 | complex | PLANNED |
 

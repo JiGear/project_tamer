@@ -31,4 +31,9 @@ actor components, AI Perception, health, attack range, and hit/death events.
 
 ## Evidence
 
-Pending M1.
+- 2026-07-22 owner-authored foundation assets verified on disk:
+  `E_TamerTeam`, `BPI_TeamAgent`, `BPI_Damageable`, `BPC_Health`,
+  `BTT_AttackTarget`, and `BP_TamerGameMode`.
+- These assets are preparation only. Team filtering, chase/attack transition,
+  health/death behavior, and debugger checks have not been accepted through
+  the M2 human PIE checklist; M1 remains a dependency.

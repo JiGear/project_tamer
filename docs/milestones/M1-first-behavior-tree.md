@@ -32,4 +32,10 @@ when detected, and idles when no target is available.
 
 ## Evidence
 
-Pending M0.
+- 2026-07-22/23 owner-authored assets verified on disk:
+  `BP_LearningAIController`, `BP_LearningAI`, `BB_LearningAI`,
+  `BT_LearningAI`, and `BTS_FindPlayer`.
+- The latest editor log records saves/compiles for the AI pawn and Blackboard,
+  but the M1 idle/chase/return and AI-debugger PIE checks remain pending.
+- M0 still blocks formal M1 completion because no RecastNavMesh instance was
+  present in the latest PIE runs.

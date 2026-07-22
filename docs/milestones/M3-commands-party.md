@@ -32,4 +32,13 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
 
 ## Evidence
 
-Pending M2.
+- 2026-07-22/23 owner-authored foundation assets verified on disk:
+  `E_TamerCommand`, `BP_Trainer`, `BPC_Party`, and `BPC_Command`.
+- Three latest PIE starts each emitted `[BPC_Party] 1`, `2`, and `3`, showing
+  three registered entries during startup.
+- `BPC_Command` had missing Blackboard `Key Name` compiler errors at
+  00:52-00:53 KST. Later compiles at 00:54, 00:55, and 00:57 emitted no
+  further compiler-error lines, followed by a final save at 00:59:10. A fresh
+  compile and the Free Hunt / Attack Target / Follow PIE checks remain pending.
+- This is early implementation evidence, not completion; M2 remains a
+  dependency.
