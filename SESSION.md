@@ -9,19 +9,19 @@
 - Owner PIE confirmation (2026-07-23): the detect→chase→melee-attack loop runs
   in PIE, so M1 and M2 are owner-verified DONE. Development has reached the M3
   barrier (party composition built). The earlier M0-stage handoff was stale.
-- M0 is functionally DONE with one residual hardening item: the current
+- M0 is functionally DONE with one non-blocking residual hardening item: the current
   `L_TamerLab.umap` is 46,799 bytes and the 2026-07-23 editor log records three
   clean map checks plus three PIE sessions, but PIE still reports no
   `RecastNavMesh` instance — add/size a `NavMeshBoundsVolume` so chase MoveTo
-  stays reliable. This residual is now a blocking prerequisite for M3-4C
-  movement PIE.
-- The owner created 16 Tamer assets through Blueprint-first work:
+  stays reliable. M3-4C movement PIE subsequently passed, so this remains a
+  hardening check rather than a current blocker.
+- The owner created at least 17 Tamer assets through Blueprint-first work:
   - M1 foundation: learning AI pawn/controller, Blackboard, Behavior Tree, and
     find-player service.
   - M2 foundation: team enum/interface, damage interface, health component,
     attack task, and Tamer game mode.
   - M3 foundation: command enum, trainer Blueprint, party component, and
-    command component.
+    command component; M3-4C added `BTT_ReturnToFreeHunt`.
 - PIE emitted `[BPC_Party] 1`, `2`, and `3` in each of the three latest runs,
   which is evidence that three party entries were registered. It is not yet
   evidence for the full M3 command/party DoD.
@@ -32,47 +32,39 @@
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
   saved at 00:59:10.
-- Evidence-backed flow cursor: **M3-4B is owner-accepted for progression under
-  D-0013; M3-4C is active**. `E_TamerCommand`, Blackboard
+- Evidence-backed flow cursor: **M3-4C is owner-PIE/debugger-verified complete;
+  M3-4D-1 is next**. `E_TamerCommand`, Blackboard
   `CommandState`/`CommandTarget`, party registration, and
   `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
   screenshots show the party loop, controller/Blackboard access, and enum/object
   writes. Supplemental 4B runtime validation was explicitly waived only for
-  this transition; this is not the final M3 PIE sign-off. `BT_LearningAI` and
-  `BTS_FindPlayer` have now been updated and saved for M3-4C.
-- M3-4C authored evidence (2026-07-23): `BTS_FindPlayer` contains
-  `CommandStateKey`, `CommandTargetKey`, enum switching, command-target object
-  reads, target writes, and Follow clearing. `BT_LearningAI` contains exclusive
-  `CommandState == Follow`, `AttackTarget`, and `FreeHunt` branches. Trainer
-  runtime hostile discovery plus Q AttackTarget, E Follow, and R manual
-  FreeHunt input invocation are now owner-authored; D-0014 automatic return
-  plus the three command PIE checks remain.
-- M3-4C PIE evidence (2026-07-24): the owner confirmed that pressing E makes
-  all three allied `BP_LearningAI` actors follow the trainer. The delivery bug
-  was an early `Return Node` inside `BPC_Command.IssueCommand`'s
-  `For Each Loop with Break`; moving return to the loop's `Completed` path
-  allowed all three party members to receive the command. Follow completion
-  back to FreeHunt and autonomous FreeHunt target selection remain pending.
-- The owner then confirmed that the revised FreeHunt interface-based candidate
-  search produces allied attacks in PIE. FreeHunt autonomous target acquisition
-  therefore passes; Follow completion back to FreeHunt and Q AttackTarget
-  behavior remain pending.
-- The owner subsequently confirmed that all three allies reach the trainer
-  after E and then automatically resume hostile combat without R. Follow
-  completion and its D-0014 return-to-FreeHunt path therefore pass. Q
-  AttackTarget plus target-death/invalid return remain.
+  that transition; it did not waive the later M3-4C runtime checks, which now
+  pass.
+- M3-4C authored evidence: `BTS_FindPlayer` owns the command-key switch,
+  interface-based opposite-team/radius target search, and stale-key cleanup;
+  `BT_LearningAI` owns exclusive Follow, AttackTarget, and FreeHunt branches;
+  `BTT_ReturnToFreeHunt` handles Follow completion; and `BP_Trainer` invokes
+  Q/E/R commands.
+- M3-4C owner PIE/debugger evidence (2026-07-24): E reaches all three allies;
+  FreeHunt acquires/attacks the hostile; arriving at the trainer resumes
+  FreeHunt without R; Q interrupts Follow for all three allies; and target
+  death leaves `TargetActor=None`, `CommandTarget=None`, and
+  `CommandState=FreeHunt`. The fallback `Wait` is expected when no hostile
+  remains. **M3-4C is complete.**
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
-  `day-02-2026-07-23.md`.
+  `day-03-2026-07-24.md`.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
 
 ## Next Product Action
 
-- M1 and M2 are owner-PIE-confirmed done. Continue **M3-4C**:
-  1. Run the remaining `[사람·PIE]` Attack Target check.
-  2. Verify D-0014 invalid/dead AttackTarget automatically returns to FreeHunt.
-- After M3-4C passes, continue the party death/revive and feedback items. Do not
-  jump to `WBP_Defeat` before the command-aware service/BT dependency.
+- M1, M2, and M3-4C are owner-PIE-confirmed. Continue **M3-4D**:
+  1. Inspect the existing `BPC_Health` death contract.
+  2. Add allied down-state and timed revive without duplicating party entries.
+  3. Add simple command/death/revive feedback and run the remaining M3 PIE gate.
+- Estimated M3-4D functional-skeleton time: 55–70 minutes across six
+  verification-sized chunks; allow 80–90 minutes if Blueprint type/event
+  corrections are needed.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 
@@ -94,3 +86,6 @@
 - `BTS_FindPlayer` saved at 16:19:09 and `BT_LearningAI` at 17:00:53 KST.
   Binary strings confirm the command keys, enum branches, Blackboard
   read/write operations, and all three Behavior Tree command conditions.
+- 2026-07-24 owner PIE/debugger evidence supersedes binary-only inference:
+  FreeHunt, party-wide E Follow, automatic Follow completion, party-wide Q
+  AttackTarget, and dead-target cleanup all pass.
