@@ -68,3 +68,68 @@ project at `Unreal/Unreal.uproject`. The filesystem project root and `.uproject`
 name are therefore `Unreal`; the game/product concept remains Tamer, and
 owner-authored assets continue under `/Game/Tamer/**`. This supersedes the
 earlier `Tamer/Tamer.uproject` path assumption.
+
+## D-0011 (2026-07-23) — Evidence-backed daily development journal
+
+Permanent owner instruction. Maintain a project development journal so future
+AI sessions can distinguish what happened on each workday, resume at the exact
+milestone/flow boundary, and later reuse verified material in a portfolio.
+
+1. `docs/devlog/README.md` is the journal index and format contract. Entries use
+   `docs/devlog/day-<NN>-YYYY-MM-DD.md`, where `NN` increments on each KST
+   calendar date when product development work is performed. Cross-midnight
+   work records actual timestamps and may note that it belongs to one continuous
+   work session.
+2. At session start, read the latest entry and cross-check its cursor against
+   `SESSION.md`, `ROADMAP.md`, the active milestone file, filesystem timestamps,
+   and available editor/build/PIE logs. Evidence wins over stale summaries;
+   correct every conflicting cursor before continuing.
+3. At every session handoff and execution-cycle boundary, record: day/date,
+   milestone and flow range, completed work, verification evidence, incomplete
+   or residual work, the exact next flow, and portfolio candidates (problem,
+   implementation, result, learning, and screenshots still needed).
+4. Distinguish `authored`, `compile-clean`, and `owner PIE-verified`. Never mark
+   a milestone or flow done merely because an asset exists or an AI remembers
+   it; apply the milestone's actual gates.
+5. Host PC, BIOS, driver, and blue-screen troubleshooting is excluded from this
+   product journal and portfolio notes unless it directly changes product
+   behavior/build and the owner explicitly asks to include it.
+6. Portfolio candidates may be transformed into portfolio copy later, but they
+   remain evidence notes until the owner reviews material intended for public
+   use.
+
+## D-0012 (2026-07-23) — Node-and-pin-level Unreal Editor guidance
+
+Permanent owner instruction. Human-facing Unreal Editor guidance must be
+actionable without guessing:
+
+1. Begin every asset operation with its Unreal Content Browser path
+   (`/Game/...`) and equivalent repository path.
+2. For BP/BT/BB graph work, identify the exact source node and pin, instruct the
+   owner to drag from that pin, give the literal search text, identify the exact
+   result type to select, and name the destination pin. Include required
+   Details-panel values.
+3. When multiple results share a display name (for example `Move To`), identify
+   the correct one by node owner/type/category, icon or context, and pin
+   signature; mention the likely wrong alternatives.
+4. Present only the next verification-sized chunk in Korean. Put an
+   uninterrupted `작업 과정` first so the owner can follow it without reading
+   explanations. Put rationale and the meaning of the created nodes afterward
+   under `방금 만든 내용`; keep warnings/alternatives in a separate `주의점`.
+   Default order: `경로 → 작업 과정 → 방금 만든 내용 → 주의점(필요 시) →
+   완료 화면`. Review the owner's result or screenshot before giving the next
+   dependent chunk.
+5. Never claim unseen Blueprint wiring from an asset name, timestamp, or binary
+   string. Keep authored, graph-inspected, compile-clean, and owner PIE-verified
+   states separate.
+6. Write explanations in Korean, but keep Unreal assets, editor menus, nodes,
+   pins, search strings, and Details fields in the exact English displayed by
+   the owner's editor. Do not translate labels the owner must search or match.
+
+## D-0013 (2026-07-23) — M3-4B supplemental verification waived once
+
+The owner supplied screenshots of the `BPC_Command.IssueCommand` party loop and
+Blackboard enum/object writes, judged it working, and instructed the session to
+skip the remaining supplemental M3-4B verification and proceed directly to
+M3-4C. This one-transition override is consumed immediately and does not waive
+the M3 completion PIE gates or future verification by default.

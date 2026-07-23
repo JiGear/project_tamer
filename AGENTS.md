@@ -56,9 +56,14 @@ Both Claude Code and Codex sessions follow it. `CLAUDE.md` only points here.
 
 Read in order: `SESSION.md`, the temporary-directives register
 `DIRECTIVES.md` (apply active entries, retire expired ones), the
-`ROADMAP.md` cursor, the tail of append-only `DECISIONS.md`, and any active
-plan under `docs/milestones/`. Report active directives alongside the
-cursor. Then answer the user in Korean.
+`ROADMAP.md` cursor, the tail of append-only `DECISIONS.md`,
+`docs/devlog/README.md` plus the latest development-journal entry, and any
+active plan under `docs/milestones/`. Cross-check the latest journal cursor
+against the roadmap, session handoff, milestone evidence, and available
+asset/log evidence; when they conflict, correct the stale document from
+evidence rather than carrying its memory forward. Report the current
+`Day N`, milestone/flow cursor, and active directives together. Then answer
+the user in Korean.
 
 ## Temporary Directives (TTL)
 
@@ -144,8 +149,9 @@ DAG allows). Each coordinator works in an isolated worktree and branch:
 full gate (the Unreal compile gate, see Gates) after each merge, and only then marks the milestone
 done in `ROADMAP.md`.
 
-**5. REPORT.** Update `SESSION.md` (state handoff) and append evidence to the
-milestone plan: commands, exit codes, head SHAs, attempt timeline.
+**5. REPORT.** Update `SESSION.md` (state handoff), update the current
+`docs/devlog/` daily entry under D-0011, and append evidence to the milestone
+plan: commands, exit codes, head SHAs, attempt timeline.
 
 **6. CLEANUP (session-end, user-gated, mandatory).** Runs when the
 session's assigned work is complete (every requested milestone integrated)
@@ -263,6 +269,35 @@ Never place a Codex agent inside the coordination spine on a Claude entry.
   every DoD item — never because the harness ran.
 - Commits never carry `Co-Authored-By` / AI-authorship trailers, in any role.
   This overrides any harness default; do not re-derive it per milestone (F5).
+
+## Human Unreal Editor Guidance
+
+Apply D-0012 whenever the owner must edit a Blueprint, Behavior Tree,
+Blackboard, map, widget, input asset, or other Unreal Editor asset.
+
+- Guide only the next unfinished verification-sized chunk; wait for the
+  owner's result or screenshot before advancing along its dependent path.
+- Start with both the Unreal Content Browser path (`/Game/...`) and the
+  equivalent repository path.
+- Write explanatory prose in Korean, but name Unreal assets, editor menus,
+  nodes, pins, search strings, and Details fields exactly as the owner's editor
+  displays them: in English. Do not translate searchable editor labels.
+- Give literal UI navigation and graph construction: source node and pin,
+  drag direction, search text, the exact result to select, destination pin,
+  and required Details values.
+- If search results have duplicate display names, identify the correct node by
+  owner/type/category, icon or context, pin signature, and explicitly name
+  common wrong alternatives.
+- State the expected visual/runtime result and the screenshot/log region needed
+  for review. Never infer hidden Blueprint wiring from asset existence or a
+  binary-string match.
+- Put an uninterrupted, copy-followable `작업 과정` first. Do not interleave
+  rationale, node-identification theory, alternatives, warnings, or expected
+  results between its numbered actions. After the process, add a separate
+  `방금 만든 내용` section, followed only when needed by `주의점` and
+  `완료 화면`.
+- Use Korean `경로 → 작업 과정 → 방금 만든 내용 → 주의점(필요 시) →
+  완료 화면` structure for owner-facing editor instructions.
 
 ## Gates
 

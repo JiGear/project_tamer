@@ -27,21 +27,33 @@
 - `BPC_Command` produced missing Blackboard `Key Name` compiler errors during
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
-  saved at 00:59:10. A fresh editor compile and PIE command test remain needed.
+  saved at 00:59:10.
+- Evidence-backed flow cursor: **M3-4B is owner-accepted for progression under
+  D-0013; M3-4C is active**. `E_TamerCommand`, Blackboard
+  `CommandState`/`CommandTarget`, party registration, and
+  `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
+  screenshots show the party loop, controller/Blackboard access, and enum/object
+  writes. Supplemental 4B runtime validation was explicitly waived only for
+  this transition; this is not the final M3 PIE sign-off. `BT_LearningAI` and
+  `BTS_FindPlayer` predate the command keys and are the active M3-4C work.
+- Daily continuity is recorded in `docs/devlog/`; the latest entry is
+  `day-02-2026-07-23.md`.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
 
 ## Next Product Action
 
-- M1 and M2 are owner-PIE-confirmed done. The active work is finishing the M3
-  barrier. Remaining M3 owner items, each ending in a `[사람·PIE]` check:
-  1. Defeat flow: create `WBP_Defeat` (no UI/Widget assets exist yet) and wire
-     GameMode `EndRun(false)` on trainer HP 0.
-  2. 8s revive: dead party monster disables, then revives near the trainer with
-     placeholder VFX; expose `ReviveSeconds` for feel tuning.
-  3. Command wiring: Q/E/R instant command input (attack / regroup / mark) with
-     zero cast delay; confirm the party snaps to the marked/lock-on target.
-  4. Enemy trainer-aggro: an enemy occasionally targets the trainer for tension.
+- M1 and M2 are owner-PIE-confirmed done. Continue **M3-4C**:
+  1. In `BTS_FindPlayer`, branch on `CommandState`; preserve
+     `CommandTarget` for commanded attack, do not overwrite command intent
+     during Follow, and perform autonomous hostile selection only in Free Hunt.
+  2. In `BT_LearningAI`, add high-priority Follow and commanded Attack Target
+     branches, and configure Observer Aborts so a new command interrupts the
+     autonomous branch.
+  3. Compile/save the changed assets, then run `[사람·PIE]` checks for Free
+     Hunt, Attack Target, and Follow.
+- After M3-4C passes, continue the party death/revive and feedback items. Do not
+  jump to `WBP_Defeat` before the command-aware service/BT dependency.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 
@@ -60,3 +72,5 @@
   functionally done but carries this NavMesh hardening item as residual.
 - The authoritative asset/log inventory and archive evidence for this work
   session is recorded in the M0-M3 milestone evidence sections.
+- `BT_LearningAI` and `BTS_FindPlayer` asset timestamps precede the command
+  enum/Blackboard-key additions; therefore they cannot satisfy M3-4C yet.
