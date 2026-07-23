@@ -125,6 +125,11 @@ actionable without guessing:
 6. Write explanations in Korean, but keep Unreal assets, editor menus, nodes,
    pins, search strings, and Details fields in the exact English displayed by
    the owner's editor. Do not translate labels the owner must search or match.
+7. Before giving `World Outliner` or `Instance Editable` instructions, verify
+   whether the Actor is level-placed or runtime-spawned. A GameMode
+   `Default Pawn` or other spawned Actor receives references at runtime through
+   spawn parameters, BeginPlay discovery, or its runtime owner; do not instruct
+   the owner to edit an instance that does not exist before PIE.
 
 ## D-0013 (2026-07-23) — M3-4B supplemental verification waived once
 
@@ -133,3 +138,18 @@ Blackboard enum/object writes, judged it working, and instructed the session to
 skip the remaining supplemental M3-4B verification and proceed directly to
 M3-4C. This one-transition override is consumed immediately and does not waive
 the M3 completion PIE gates or future verification by default.
+
+## D-0014 (2026-07-23) — Commands automatically return to FreeHunt
+
+Owner gameplay decision. `FreeHunt` is the persistent default state;
+`Follow` and `AttackTarget` are one-shot overrides:
+
+1. When Follow's Move To reaches the trainer successfully, set
+   `CommandState = FreeHunt` and clear `CommandTarget`.
+2. When an AttackTarget actor dies, becomes invalid, or is otherwise
+   unavailable, set `CommandState = FreeHunt` and clear both `CommandTarget`
+   and stale `TargetActor`.
+3. Keep the R input as a manual cancel/reset to FreeHunt; automatic completion
+   means the owner normally does not need to press it.
+4. Automatic return must preserve immediate command response and must not
+   duplicate party membership or restart the Behavior Tree.

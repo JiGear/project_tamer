@@ -13,7 +13,8 @@
   `L_TamerLab.umap` is 46,799 bytes and the 2026-07-23 editor log records three
   clean map checks plus three PIE sessions, but PIE still reports no
   `RecastNavMesh` instance — add/size a `NavMeshBoundsVolume` so chase MoveTo
-  stays reliable.
+  stays reliable. This residual is now a blocking prerequisite for M3-4C
+  movement PIE.
 - The owner created 16 Tamer assets through Blueprint-first work:
   - M1 foundation: learning AI pawn/controller, Blackboard, Behavior Tree, and
     find-player service.
@@ -24,6 +25,9 @@
 - PIE emitted `[BPC_Party] 1`, `2`, and `3` in each of the three latest runs,
   which is evidence that three party entries were registered. It is not yet
   evidence for the full M3 command/party DoD.
+- `BPC_Party` contains actor discovery/registration but no SpawnActor path.
+  The party members are level-placed `BP_LearningAI` actors registered at
+  BeginPlay; guidance must not describe them as runtime-spawned.
 - `BPC_Command` produced missing Blackboard `Key Name` compiler errors during
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
@@ -35,7 +39,28 @@
   screenshots show the party loop, controller/Blackboard access, and enum/object
   writes. Supplemental 4B runtime validation was explicitly waived only for
   this transition; this is not the final M3 PIE sign-off. `BT_LearningAI` and
-  `BTS_FindPlayer` predate the command keys and are the active M3-4C work.
+  `BTS_FindPlayer` have now been updated and saved for M3-4C.
+- M3-4C authored evidence (2026-07-23): `BTS_FindPlayer` contains
+  `CommandStateKey`, `CommandTargetKey`, enum switching, command-target object
+  reads, target writes, and Follow clearing. `BT_LearningAI` contains exclusive
+  `CommandState == Follow`, `AttackTarget`, and `FreeHunt` branches. Trainer
+  runtime hostile discovery plus Q AttackTarget, E Follow, and R manual
+  FreeHunt input invocation are now owner-authored; D-0014 automatic return
+  plus the three command PIE checks remain.
+- M3-4C PIE evidence (2026-07-24): the owner confirmed that pressing E makes
+  all three allied `BP_LearningAI` actors follow the trainer. The delivery bug
+  was an early `Return Node` inside `BPC_Command.IssueCommand`'s
+  `For Each Loop with Break`; moving return to the loop's `Completed` path
+  allowed all three party members to receive the command. Follow completion
+  back to FreeHunt and autonomous FreeHunt target selection remain pending.
+- The owner then confirmed that the revised FreeHunt interface-based candidate
+  search produces allied attacks in PIE. FreeHunt autonomous target acquisition
+  therefore passes; Follow completion back to FreeHunt and Q AttackTarget
+  behavior remain pending.
+- The owner subsequently confirmed that all three allies reach the trainer
+  after E and then automatically resume hostile combat without R. Follow
+  completion and its D-0014 return-to-FreeHunt path therefore pass. Q
+  AttackTarget plus target-death/invalid return remain.
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
   `day-02-2026-07-23.md`.
 - Active directive TD-001: stop only dependent paths at incomplete owner
@@ -44,14 +69,8 @@
 ## Next Product Action
 
 - M1 and M2 are owner-PIE-confirmed done. Continue **M3-4C**:
-  1. In `BTS_FindPlayer`, branch on `CommandState`; preserve
-     `CommandTarget` for commanded attack, do not overwrite command intent
-     during Follow, and perform autonomous hostile selection only in Free Hunt.
-  2. In `BT_LearningAI`, add high-priority Follow and commanded Attack Target
-     branches, and configure Observer Aborts so a new command interrupts the
-     autonomous branch.
-  3. Compile/save the changed assets, then run `[사람·PIE]` checks for Free
-     Hunt, Attack Target, and Follow.
+  1. Run the remaining `[사람·PIE]` Attack Target check.
+  2. Verify D-0014 invalid/dead AttackTarget automatically returns to FreeHunt.
 - After M3-4C passes, continue the party death/revive and feedback items. Do not
   jump to `WBP_Defeat` before the command-aware service/BT dependency.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
@@ -72,5 +91,6 @@
   functionally done but carries this NavMesh hardening item as residual.
 - The authoritative asset/log inventory and archive evidence for this work
   session is recorded in the M0-M3 milestone evidence sections.
-- `BT_LearningAI` and `BTS_FindPlayer` asset timestamps precede the command
-  enum/Blackboard-key additions; therefore they cannot satisfy M3-4C yet.
+- `BTS_FindPlayer` saved at 16:19:09 and `BT_LearningAI` at 17:00:53 KST.
+  Binary strings confirm the command keys, enum branches, Blackboard
+  read/write operations, and all three Behavior Tree command conditions.

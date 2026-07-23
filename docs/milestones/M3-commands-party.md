@@ -29,7 +29,10 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
   progression under D-0013; final M3 PIE gate remains.**
 - **M3-4C — command-aware behavior:** update `BTS_FindPlayer` and
   `BT_LearningAI` so Follow and commanded Attack Target interrupt Free Hunt.
-  **Exact next flow.**
+  **Graphs and Q/E/R input authored; E Follow delivery is owner-PIE-confirmed
+  for all three allies, and autonomous FreeHunt attack is owner-PIE-confirmed.
+  Follow completion automatically resumes FreeHunt without R. AttackTarget PIE
+  and its invalid/dead-target automatic return are next.**
 - **M3-4D — party availability/feedback:** death, timed revive, and command
   feedback after M3-4C PIE verification.
 
@@ -63,8 +66,26 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
   Blackboard lookup, and enum/object write nodes, judged the flow working, and
   explicitly waived the remaining supplemental 4B verification for this
   transition (D-0013).
-- `BT_LearningAI` and `BTS_FindPlayer` were last modified before the command
-  enum and Blackboard keys were added. Their recorded contents still expose
-  only the earlier autonomous target flow, so **M3-4C is not complete**.
+- On 2026-07-23, `BTS_FindPlayer` was saved with `CommandStateKey`,
+  `CommandTargetKey`, enum switching, command-target reads, target writes, and
+  Follow clearing. `BT_LearningAI` was saved with exclusive
+  `CommandState == Follow`, `AttackTarget`, and `FreeHunt` branches and the
+  owner supplied configuration screenshots. M3-4C graph authoring is complete;
+  runtime hostile discovery and Q/E trainer input invocation were then
+  owner-authored, followed by R manual FreeHunt reset. D-0014 automatic return
+  to FreeHunt and the three command PIE checks remain.
+- On 2026-07-24, the owner confirmed E Follow reaches all three allied
+  creatures in PIE. `BPC_Command.IssueCommand` had its `Return Node` on the
+  loop-body write chain, terminating after the first member; reconnecting
+  `For Each Loop with Break.Completed` to `Return Node` fixed party-wide
+  delivery. This satisfies the command-broadcast portion of the Follow check,
+  but Follow completion/FreeHunt restoration is still pending.
+- The FreeHunt path was then changed from a fixed `Get Player Character`
+  candidate to `Get All Actors with Interface(BPI_TeamAgent)` plus team and
+  radius filtering. The owner confirmed that allied attacks now work in PIE,
+  satisfying the autonomous FreeHunt acquisition check.
+- The owner then confirmed that E regroups all three allies and, after reaching
+  the trainer, they automatically resume attacking the hostile without R. This
+  satisfies the Follow completion and automatic FreeHunt restoration check.
 - M1 and M2 dependencies are owner PIE-verified complete. M3 as a whole remains
   in progress until all four human PIE checks above pass.

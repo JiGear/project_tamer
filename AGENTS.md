@@ -288,6 +288,11 @@ Blackboard, map, widget, input asset, or other Unreal Editor asset.
 - If search results have duplicate display names, identify the correct node by
   owner/type/category, icon or context, pin signature, and explicitly name
   common wrong alternatives.
+- Before instructing an Outliner selection or an Instance Editable assignment,
+  verify whether the Actor is level-placed or spawned at runtime (for example,
+  a GameMode `Default Pawn`). Runtime-spawned Actors must receive references
+  through spawn parameters, BeginPlay discovery, or another runtime owner;
+  never tell the owner to configure a nonexistent editor instance.
 - State the expected visual/runtime result and the screenshot/log region needed
   for review. Never infer hidden Blueprint wiring from asset existence or a
   binary-string match.
