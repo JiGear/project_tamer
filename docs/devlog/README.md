@@ -12,6 +12,7 @@ driver, or blue-screen troubleshooting.
 | [Day 1](day-01-2026-07-22.md) | 2026-07-22 | M0 foundation through M3 command-state foundation | Continue party/command component wiring |
 | [Day 2](day-02-2026-07-23.md) | 2026-07-23 | M1–M2 PIE-verified; M3-4B accepted | M3-4C command-aware service/BT |
 | [Day 3](day-03-2026-07-24.md) | 2026-07-24 | M3-4C command behavior PIE/debugger complete | M3-4D-1 inspect `BPC_Health` death flow |
+| [Day 4](day-04-2026-07-26.md) | 2026-07-26 | Independent MJ prompt and asset-spec pipeline tooling verified | Resume M3-4D-1; add an MJ `sref` before first real asset run |
 
 ## Entry Contract
 

@@ -20,8 +20,9 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **Non-blocking residual:** the older log reported no persistent
   `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
   `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 3 (`2026-07-24`), recorded in
-  `docs/devlog/day-03-2026-07-24.md`.
+- **Daily cursor:** Day 4 (`2026-07-26`), recorded in
+  `docs/devlog/day-04-2026-07-26.md`. Independent art tooling is verified;
+  the product cursor remains M3-4D-1.
 - Open decisions at start target: 0 (pre-answer everything in
   `DECISIONS.md` during PLANNING).
 

@@ -52,7 +52,8 @@
   `CommandState=FreeHunt`. The fallback `Wait` is expected when no hostile
   remains. **M3-4C is complete.**
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
-  `day-03-2026-07-24.md`.
+  `day-04-2026-07-26.md`. The independent MJ/asset-pipeline tooling is
+  authored and prompt-stage smoke-verified; it does not advance M3.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
 
