@@ -22,5 +22,5 @@
     "ui": { "subj": "game UI kit sheet: health bar frame, command bar, icon slots, buttons", "silhouette": "clean flat vector", "marking": "gold #F4C64A accents on dark #2E2A33 panels", "ar": "3:2", "td": false },
     "vfx-ref": { "subj": "a VFX flipbook reference sheet", "silhouette": "clean readable shapes", "marking": "", "ar": "1:1", "td": false }
   },
-  "sref": "REPLACE_WITH_LOCKED_MJ_SREF"
+  "sref": ""
 }

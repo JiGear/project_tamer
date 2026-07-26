@@ -53,7 +53,10 @@
   remains. **M3-4C is complete.**
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
   `day-04-2026-07-26.md`. The independent MJ/asset-pipeline tooling is
-  authored and prompt-stage smoke-verified; it does not advance M3.
+  authored and offline-QA-verified; it does not advance M3. Live API, Blender,
+  rig, and Unreal-import verification remain deliberately pending their local
+  configuration and owner-provided credentials. Midjourney is the only image
+  generation path; Tripo requires an explicit per-asset approval checkpoint.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
 

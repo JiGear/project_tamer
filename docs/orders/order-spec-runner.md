@@ -8,8 +8,8 @@ A resumable, stage-based **asset pipeline runner** at `tools/asset-pipeline/`.
 The owner writes one **spec file per asset**; the runner drives the asset through
 stages, **auto-running the automatable ones and pausing at manual checkpoints**
 (image generation in Midjourney is manual by choice; final approval is manual).
-It **reuses** the existing `tools/asset-gen/gen.mjs` for the Tripo 3D call (and,
-optionally, API image generation).
+It **reuses** the existing `tools/asset-gen/gen.mjs` only for the Tripo 3D call.
+Midjourney is the sole image-generation path.
 
 ## Reuse & runtimes
 - Orchestrator = **Node.js ESM** (`.mjs`), consistent with `tools/asset-gen/`.
@@ -22,20 +22,21 @@ optionally, API image generation).
 | # | stage | mode | does |
 |---|---|---|---|
 | 1 | `prompt` | AUTO | Compose the Midjourney prompt from the spec + `style.config.json` (same rules as `tools/mj-prompt-builder`). Write it to `assets/<ID>/prompt.txt`; mark state `awaiting-image`. |
-| 2 | `image` | MANUAL | Owner generates in MJ, drops the chosen PNG at `assets/<ID>/concept.png`. Runner detects the file to proceed. (Optional `--auto-image` uses `asset-gen` API instead.) |
+| 2 | `image` | MANUAL | Owner generates in MJ, drops the chosen PNG at `assets/<ID>/concept.png`. Runner detects the file to proceed. |
 | 3 | `gate1` | AUTO+confirm | On `concept.png`: (a) **palette check** — sample dominant colors, compare to the bible palette, report nearest/off colors; (b) **silhouette test** — threshold to solid black on white, save `silhouette.png` for a human glance. Emit a PASS/WARN report; require an explicit confirm to continue. |
-| 4 | `model3d` | AUTO | Call Tripo image-to-3D via `asset-gen` (`node ../asset-gen/gen.mjs model ...`) → `assets/<ID>/model.glb`. |
-| 5 | `cleanup` | AUTO | Run `blender/cleanup.py` headless: decimate to target tri budget, apply scale/rotation, center, export `model_clean.fbx`. |
-| 6 | `rig` | SEMI | Attempt auto-rig if configured (AccuRIG/Meshy/Tripo-rig); else write a clear "manual rig needed" note. Output `model_rigged.fbx` when available. |
-| 7 | `import` | AUTO | Run `ue/import_asset.py` via the UE editor Python (`-run=pythonscript` / commandlet): import the FBX into `/Game/Tamer/Art/Creatures/<ID>/`, create a Material Instance of the shared unified cel material, set the team-color param from the spec. |
-| 8 | `approve` | MANUAL | Owner checks in-viewport/PIE and marks approved. |
+| 4 | `tripo` | MANUAL 승인 | Stop at `awaiting-tripo-approval`; do not read a key or send a request until the owner reruns with `--approve-tripo`. |
+| 5 | `model3d` | AUTO | Call Tripo image-to-3D via `asset-gen` (`node ../asset-gen/gen.mjs model ...`) → `assets/<ID>/model.glb`. |
+| 6 | `cleanup` | AUTO | Run `blender/cleanup.py` headless: decimate to target tri budget, apply scale/rotation, center, export `model_clean.fbx`. |
+| 7 | `rig` | SEMI | Attempt auto-rig if configured (AccuRIG/Meshy/Tripo-rig); else write a clear "manual rig needed" note. Output `model_rigged.fbx` when available. |
+| 8 | `import` | AUTO | Run `ue/import_asset.py` via the UE editor Python (`-run=pythonscript` / commandlet): import the FBX into `/Game/Tamer/Art/Creatures/<ID>/`, create a Material Instance of the shared unified cel material, set the team-color param from the spec. |
+| 9 | `approve` | MANUAL | Owner checks in-viewport/PIE and marks approved. |
 
 Each stage updates the tracker and the per-asset state. Stages are **idempotent
 and resumable**.
 
 ## Files to create
 1. `tools/asset-pipeline/runner.mjs` — CLI:
-   - `run <specfile> [--from <stage>] [--to <stage>] [--auto-image]` — runs stages
+   - `run <specfile> [--from <stage>] [--to <stage>] [--approve-tripo]` — runs stages
      in order from current state; stops at the first manual checkpoint or `--to`.
    - `status [<ID>]` — print each asset's current stage from state files.
    - `list` — list specs found.
@@ -61,7 +62,7 @@ and resumable**.
 7. `tools/asset-pipeline/specs/PET-01.json` — a filled example spec (tank pet).
 8. `tools/asset-pipeline/README.md` — Korean: what each stage does, which are
    AUTO vs MANUAL, how to fill `runner.config.json`, and the full run loop
-   (write spec → run → drop MJ image → run → confirm gate → auto to UE → approve).
+(write spec → run → drop MJ image → run → confirm gate → approve Tripo → auto to UE → approve).
 9. Update root `.gitignore`: `tools/asset-pipeline/assets/`,
    `tools/asset-pipeline/runner.config.json`.
 

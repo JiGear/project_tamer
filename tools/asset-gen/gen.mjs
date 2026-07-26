@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zero-dependency asset generation CLI. Requires Node.js 18+ (global fetch).
+// Zero-dependency Midjourney-to-Tripo CLI. Requires Node.js 18+ (global fetch).
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -7,12 +7,8 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 // Provider URLs and defaults are intentionally centralized: update these when APIs change.
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-const DEFAULT_GEMINI_IMAGE_MODEL = 'gemini-2.5-flash-image';
-const OPENAI_IMAGE_URL = 'https://api.openai.com/v1/images/generations';
-const DEFAULT_OPENAI_IMAGE_MODEL = 'gpt-image-1';
 const TRIPO_API_BASE = 'https://api.tripo3d.ai/v2/openapi';
-const TRIPO_UPLOAD_ENDPOINT = `${TRIPO_API_BASE}/upload`;
+const TRIPO_UPLOAD_ENDPOINT = `${TRIPO_API_BASE}/upload/sts`;
 const TRIPO_TASK_ENDPOINT = `${TRIPO_API_BASE}/task`;
 const DEFAULT_TRIPO_MODEL_VERSION = 'v2.5-20250123';
 const TRIPO_POLL_INTERVAL_MS = 5_000;
@@ -23,7 +19,6 @@ const DOTENV_PATH = path.join(SCRIPT_DIR, '.env');
 
 function usage() {
   return `Usage:
-  node tools/asset-gen/gen.mjs image --prompt "<text>" [--ref <path.png>] [--provider gemini|openai] [--n 1] [--model <id>] --out <path.png> [--json]
   node tools/asset-gen/gen.mjs model --image <path.png> [--texture true] [--model-version <id>] --out <path.glb> [--json]`;
 }
 
@@ -84,23 +79,11 @@ function requiredOption(options, name) {
   return value;
 }
 
-function parseCount(value) {
-  const count = Number(value ?? '1');
-  if (!Number.isInteger(count) || count < 1) fail('--n must be a positive integer.');
-  return count;
-}
-
 function parseBoolean(value, defaultValue) {
   if (value === undefined) return defaultValue;
   if (value === 'true') return true;
   if (value === 'false') return false;
   fail('--texture must be true or false.');
-}
-
-function outputPathForIndex(outputPath, index) {
-  if (index === 0) return outputPath;
-  const parsed = path.parse(outputPath);
-  return path.join(parsed.dir, `${parsed.name}_${index + 1}${parsed.ext || '.png'}`);
 }
 
 async function readImage(filePath) {
@@ -129,60 +112,6 @@ async function readJson(response, description) {
   }
 }
 
-async function generateGemini(options) {
-  const apiKey = requiredEnv('GEMINI_API_KEY');
-  const model = options.model || process.env.GEMINI_IMAGE_MODEL || DEFAULT_GEMINI_IMAGE_MODEL;
-  const parts = [{ text: requiredOption(options, 'prompt') }];
-  if (options.ref) {
-    const reference = await readImage(options.ref);
-    parts.push({ inlineData: { mimeType: reference.mimeType, data: reference.bytes.toString('base64') } });
-  }
-  const endpoint = `${GEMINI_API_BASE}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const response = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ contents: [{ role: 'user', parts }] }),
-  });
-  const result = await readJson(response, 'Gemini image generation');
-  const imagePart = result.candidates?.[0]?.content?.parts?.find((part) => part.inlineData?.data);
-  if (!imagePart) fail(`Gemini response did not include image data: ${JSON.stringify(result)}`);
-  return Buffer.from(imagePart.inlineData.data, 'base64');
-}
-
-async function generateOpenAI(options) {
-  if (options.ref) fail('--ref is supported by the Gemini provider only.');
-  const response = await fetch(OPENAI_IMAGE_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${requiredEnv('OPENAI_API_KEY')}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: options.model || DEFAULT_OPENAI_IMAGE_MODEL,
-      prompt: requiredOption(options, 'prompt'),
-      response_format: 'b64_json',
-    }),
-  });
-  const result = await readJson(response, 'OpenAI image generation');
-  const encoded = result.data?.[0]?.b64_json;
-  if (!encoded) fail(`OpenAI response did not include b64_json: ${JSON.stringify(result)}`);
-  return Buffer.from(encoded, 'base64');
-}
-
-async function runImage(options) {
-  requiredOption(options, 'prompt');
-  const output = requiredOption(options, 'out');
-  const provider = options.provider || 'gemini';
-  if (!['gemini', 'openai'].includes(provider)) fail('--provider must be gemini or openai.');
-  const count = parseCount(options.n);
-  const outputs = [];
-  for (let index = 0; index < count; index += 1) {
-    const bytes = provider === 'gemini' ? await generateGemini(options) : await generateOpenAI(options);
-    outputs.push(await writeBinary(outputPathForIndex(output, index), bytes));
-  }
-  return { command: 'image', provider, model: options.model || (provider === 'gemini' ? process.env.GEMINI_IMAGE_MODEL || DEFAULT_GEMINI_IMAGE_MODEL : DEFAULT_OPENAI_IMAGE_MODEL), outputs };
-}
-
 async function uploadTripoImage(image) {
   const form = new FormData();
   form.append('file', new Blob([image.bytes], { type: image.mimeType }), path.basename(image.absolutePath));
@@ -192,9 +121,10 @@ async function uploadTripoImage(image) {
     body: form,
   });
   const result = await readJson(response, 'Tripo image upload');
-  const uploadedFile = result.data;
-  if (!uploadedFile?.file_token || !uploadedFile?.type) fail(`Tripo upload response did not include data.file_token and data.type: ${JSON.stringify(result)}`);
-  return uploadedFile;
+  const fileToken = result.data?.file_token || result.data?.image_token;
+  const type = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }[image.mimeType];
+  if (!fileToken || !type) fail(`Tripo upload response did not include an image token: ${JSON.stringify(result)}`);
+  return { file_token: fileToken, type };
 }
 
 async function createTripoTask(uploadedFile, options) {
@@ -263,7 +193,7 @@ async function main() {
     console.log(usage());
     return;
   }
-  const result = command === 'image' ? await runImage(options) : command === 'model' ? await runModel(options) : fail(`Unknown subcommand: ${command}\n${usage()}`);
+  const result = command === 'model' ? await runModel(options) : fail(`Unknown subcommand: ${command}\n${usage()}`);
   for (const output of result.outputs) console.log(output);
   if (options.json) console.log(JSON.stringify(result));
 }

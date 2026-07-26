@@ -1,4 +1,12 @@
-# Codex Order — Asset-Gen CLI (AI 이미지·3D 생성 자동화 툴)
+# Superseded — Original Asset-Gen Order
+
+> **Do not implement this order.** On 2026-07-26 the owner selected
+> Midjourney as the sole image-generation path. Gemini/OpenAI image generation
+> and the `image` CLI command were removed. The current supported tool is the
+> Tripo-only `model` command documented in `tools/asset-gen/README.md`, and it
+> may run only after the asset runner's explicit `--approve-tripo` checkpoint.
+
+# Original Codex Order — Asset-Gen CLI (historical)
 
 Dispatch: `gpt-5.6-terra`, effort `medium`, `--write`, `--cwd` = repo root
 (`C:\develop\project_Tamer`).

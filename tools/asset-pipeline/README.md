@@ -15,16 +15,17 @@
 | `triTarget` | 목표 삼각형 수 |
 | `autoRig` | 기본값 `off`; 자동 리그를 쓸 경우 `provider`, 실행 파일 `command`, 그리고 `{input}`/`{output}` 자리표시자를 쓰는 `args`를 입력 |
 
-또한 `style.config.json`의 `sref`를 소유자가 잠근 Midjourney 스타일 코드로 바꾸세요. 이 파일은 프롬프트 빌더와 같은 마스터 문구, 3D 토큰, 팔레트, 팀색, 카테고리 규칙의 단일 소스입니다.
+또한 `style.config.json`의 `sref`를 소유자가 잠근 Midjourney 스타일 코드로 바꾸세요. 비어 있으면 `--sref`를 붙이지 않으므로, 앵커 이미지를 고르기 전에도 유효한 프롬프트를 만들 수 있습니다. 이 파일은 프롬프트 빌더와 같은 마스터 문구, 3D 토큰, 팔레트, 팀색, 카테고리 규칙의 단일 소스입니다.
 
 ## 단계
 
 | 단계 | 모드 | 결과 |
 | --- | --- | --- |
 | `prompt` | AUTO | `prompt.txt` 생성 후 이미지 대기 |
-| `image` | MANUAL (또는 `--auto-image`) | MJ 선택본 `concept.png` 대기 |
+| `image` | MANUAL | MJ 선택본 `concept.png` 대기. 다른 이미지 API는 사용하지 않음 |
 | `gate1` | AUTO + 확인 | 팔레트 보고서와 `silhouette.png` 생성, `--confirm gate1` 필요 |
-| `model3d` | AUTO | `asset-gen model`로 `model.glb` 생성 |
+| `tripo` | MANUAL 승인 | 비용·컨셉을 다시 확인. `--approve-tripo` 전에는 키를 읽거나 요청을 보내지 않음 |
+| `model3d` | AUTO | Tripo 승인 뒤 `asset-gen model`로 `model.glb` 생성 |
 | `cleanup` | AUTO | Blender가 감면·변환·중심 정렬 후 `model_clean.fbx` 생성 |
 | `rig` | SEMI | 기본은 수동 리그 안내 후 `model_rigged.fbx` 대기 |
 | `import` | AUTO | UE에 `/Game/Tamer/Art/Creatures/<ID>/`로 import 및 Material Instance 생성 |
@@ -43,17 +44,29 @@ node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json 
 node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json
 node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json --confirm gate1
 
-# 4. 기본 리그 설정에서는 runner가 멈춘다. 리그 FBX를 만든 뒤 다시 실행한다.
+# 4. Tripo 크레딧 사용을 명시적으로 승인한 뒤에만 3D 생성으로 진행한다.
+node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json --approve-tripo
+
+# 5. 기본 리그 설정에서는 runner가 멈춘다. 리그 FBX를 만든 뒤 다시 실행한다.
 # tools/asset-pipeline/assets/PET-01/model_rigged.fbx
 node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json
 
-# 5. UE viewport/PIE 확인 후 최종 상태를 승인한다.
+# 6. UE viewport/PIE 확인 후 최종 상태를 승인한다.
 node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json --approve
 ```
 
-API 이미지 생성을 선택할 때만 첫 실행에 `--auto-image`를 덧붙입니다. 키는 이 도구가 아닌 `tools/asset-gen/.env`에 있습니다.
 
 상태는 `assets/<ID>/state.json`에, 전체 표는 `assets/tracker.json`과 `assets/tracker.md`에 기록됩니다. `status [ID]`, `list`, `--from <stage>`, `--to <stage>`를 사용할 수 있고, 완료된 단계는 `--from`을 주지 않는 한 건너뜁니다.
+
+## 오프라인 QA
+
+외부 키·Blender·Unreal 없이 prompt, 수동 image 대기, PNG gate, 재개 상태를
+확인하려면 다음을 실행합니다. QA는 OS 임시 폴더만 사용하며 프로젝트의 `assets/`를
+변경하지 않습니다.
+
+```powershell
+node tools/asset-pipeline/qa.mjs
+```
 
 ## 외부 실행 명령
 
