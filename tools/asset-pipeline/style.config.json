@@ -1,0 +1,27 @@
+{
+  "masterSuffix": "semi-stylized game creature, soft cel shading with 2-3 tone bands, subtle dark outline, rim light for silhouette readability, appealing readable proportions, cohesive palette, clean plain background, high quality concept art",
+  "td": "front view, T-pose, orthographic, plain neutral background, full body",
+  "palette": {
+    "teal": "#29B6B0",
+    "redOrange": "#E85A3A",
+    "violet": "#8E4FC0",
+    "gold": "#F4C64A",
+    "darkPanel": "#2E2A33"
+  },
+  "teamColors": {
+    "ally": "teal #29B6B0 rim-light marking",
+    "enemy": "red-orange #E85A3A emissive marking",
+    "boss": "violet #8E4FC0 emissive marking"
+  },
+  "categories": {
+    "pet": { "subj": "a friendly companion beast", "silhouette": "rounded appealing silhouette", "marking": "teal #29B6B0 rim-light marking", "ar": "1:1", "td": true },
+    "enemy-melee": { "subj": "an aggressive angular melee beast", "silhouette": "angular threatening spiky silhouette", "marking": "red-orange #E85A3A emissive marking", "ar": "1:1", "td": true },
+    "enemy-ranged": { "subj": "a slender ranged caster beast", "silhouette": "slender angular silhouette", "marking": "red-orange #E85A3A emissive marking", "ar": "1:1", "td": true },
+    "boss": { "subj": "a menacing oversized boss creature", "silhouette": "imposing exaggerated silhouette", "marking": "violet #8E4FC0 emissive marking", "ar": "1:1", "td": true },
+    "trainer": { "subj": "a heroic young beast-tamer character, 6-head heroic proportions", "silhouette": "readable heroic silhouette, distinct weapon", "marking": "warm cohesive palette", "ar": "2:3", "td": true },
+    "weapon": { "subj": "a compact handheld spirit-tamer weapon prop", "silhouette": "clear readable prop silhouette with a single focal detail", "marking": "muted brass with teal #29B6B0 cloth accent", "ar": "2:3", "td": "true front orthographic prop reference, centered isolated object, full object visible, plain neutral background" },
+    "ui": { "subj": "game UI kit sheet: health bar frame, command bar, icon slots, buttons", "silhouette": "clean flat vector", "marking": "gold #F4C64A accents on dark #2E2A33 panels", "ar": "3:2", "td": false },
+    "vfx-ref": { "subj": "a VFX flipbook reference sheet", "silhouette": "clean readable shapes", "marking": "", "ar": "1:1", "td": false }
+  },
+  "sref": ""
+}

@@ -1,0 +1,10 @@
+{
+  "id": "PET-01",
+  "category": "pet",
+  "team": "ally",
+  "features": "stone shoulder plates, short sturdy legs, big gentle eyes",
+  "proportion": "2.5-3 heads",
+  "negatives": "blurry, extra limbs, realistic, cluttered background",
+  "threeD": { "enabled": true, "tripo": { "texture": true } },
+  "acceptance": ["palette ok", "silhouette readable", "proportion ok"]
+}

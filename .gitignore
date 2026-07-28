@@ -28,3 +28,10 @@ Unreal/Content/Collections/
 Unreal/Content/Paragon*/
 Unreal/Content/Megascans/
 Unreal/Content/MSPresets/
+
+### Local asset generation credentials and output
+tools/asset-gen/.env
+tools/asset-gen/out/
+tools/asset-gen/node_modules/
+tools/asset-pipeline/assets/
+tools/asset-pipeline/runner.config.json

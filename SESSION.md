@@ -32,9 +32,8 @@
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
   saved at 00:59:10.
-- Evidence-backed flow cursor: **M3-4C is complete; M3-4D core revive is
-  owner-PIE-verified and its remaining party/feedback gate is next**.
-  `E_TamerCommand`, Blackboard
+- Evidence-backed flow cursor: **M3-4C is owner-PIE/debugger-verified complete;
+  M3-4D-1 is next**. `E_TamerCommand`, Blackboard
   `CommandState`/`CommandTarget`, party registration, and
   `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
   screenshots show the party loop, controller/Blackboard access, and enum/object
@@ -53,29 +52,19 @@
   `CommandState=FreeHunt`. The fallback `Wait` is expected when no hostile
   remains. **M3-4C is complete.**
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
-  `day-04-2026-07-25.md`.
+  `day-04-2026-07-26.md`. The independent MJ/asset-pipeline tooling is
+  authored and offline-QA-verified; it does not advance M3. Live API, Blender,
+  rig, and Unreal-import verification remain deliberately pending their local
+  configuration and owner-provided credentials. Midjourney is the only image
+  generation path; Tripo requires an explicit per-asset approval checkpoint.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
-- D-0015 defers the enemy-Trainer king-capture idea until after the M5
-  playable prototype. It will be tried as a minimal optional experiment and
-  judged through playtesting; it does not change the active M3 scope.
-- Work pauses for owner travel/schedule. The overall timeline may extend
-  slightly; no scope or gate changed.
 
 ## Next Product Action
 
 - M1, M2, and M3-4C are owner-PIE-confirmed. Continue **M3-4D**:
-  1. `BPC_Health` inspection found a minimal clamp-and-return function with no
-     dispatcher. `BTT_AttackTarget` then destroys every target when
-     `IsDead=True`; `BP_LearningAI.ReceiveTamerDamage` is only a pass-through.
-     M3-4D-1 is complete. The full target-side down/timer/teleport/restore/
-     Brain-restart graph is visibly authored. The team death split is started,
-     and its Allied/Hostile/Neutral success/failure terminal paths are now
-     visibly correct. Collision-disabled downed actors are also visibly
-     excluded from FreeHunt acquisition. The owner confirms Allied revival
-     works in PIE.
-  2. Reconcile the latest PIE log showing only `[BPC_Party] 1`, then confirm
-     three members remain before and after revival without duplication.
+  1. Inspect the existing `BPC_Health` death contract.
+  2. Add allied down-state and timed revive without duplicating party entries.
   3. Add simple command/death/revive feedback and run the remaining M3 PIE gate.
 - Estimated M3-4D functional-skeleton time: 55–70 minutes across six
   verification-sized chunks; allow 80–90 minutes if Blueprint type/event
@@ -104,7 +93,3 @@
 - 2026-07-24 owner PIE/debugger evidence supersedes binary-only inference:
   FreeHunt, party-wide E Follow, automatic Follow completion, party-wide Q
   AttackTarget, and dead-target cleanup all pass.
-- 2026-07-25 latest PIE starts with `No blueprints needed recompiling`; the
-  inspected log tail contains no Blueprint runtime/Accessed None error and the
-  owner confirms Allied revival works. However, the same run logs only
-  `[BPC_Party] 1`, so party-size/non-duplication remains explicitly open.
