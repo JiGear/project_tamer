@@ -1,0 +1,11 @@
+{
+  "id": "WPN_BELL_01",
+  "category": "weapon",
+  "team": "ally",
+  "features": "a palm-sized closed spherical suzu cat bell, muted brass body, one centered vertical sound slit, a small abstract spirit crest, one gold top loop, and a muted teal cloth ribbon knot",
+  "proportion": "palm-sized handheld prop",
+  "negatives": "extra bells, open-bottom bell, handbell, staff, lantern, rosary, beads, hand, character, photorealistic product photo, text, watermark",
+  "threeD": { "enabled": true, "tripo": { "texture": true, "multiview": "auto", "modelVersion": "v3.0-20250812" } },
+  "requiresRig": false,
+  "acceptance": ["single closed spherical bell", "teal ribbon is attached at the top loop", "front slit and crest are readable", "no extra objects or floating effects"]
+}

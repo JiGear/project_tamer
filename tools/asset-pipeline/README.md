@@ -68,6 +68,16 @@ node tools/asset-pipeline/runner.mjs run tools/asset-pipeline/specs/PET-01.json 
 node tools/asset-pipeline/qa.mjs
 ```
 
+## 데스크톱 전환 전 점검
+
+아래 명령은 키를 읽거나 외부 요청을 보내지 않습니다. 경로, 로컬 설정 파일, Unreal
+프로젝트, Niagara Examples Pack 임포트 여부만 검사합니다. 필수 항목이 없으면 종료 코드
+`2`로 끝납니다.
+
+```powershell
+node tools/asset-pipeline/preflight.mjs
+```
+
 ## 외부 실행 명령
 
 모델 단계:

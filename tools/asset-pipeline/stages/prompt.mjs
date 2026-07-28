@@ -6,7 +6,8 @@ export async function run(ctx) {
   const marking = ctx.style.teamColors[ctx.spec.team] ?? category.marking;
   if (!marking) throw new Error(`Unknown team: ${ctx.spec.team}`);
   const parts = [category.subj, ctx.spec.features, marking, category.silhouette];
-  if (ctx.spec.threeD?.enabled !== false && category.td) parts.push(ctx.style.td);
+  const threeDGuide = category.td === true ? ctx.style.td : typeof category.td === 'string' ? category.td : '';
+  if (ctx.spec.threeD?.enabled !== false && threeDGuide) parts.push(threeDGuide);
   parts.push(ctx.style.masterSuffix);
   let prompt = parts.filter(Boolean).join(', ');
   prompt += ` --ar ${ctx.spec.ar ?? category.ar}`;

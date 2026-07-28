@@ -35,3 +35,9 @@ Worked example (illustration only, not active):
 - scope: this full development cycle; when required Blueprint/editor/PIE work by the owner is incomplete, stop only the dependent path and ask the owner to finish it; independent required features, documentation, and preparation may continue
 - expires: end of the current full development cycle
 - on-expiry: revert to the default no-mid-run-approval execution policy; remove this entry and append a retirement note to `DECISIONS.md`
+
+## TD-002 — Focus on resource automation until the owner changes location
+- issued: 2026-07-26
+- scope: pause Unreal Editor, Blueprint, PIE, and editor-asset work; continue only resource-pipeline implementation, offline QA, documentation, and approval-gate preparation
+- expires: condition: owner states that they have moved to a location where Unreal work can resume
+- on-expiry: restore the recorded milestone cursor and resume Unreal work only under the normal lifecycle gates

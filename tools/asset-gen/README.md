@@ -1,7 +1,8 @@
 # Tripo 3D CLI
 
-이 도구는 소유자가 Midjourney에서 고른 PNG를 Tripo GLB로 바꿉니다. 이미지 생성
-기능은 의도적으로 없습니다. 이 프로젝트의 유일한 이미지 생성 경로는 Midjourney입니다.
+이 도구는 소유자가 Midjourney에서 고른 PNG를 Tripo GLB로 바꿉니다. 단일 이미지를
+Tripo의 Image-to-Multiview로 정면·좌·후·우 이미지로 확장한 뒤 Multiview-to-Model로
+넘길 수 있습니다. Midjourney는 이 프로젝트의 유일한 컨셉 이미지 생성 경로입니다.
 
 ## 사용 전 순서
 
@@ -21,5 +22,5 @@ node tools/asset-gen/gen.mjs model `
 ```
 
 `--model-version <id>`로 지원되는 Tripo 모델을 선택할 수 있습니다. 이 도구는
-이미지를 업로드하고 `image_to_model` 작업을 생성·폴링한 뒤 GLB를 내려받습니다.
+이미지를 업로드하고 최신 v3 이미지/다면 3D 작업을 생성·폴링한 뒤 GLB를 내려받습니다.
 키는 출력하지 않습니다.

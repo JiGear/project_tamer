@@ -2,6 +2,7 @@
   "blenderExe": "C:/Program Files/Blender Foundation/Blender 4.5/blender.exe",
   "ueEditorExe": "C:/Program Files/Epic Games/UE_5.8/Engine/Binaries/Win64/UnrealEditor-Cmd.exe",
   "uproject": "C:/develop/project_tamer/Unreal/Unreal.uproject",
+  "niagaraExamplesRoot": "C:/develop/project_tamer/Unreal/Content/NiagaraExamples",
   "unifiedMaterial": "/Game/Tamer/Art/Materials/MI_UnifiedCel",
   "triTarget": 12000,
   "autoRig": { "provider": "off", "command": "", "args": ["{input}", "{output}"] }
