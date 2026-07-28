@@ -11,7 +11,8 @@ driver, or blue-screen troubleshooting.
 |---|---|---|---|
 | [Day 1](day-01-2026-07-22.md) | 2026-07-22 | M0 foundation through M3 command-state foundation | Continue party/command component wiring |
 | [Day 2](day-02-2026-07-23.md) | 2026-07-23 | M1–M2 PIE-verified; M3-4B accepted | M3-4C command-aware service/BT |
-| [Day 3](day-03-2026-07-24.md) | 2026-07-24 | M3-4C command behavior PIE/debugger complete | M3-4D-1 inspect `BPC_Health` death flow |
+| [Day 3](day-03-2026-07-24.md) | 2026-07-24 | M3-4C complete; M3-4D-2 lifecycle authored | Correct BTT death-branch completion paths |
+| [Day 4](day-04-2026-07-25.md) | 2026-07-25 | M3-4D Allied revival PIE works | Reconcile `[BPC_Party] 1`, then verify no duplication |
 
 ## Entry Contract
 

@@ -8,6 +8,7 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
 ## Owned paths
 
 - `Unreal/Content/Tamer/AI/**`
+- `Unreal/Content/Tamer/Combat/**`
 - `Unreal/Content/Tamer/Commands/**`
 - `Unreal/Content/Tamer/Characters/**`
 - `Unreal/Content/Tamer/UI/**`
@@ -96,5 +97,53 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
   `CommandTarget=None`, `CommandState=FreeHunt`, and the fallback `Wait` active
   because no hostile remains. This satisfies D-0014 AttackTarget cleanup and
   completes M3-4C.
+- M3-4D-1 graph inspection shows `BPC_Health.ApplyHealthDamage` subtracts and
+  clamps `CurrentHealth`, then returns `RemainingHealth` and
+  `IsDead(CurrentHealth <= 0)`. The component has no death dispatcher or
+  down/revive state. Visible `BTT_AttackTarget` graph inspection confirms that
+  `Is Dead=True` unconditionally casts the target to `Actor`, calls
+  `Destroy Actor`, and finishes successfully. The target-side
+  `BP_LearningAI.ReceiveTamerDamage` implementation is a direct pass-through
+  to `BPC_Health.ApplyHealthDamage`, returning `RemainingHealth` and `IsDead`
+  unchanged. M3-4D-1 inspection is complete; no target-side down/revive policy
+  exists yet.
+- M3-4D-2 visible graph evidence: `BP_LearningAI` now has `IsDown`,
+  editable `ReviveSeconds`, `EnterDownState`, and `ReviveFromDown`.
+  `EnterDownState` guards duplicate entry, sets `IsDown`, stops the owned AI
+  controller's movement and Brain logic, hides the Actor, disables Actor
+  collision, and starts a one-shot timer bound to `ReviveFromDown`.
+  Compile-clean and runtime status remain unverified.
+- `BPC_Health.RestoreFullHealth` visibly sets `CurrentHealth=MaxHealth`.
+  `ReviveFromDown` visibly calls it, unhides the Actor, re-enables Actor
+  collision, and clears `IsDown`. Trainer-relative teleport and Brain restart
+  remain before the target-side lifecycle is complete.
+- Target-side lifecycle completion is visibly authored: `ReviveFromDown`
+  teleports the Actor to runtime trainer location plus `(150,0,50)` before
+  unhiding/collision restore, clears `IsDown`, and calls `Restart Logic` on
+  the same AIController's Brain component. Compile-clean/runtime status remain
+  unverified.
+- Day 4 review of the initial `BTT_AttackTarget` team split confirms Allied
+  reaches `EnterDownState` and Hostile reaches `DestroyActor`. The screenshot
+  also exposes incomplete Task semantics: both successful paths currently
+  finish false, Allied CastFailed is unterminated, Hostile CastFailed finishes
+  true, and Neutral is unterminated. These must be corrected before compile/PIE.
+- Follow-up graph evidence shows the corrections are complete: Allied down and
+  Hostile destroy finish true; both Cast failures and Neutral finish false.
+  Every team/cast path now terminates.
+- `BTS_FindPlayer` visible graph evidence shows the existing team/radius
+  candidate `AND` now also requires `Get Actor Enable Collision=True`.
+  Because `EnterDownState` disables Actor collision and `ReviveFromDown`
+  restores it, downed allies are excluded and revived allies become eligible
+  again without a separate public state interface. At graph-review time
+  compile/PIE remained pending; the later owner PIE result below supersedes
+  that runtime status.
+- Owner PIE confirmation on 2026-07-25: Allied revival works. Hostile death
+  remains on the non-revive `Destroy Actor` path by design. Exact party-count
+  non-duplication and feedback evidence remain before closing M3.
+- Latest 01:41 KST PIE reports `No blueprints needed recompiling`; the
+  inspected tail contains no Blueprint runtime/Accessed None error. It logs
+  only `[BPC_Party] 1`, so the earlier three-member evidence is not accepted
+  for the current revive build. Reconcile three-member registration and
+  compare the count before/after revival before checking the final M3 DoD item.
 - M1 and M2 dependencies are owner PIE-verified complete. M3 as a whole remains
   in progress until all four human PIE checks above pass.

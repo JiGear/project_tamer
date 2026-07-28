@@ -153,3 +153,19 @@ Owner gameplay decision. `FreeHunt` is the persistent default state;
    means the owner normally does not need to press it.
 4. Automatic return must preserve immediate command response and must not
    duplicate party membership or restart the Behavior Tree.
+
+## D-0015 (2026-07-25) — Defer enemy-Trainer king-capture mode until prototype completion
+
+Owner gameplay/product decision. Do not expand the current M3–M5 prototype
+scope with a mirrored enemy Trainer yet.
+
+1. Finish the currently planned prototype and its playable-slice gates first.
+2. After the prototype is complete, implement a small optional experimental
+   mode in which each side has a Trainer/king and killing the opposing Trainer
+   is the victory condition.
+3. The first experiment should be minimal: an enemy Trainer as a Hostile
+   objective, not a full mirrored player command system.
+4. Playtest the mode and decide from observed fun/readability whether it should
+   replace, coexist with, or be removed from the main loop.
+5. Until that experiment begins, Hostile death remains the current
+   non-revive `Destroy Actor` behavior and the active M3 cursor does not change.
