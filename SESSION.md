@@ -33,8 +33,8 @@
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
   saved at 00:59:10.
-- Evidence-backed flow cursor: **M3 is complete; M4-1A enemy child variants
-  are next**.
+- Evidence-backed flow cursor: **M0–M4 are complete; M5 playable-slice UI and
+  feedback are next**.
   `E_TamerCommand`, Blackboard
   `CommandState`/`CommandTarget`, party registration, and
   `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
@@ -53,14 +53,10 @@
   death leaves `TargetActor=None`, `CommandTarget=None`, and
   `CommandState=FreeHunt`. The fallback `Wait` is expected when no hostile
   remains. **M3-4C is complete.**
-- Daily continuity is recorded in `docs/devlog/`; the latest entry is
-  `day-06-2026-07-28.md`. Day 6 records the final M3 party-count correction
-  and completion gate. Day 5 records independent MJ/asset-pipeline tooling,
-  which is
-  authored and offline-QA-verified; it does not advance M3. Live API, Blender,
-  rig, and Unreal-import verification remain deliberately pending their local
-  configuration and owner-provided credentials. Midjourney is the only image
-  generation path; Tripo requires an explicit per-asset approval checkpoint.
+- Daily continuity is recorded in `docs/devlog/`; Day 7 records the M4 enemy,
+  boss, and wave implementation through owner-verified Victory. Day 8 starts
+  with the authored match-end guard and the remaining Trainer-death Defeat
+  connection.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
 - TD-002 expired when the owner returned from travel; Unreal work is no longer
@@ -70,12 +66,11 @@
 
 ## Next Product Action
 
-- M0–M3 are complete. Begin **M4-1A**:
-  1. Inspect the current `BP_LearningAI` inheritance and reusable combat/BT
-     contract.
-  2. Derive `BP_EnemyMelee` and `BP_EnemyRanged` from `BP_LearningAI`.
-  3. Verify both variants possess and run the existing Behavior Tree before
-     adding the ranged-position branch.
+- M0–M4 are complete. Begin M5:
+  1. Define the minimum health, command, wave, boss, Victory, and Defeat UI.
+  2. Add placeholder hit/death/revive/command feedback, including stopping
+     already spawned AI on Defeat and playing/removing the Trainer death state.
+  3. Tune the playable pass and add restart/replay.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 
@@ -121,3 +116,8 @@
   then `[BPC_Party] 1`, `2`, `3`, and final length `3`. The owner previously
   confirmed one ally downs/revives while the party remains three with no
   duplicate. This closes the final M3 gate.
+- 2026-07-29/30 owner PIE verifies mixed melee/ranged waves, one-time boss
+  PhaseTwo/Ranged transition, automatic Wave1→Wave2→Wave3 progression,
+  `Victory`, and Trainer-death `Defeat` with no subsequent wave advancement.
+  The latest inspected PIE segment contains no `Blueprint Runtime Error`,
+  `Accessed None`, or `Compiler Error`.

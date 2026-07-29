@@ -58,9 +58,35 @@ and a data-driven arena wave sequence.
 
 ## Evidence
 
-M3 completed on 2026-07-28 with compile-clean and owner PIE evidence. M4
-execution started at M4-1A. `BP_EnemyMelee` and `BP_EnemyRanged` are authored
-as `BP_LearningAI` children; `E_TamerAttackMode`, the inherited `AttackMode`
-variable, Blackboard key, and controller-to-Blackboard initialization are
-authored. A self-target exclusion was added to `BTS_FindPlayer`; further
-investigation is deferred under TD-003 unless self/same-team targeting recurs.
+M3 completed on 2026-07-28 with compile-clean and owner PIE evidence. M4-1
+through M4-3 are authored and owner-PIE-verified: shared-parent melee/ranged
+variants use `E_TamerAttackMode`, ranged attacks run through the ranged BT
+branch, and `BP_EnemyBoss` changes once to `PhaseTwo`/Ranged at 50% health.
+
+M4-4 owns `ST_TamerWaveRow`, `DT_TamerWaves`, four level-placed
+`BP_WaveSpawnPoint` actors, and `BP_WaveManager`. The owner verified Wave1,
+Wave2, and Wave3 compositions, automatic clear/progression, and final
+`Victory` on 2026-07-29. On 2026-07-30 the match-end Boolean guard and
+`EndDefeat` event were graph-inspected as authored. `BP_Trainer` now routes its
+existing `ReceiveTamerDamage`/`BPC_Health` death result to the level-placed
+`BP_WaveManager.EndDefeat`. Owner PIE confirms `Defeat` and no later Wave
+progression.
+
+A self-target exclusion was added to `BTS_FindPlayer`; further investigation
+is deferred under TD-003 unless self/same-team targeting recurs.
+
+### Final evidence
+
+- Head: `df3f9a17b05cc330223f54bae2496089fef398e7`
+- `[CLI] Get-ChildItem Unreal/Content/Tamer/Enemies -Recurse -File`
+  → exit 0; lists `BP_EnemyMelee`, `BP_EnemyRanged`, and `BP_EnemyBoss`.
+- `[CLI] Get-ChildItem Unreal/Content/Tamer/Waves -Recurse -File`
+  → exit 0; lists `ST_TamerWaveRow`, `DT_TamerWaves`,
+  `BP_WaveSpawnPoint`, and `BP_WaveManager`.
+- `[CLI] latest-PIE segment scan for Blueprint Runtime Error, Accessed None,
+  Compiler Error`
+  → exit 0; no matching error line; `[BP_WaveManager_C_1] Defeat` is present.
+- `[human·PIE]` mixed melee/ranged behavior → passed.
+- `[human·PIE]` one-time boss PhaseTwo/Ranged transition → passed.
+- `[human·PIE]` Wave1→Wave2→Wave3→Victory → passed.
+- `[human·PIE]` Trainer death→Defeat and no next Wave → passed.
