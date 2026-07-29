@@ -22,9 +22,10 @@
     attack task, and Tamer game mode.
   - M3 foundation: command enum, trainer Blueprint, party component, and
     command component; M3-4C added `BTT_ReturnToFreeHunt`.
-- PIE emitted `[BPC_Party] 1`, `2`, and `3` in each of the three latest runs,
-  which is evidence that three party entries were registered. It is not yet
-  evidence for the full M3 command/party DoD.
+- An earlier PIE run emitted `[BPC_Party] 1`, `2`, and `3`, proving three
+  party entries were once registered. The latest revive-build run emits only
+  `[BPC_Party] 1`, so that older evidence does not satisfy the current
+  three-member/non-duplication gate.
 - `BPC_Party` contains actor discovery/registration but no SpawnActor path.
   The party members are level-placed `BP_LearningAI` actors registered at
   BeginPlay; guidance must not describe them as runtime-spawned.
@@ -32,8 +33,9 @@
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
   saved at 00:59:10.
-- Evidence-backed flow cursor: **M3-4C is owner-PIE/debugger-verified complete;
-  M3-4D-1 is next**. `E_TamerCommand`, Blackboard
+- Evidence-backed flow cursor: **M3 is complete; M4-1A enemy child variants
+  are next**.
+  `E_TamerCommand`, Blackboard
   `CommandState`/`CommandTarget`, party registration, and
   `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
   screenshots show the party loop, controller/Blackboard access, and enum/object
@@ -52,23 +54,28 @@
   `CommandState=FreeHunt`. The fallback `Wait` is expected when no hostile
   remains. **M3-4C is complete.**
 - Daily continuity is recorded in `docs/devlog/`; the latest entry is
-  `day-04-2026-07-26.md`. The independent MJ/asset-pipeline tooling is
+  `day-06-2026-07-28.md`. Day 6 records the final M3 party-count correction
+  and completion gate. Day 5 records independent MJ/asset-pipeline tooling,
+  which is
   authored and offline-QA-verified; it does not advance M3. Live API, Blender,
   rig, and Unreal-import verification remain deliberately pending their local
   configuration and owner-provided credentials. Midjourney is the only image
   generation path; Tripo requires an explicit per-asset approval checkpoint.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
+- TD-002 expired when the owner returned from travel; Unreal work is no longer
+  paused by that temporary directive.
+- D-0015 defers the enemy-Trainer king-capture idea until after the M5
+  playable prototype. It does not change the active M3 scope.
 
 ## Next Product Action
 
-- M1, M2, and M3-4C are owner-PIE-confirmed. Continue **M3-4D**:
-  1. Inspect the existing `BPC_Health` death contract.
-  2. Add allied down-state and timed revive without duplicating party entries.
-  3. Add simple command/death/revive feedback and run the remaining M3 PIE gate.
-- Estimated M3-4D functional-skeleton time: 55–70 minutes across six
-  verification-sized chunks; allow 80–90 minutes if Blueprint type/event
-  corrections are needed.
+- M0–M3 are complete. Begin **M4-1A**:
+  1. Inspect the current `BP_LearningAI` inheritance and reusable combat/BT
+     contract.
+  2. Derive `BP_EnemyMelee` and `BP_EnemyRanged` from `BP_LearningAI`.
+  3. Verify both variants possess and run the existing Behavior Tree before
+     adding the ranged-position branch.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 
@@ -93,3 +100,24 @@
 - 2026-07-24 owner PIE/debugger evidence supersedes binary-only inference:
   FreeHunt, party-wide E Follow, automatic Follow completion, party-wide Q
   AttackTarget, and dead-target cleanup all pass.
+- 2026-07-25 latest PIE starts with `No blueprints needed recompiling`; the
+  inspected log tail contains no Blueprint runtime/Accessed None error and the
+  owner confirms Allied revival works. However, the same run logs only
+  `[BPC_Party] 1`, so party-size/non-duplication remains explicitly open.
+- 2026-07-28 reconciliation confirmed that the Unreal assets have no later
+  timestamps than `L_TamerLab` at 2026-07-25 01:41:07 KST and the latest
+  Unreal log is still the 2026-07-25 session. The merge-created older
+  M3-4D-1 cursor was therefore stale and has been corrected from asset/log and
+  owner-PIE evidence.
+- 2026-07-28 owner visual PIE confirmation: three members exist at start; one
+  ally downs and revives; three remain afterward with no fourth duplicate.
+  Direct inspection of that session's log nevertheless finds only
+  `[BPC_Party] 1` and `2`. This remains an evidence conflict, not a completed
+  count gate.
+- The same current PIE records `No blueprints needed recompiling`, emits
+  `BTT_AttackTarget` health values, and contains no matched Blueprint runtime
+  or Accessed None error in the inspected session evidence.
+- 2026-07-28 18:22 KST final PIE records `No blueprints needed recompiling`,
+  then `[BPC_Party] 1`, `2`, `3`, and final length `3`. The owner previously
+  confirmed one ally downs/revives while the party remains three with no
+  duplicate. This closes the final M3 gate.

@@ -36,7 +36,8 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
   delivery is also owner-PIE-confirmed; its invalid/dead-target automatic
   return is owner-debugger-confirmed. **M3-4C complete.**
 - **M3-4D — party availability/feedback:** death, timed revive, and command
-  feedback after M3-4C PIE verification.
+  feedback after M3-4C PIE verification. **Compile-clean and owner-PIE-
+  verified complete.**
 
 ## Definition of Done
 
@@ -52,8 +53,9 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
 
 - 2026-07-22/23 owner-authored foundation assets verified on disk:
   `E_TamerCommand`, `BP_Trainer`, `BPC_Party`, and `BPC_Command`.
-- Three latest PIE starts each emitted `[BPC_Party] 1`, `2`, and `3`, showing
-  three registered entries during startup.
+- Earlier PIE starts emitted `[BPC_Party] 1`, `2`, and `3`, showing three
+  registered entries during startup. The later revive-build run emitted only
+  `[BPC_Party] 1`; the current three-member gate therefore remains open.
 - `BPC_Command` had missing Blackboard `Key Name` compiler errors at
   00:52-00:53 KST. Later compiles at 00:54, 00:55, and 00:57 emitted no
   further compiler-error lines, followed by a final save at 00:59:10. The
@@ -145,5 +147,20 @@ Blackboard state and interrupt autonomous Behavior Tree branches.
   only `[BPC_Party] 1`, so the earlier three-member evidence is not accepted
   for the current revive build. Reconcile three-member registration and
   compare the count before/after revival before checking the final M3 DoD item.
-- M1 and M2 dependencies are owner PIE-verified complete. M3 as a whole remains
-  in progress until all four human PIE checks above pass.
+- 2026-07-28 evidence reconciliation found no Unreal asset or log newer than
+  the 2026-07-25 revive session. The merge-restored M3-4D-1 cursor was stale:
+  current disk evidence remains the authored revive build plus owner-confirmed
+  Allied revival, with party-count/non-duplication and feedback still open.
+- 2026-07-28 owner visual PIE confirmation reports three allies at start, one
+  ally down/revive cycle, three afterward, and no fourth duplicate. Direct
+  inspection of the same current log finds only `[BPC_Party] 1` and `2`, so
+  registration count remains an evidence conflict. The log also records
+  `No blueprints needed recompiling` and repeated `BTT_AttackTarget` health
+  values without a matched Blueprint runtime/Accessed None error. Compile and
+  prototype combat feedback pass; prove `PartyMembers.Length == 3` once after
+  discovery completes before closing M3.
+- 2026-07-28 18:22 KST final PIE supersedes that conflict: it records
+  `No blueprints needed recompiling`, party additions `1`, `2`, `3`, and an
+  after-loop `PartyMembers.Length` of `3`. Together with the owner's
+  down/revive/no-duplicate confirmation, all four human PIE checks pass.
+- M1 and M2 dependencies are owner PIE-verified complete. **M3 is DONE.**

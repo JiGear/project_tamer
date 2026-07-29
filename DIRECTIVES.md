@@ -36,8 +36,8 @@ Worked example (illustration only, not active):
 - expires: end of the current full development cycle
 - on-expiry: revert to the default no-mid-run-approval execution policy; remove this entry and append a retirement note to `DECISIONS.md`
 
-## TD-002 — Focus on resource automation until the owner changes location
-- issued: 2026-07-26
-- scope: pause Unreal Editor, Blueprint, PIE, and editor-asset work; continue only resource-pipeline implementation, offline QA, documentation, and approval-gate preparation
-- expires: condition: owner states that they have moved to a location where Unreal work can resume
-- on-expiry: restore the recorded milestone cursor and resume Unreal work only under the normal lifecycle gates
+## TD-003 — Defer the current team/self-target investigation until recurrence
+- issued: 2026-07-29
+- scope: current M4 `BTS_FindPlayer` team/self-target diagnostic only; accept the owner's current working PIE result and continue M4 without further investigation
+- expires: condition: any AI again targets itself or another Actor with the same `E_TamerTeam`
+- on-expiry: resume the diagnostic from the `Array Element != Controlled Pawn`, candidate-team comparison, collision, and distance filter wiring; remove this entry and append a retirement note to `DECISIONS.md`

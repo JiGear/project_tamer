@@ -169,3 +169,7 @@ scope with a mirrored enemy Trainer yet.
    replace, coexist with, or be removed from the main loop.
 5. Until that experiment begins, Hostile death remains the current
    non-revive `Destroy Actor` behavior and the active M3 cursor does not change.
+
+2026-07-28 — TD-002 retired: the owner returned from travel, so the temporary
+pause on Unreal Editor/Blueprint/PIE work expired and the normal M3 cursor was
+restored.
