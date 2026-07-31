@@ -29,6 +29,9 @@ Unreal/Content/Paragon*/
 Unreal/Content/Megascans/
 Unreal/Content/MSPresets/
 
+### MCP client config (may contain API secrets — keep local)
+.mcp.json
+
 ### Local asset generation credentials and output
 tools/asset-gen/.env
 tools/asset-gen/out/

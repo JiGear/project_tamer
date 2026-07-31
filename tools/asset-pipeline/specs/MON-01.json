@@ -1,0 +1,10 @@
+{
+  "id": "MON-01",
+  "category": "pet",
+  "team": "ally",
+  "features": "chubby slow squirrel-like beast, big bushy feathered tail with a teal glowing tip, large round expressive eyes, small rounded ears, short stubby sturdy limbs, soft blue-green leopard-spot pattern on cream-tan fur, heavy round body built for a slow body-slam and tail-whip, gentle beginner creature",
+  "proportion": "2.5-3 heads, round and heavy",
+  "negatives": "blurry, extra limbs, realistic photo, cluttered background, human, text, watermark, signature, multiple creatures",
+  "threeD": { "enabled": true, "tripo": { "texture": true } },
+  "acceptance": ["palette ok", "silhouette readable", "proportion ok", "single centered creature"]
+}

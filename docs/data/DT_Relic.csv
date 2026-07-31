@@ -1,0 +1,20 @@
+Name,DisplayName,Rarity,Category,Effect,DemoIncluded
+REL_Bone,뼈 부적,Common,Combat,OnKillPartyHeal,TRUE
+REL_Bell,조련 방울,Common,Combat,BattleStartShield,FALSE
+REL_Eye,마물의 눈,Common,Combat,CritChanceUp,FALSE
+REL_Whip,낡은 채찍,Common,Combat,MeleeAttackUp,FALSE
+REL_Essence,정수 목걸이,Common,Economy,EssenceGainUp,TRUE
+REL_Map,낡은 지도,Common,Economy,ClearGoldUp,FALSE
+REL_Usury,고리대금 인장,Common,Economy,GoldToAttack,FALSE
+REL_Scale,상인의 저울,Common,Economy,ShopDiscount,FALSE
+REL_Orb,균열난 포획구,Common,Capture,CaptureChanceUp,TRUE
+REL_Mark,여분의 마크,Common,Capture,StartMark,FALSE
+REL_Notebook,수집가의 수첩,Common,Capture,CaptureCandidatePlus1,FALSE
+REL_Petal,위시플라워 꽃잎,Common,Growth,XPGainUp,TRUE
+REL_Seed,각성의 씨앗,Legendary,Growth,EvoXPHalf,FALSE
+REL_Bond,유대의 증표,Rare,Growth,SynergyThresholdMinus1,FALSE
+REL_Crown,왕관 조각,Legendary,Growth,CostBudgetPlus1,TRUE
+REL_Void,공허의 낙인,Legendary,Synergy,FormlessThresholdMinus1,FALSE
+REL_Moss,재생의 이끼,Common,Util,PartyRegen,FALSE
+REL_Stone,귀환석,Common,Util,RetreatEssenceKeep,FALSE
+REL_Bonfire,안식의 모닥불,Common,Util,RestHealUp,FALSE

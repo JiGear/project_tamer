@@ -33,8 +33,8 @@
   intermediate compiles at 00:52-00:53 KST. Later compiles at 00:54, 00:55,
   and 00:57 emitted no further compiler-error lines, and the asset was finally
   saved at 00:59:10.
-- Evidence-backed flow cursor: **M0–M4 are complete; M5 playable-slice UI and
-  feedback are next**.
+- Evidence-backed flow cursor: **M0–M4 are complete; M5 HUD/feedback and the
+  corrected Defeat shutdown/death-placeholder pass are owner-PIE-visible**.
   `E_TamerCommand`, Blackboard
   `CommandState`/`CommandTarget`, party registration, and
   `BPC_Command.IssueCommand(NewCommand, NewTarget)` exist. The saved
@@ -42,6 +42,15 @@
   writes. Supplemental 4B runtime validation was explicitly waived only for
   that transition; it did not waive the later M3-4C runtime checks, which now
   pass.
+- 2026-07-31 R1 preparation completed the Blueprint data-layer foundation
+  alongside the still-active M5 work: `E_Role`, `S_MonsterRow.Role`,
+  `S_SynergyRow`, and `DT_Synergy` now exist. MCP checked
+  `DT_Monster 21/21`, `DT_Skill 12/12`, `DT_Augment 15/15`, and
+  `DT_Synergy 8/8` against the CSV sources with zero mismatches. A fresh
+  `L_TamerLab` Simulate session logged both `DATA_MONSTER_OK` and
+  `DATA_SKILL_OK` after the schema change. `MON_TOTO` is now the separate
+  Grass/Melee Episode 1 boss row; `MON_20` remains the Neutral/Control final
+  boss.
 - M3-4C authored evidence: `BTS_FindPlayer` owns the command-key switch,
   interface-based opposite-team/radius target search, and stale-key cleanup;
   `BT_LearningAI` owns exclusive Follow, AttackTarget, and FreeHunt branches;
@@ -66,11 +75,72 @@
 
 ## Next Product Action
 
-- M0–M4 are complete. Begin M5:
-  1. Define the minimum health, command, wave, boss, Victory, and Defeat UI.
-  2. Add placeholder hit/death/revive/command feedback, including stopping
-     already spawned AI on Defeat and playing/removing the Trainer death state.
-  3. Tune the playable pass and add restart/replay.
+- M0–M4 are complete. Continue M5:
+  1. HUD creation, `HIT!`, health/command/wave/boss presentation, `VICTORY`,
+     and `ALLY REVIVED` are owner-PIE-visible. Defeat now stops the controllers
+     and Behavior Trees of every `BP_LearningAI`, including level-placed and
+     wave-spawned Actors. `ReviveFromDown` now aborts when
+     `BP_WaveManager.bMatchEnded` is true, preventing its latent timer from
+     restarting AI after Defeat. Trainer death disables movement and collision,
+     displays `TRAINER DOWN`, and hides the Trainer after 1.5 seconds. Owner PIE
+     confirms no post-Defeat revive and all AI remain stopped.
+  2. `LoadCurrentWave` now guards its terminal `SetWaveHUD` call with the
+     executable `Is Valid(TamerHUD)` macro, preventing the startup-order
+     `TamerHUD None` access without changing wave loading or spawning. The
+     Blueprint compiled with warnings treated as errors and was saved. Owner
+     PIE confirmed the warning is gone and Wave1 still starts.
+  3. Restart/replay is authored: after `bMatchEnded`, pressing `Enter` from
+     `BP_Trainer` reopens `/Game/Tamer/maps/L_TamerLab`; Victory and Defeat
+     result text now includes `PRESS ENTER TO RESTART`. Both affected
+     Blueprints compile with warnings treated as errors and are saved. Owner
+     PIE must verify a terminal result, Enter restart, clean Wave1/HUD reset,
+     and no stale result/error, then tune the playable pass. A real
+     Trainer death animation remains an asset-dependent polish hook before the
+     existing 1.5-second delay.
+  4. Notion flow/UI pages were cross-checked. The prototype entry shell is now
+     authored as engine-default splash → `WBP_Loading` →
+     `WBP_MainMenu` → `L_TamerLab`. `GAME START` opens the combat map,
+     `EXIT` quits, and Setting/Option are disabled `COMING SOON` placeholders.
+     Entry-only `BP_EntryUIManager`, `BP_EntryPlayerController`, and
+     `BP_EntryGameMode` compile with warnings treated as errors and are saved.
+     After the owner saved `L_TamerLab`, Codex loaded and cleaned
+     `L_TamerEntry`, assigned the entry GameMode, placed exactly one UI
+     manager, and set `L_TamerEntry` as the editor/game startup map. Exact
+     next: run the start-to-combat PIE gate and verify Loading → Main Menu →
+     `GAME START` → `L_TamerLab` without runtime errors.
+  5. `docs/orders/order-M5-ui.md`의 🟢 주문을 기준으로 기존
+     `WBP_TamerHUD`를 확장했다. `WBP_PartySlot`, `WBP_BossBar`,
+     `WBP_Result`를 새로 만들고 HUD에 파티 슬롯 7개, Skill 1/2 버튼과
+     쿨다운 바, 보스 패널, 결과 패널을 배치했다. 기존 `SetBossHUD`와
+     `ShowMatchResult` 호출은 새 패널로 라우팅했고
+     `SetSkillCooldownHUD`를 추가했다. `BPC_Party.MaxPartySize`는 주문서
+     상한인 7로 변경했다. 다섯 Blueprint의 warnings-as-errors 컴파일과
+     targeted save가 성공했다. 다음은 파티 실데이터/선택 상태/스킬
+     쿨다운 소비/보스 Phase 소스를 연결한 뒤 🟢 PIE 체크리스트를
+     수행하는 것이다.
+  6. 🟢 파티 UI 작업 중 실제 로스터 회귀를 확인했다. 원인은
+     `L_TamerLab`에 Allied `BP_LearningAI`가 한 개만 남아 있던 것이었다.
+     `BP_LearningAI.ReceiveBeginPlay`의 Allied 전용
+     `BP_Trainer.BPC_Party.RegisterMember(self)` 경로는 유지하고,
+     레벨에 Allied 인스턴스 두 개를 추가해 실제 파티를 세 마리로
+     복구했다. Hostile/Neutral은 등록하지 않는다. 저장 후 표준 PIE의
+     최신 로그는 `[BPC_Party] 3`이며 `Blueprint Runtime Error`,
+     `Accessed None`, `Compiler Error` 패턴은 없다. 다음은 owner PIE에서
+     세 마리의 실물과 E 명령 반응을 화면으로 확인했다. 이어서
+     `WBP_TamerHUD.RefreshPartyHUD`를 구현해 `PartyMembers`의 실제 Actor명,
+     `BPC_Health` HP 비율, `IsDown` 상태를 7개 고정 슬롯에 매 Tick
+     반영하도록 연결했다. 미사용 슬롯은 `Collapsed` 처리하며 현재
+     데이터 ID 연결 전 속성 표시는 `Neutral` 임시값이다. HUD는
+     warnings-as-errors 컴파일 및 저장을 통과했다. Owner PIE에서 세 슬롯의
+     이름/HP와 ACTIVE↔DOWN, 부활 후 밝기 복귀가 확인됐다. 이어서
+     `BP_Trainer.SelectedPartyIndex`, HUD 미러 변수와
+     `SetSelectedPartyIndexFromTrainer`, 선택 슬롯 1.08 배율 표시를
+     작성·컴파일·저장했다. `BP_Trainer`의 숫자키 1/2/3 체인에서 HUD
+     setter를 각각 0/1/2로 호출했고 owner PIE에서 선택 강조 작동을
+     확인했다. 이어 `WBP_TamerHUD.SetSkillCooldownHUD`의 누락된 실행선을
+     두 `Set Percent` 노드에 연결하고, `BP_Trainer`에 Skill 1/2의
+     Duration/Remaining Float 변수와 5초/8초 기본값을 추가했다. 다음은
+     Skill 1 입력 소비, Tick 감소, 정규화 HUD 전달과 owner PIE다.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 

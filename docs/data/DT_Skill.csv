@@ -1,0 +1,13 @@
+Name,DisplayName,Type,TelegraphSec,Range,DamageMult,Cooldown,StatusEffect,Note
+SK_BodySlam,몸통 박치기,Melee,0.3,150,1.0,0,,MON_01 기본
+SK_TailSwipe,꼬리치기,MeleeAOE,0.5,250,0.8,6,Knockback,MON_01 주변 원형
+SK_Peck,쪼기,Melee,0.2,150,1.0,0,,MON_04 근접 견제
+SK_LeafSpiral,잎 회오리,Ranged,0.5,500,0.9,6,Pierce,MON_04 관통 라인
+SK_TongueWhip,혀 채찍,Melee,0.25,150,1.0,0,,MON_05 기본
+SK_WaterCannon,물대포,Ranged,0.4,600,1.3,5,Slow1.5s,MON_05 투사체
+SK_FlameClaw,불꽃 할퀴기,Melee,0.2,150,1.0,0,,MON_07 기본
+SK_EmberScatter,불티 흩뿌리기,AOE,0.5,300,0.7,7,Burn3s,MON_07 전방 부채꼴
+SK_Charge,돌진,Charge,1.0,800,1.2,8,Stun+FractureTrigger,TOTO P1 핵심-환경 유인
+SK_MaulSlash,연속 할퀴기,Melee,0.3,210,0.8,0,,TOTO 기본(2타)
+SK_SpikeBurst,가시방출,AOE,0.6,600,1.0,8,,TOTO 골절 해제 시
+SK_BladeStorm,칼날 바람,Channel,0.5,300,0.2,25,Tetanus,TOTO P2 회전 추격 6s

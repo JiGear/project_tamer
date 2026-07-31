@@ -173,3 +173,87 @@ scope with a mirrored enemy Trainer yet.
 2026-07-28 — TD-002 retired: the owner returned from travel, so the temporary
 pause on Unreal Editor/Blueprint/PIE work expired and the normal M3 cursor was
 restored.
+
+2026-07-31 — TD-004 retired: the 2026-07-30 session-scoped provisional Enter
+restart directive expired; M5 restart/replay returns to the recorded product
+requirement and the temporary key/map binding may be replaced in a later
+implementation cycle.
+
+## D-0016 (2026-07-30) — Prefer supported Unreal Editor MCP authoring
+
+Permanent owner workflow decision. When an enabled, project-approved Unreal
+Editor MCP Toolset supports an editor asset operation, the AI should perform
+that operation directly instead of transferring repetitive UI work to the
+owner.
+
+1. Use Epic's Unreal MCP server and its official editor Toolsets for supported
+   operations such as UMG Widget Blueprint creation and widget-tree editing.
+2. Never edit `.uasset` binary data directly. All asset mutation must occur
+   through Unreal Editor APIs/Toolsets, with compile/save results inspected.
+3. The owner performs only unsupported or judgment-heavy Editor interactions,
+   following D-0012 guidance, plus the required PIE/game-feel verification.
+4. Claude and Codex may connect independently to the same local Unreal MCP
+   endpoint, but only one writer mutates an asset at a time. Codex cannot invoke
+   Claude; handoffs use repository evidence and the shared harness.
+5. If MCP is unavailable or a Toolset cannot express the required graph/UI
+   change, fall back to the smallest next human verification-sized chunk
+   instead of guessing or modifying binary assets outside the Editor.
+
+## D-0017 (2026-07-31) — Demo data layer via Blueprint Structs + Data Assets
+
+UE DataTables require a native C++ `FTableRowBase` row struct; Blueprint structs
+cannot be DataTable row types. Under D-0009 (Blueprint-first, C++ only on a
+concrete reason), the roguelike demo data layer is authored as **Blueprint Enums
++ Blueprint Structs + PrimaryDataAsset-based DBs** (no `Source/` module).
+
+1. `docs/data/*.csv` are the authoring source of truth and are pre-formatted for
+   a later native-DataTable import (headers match the planned row structs).
+2. Demo populates only the `DemoIncluded=TRUE` / C-tier subset; full data later.
+3. Post-prototype, when C++ is adopted, migrate structs to `FTableRowBase` and
+   re-import the same CSVs unchanged (see `docs/orders/order-data-layer.md`
+   Appendix). No CSV rewrite required.
+4. This is the safe default recorded per CLAUDE.md; revisit if data-driven
+   tooling/hot-reload needs justify the C++ struct module before the demo ships.
+
+## D-0018 (2026-07-31) — Correct D-0017: Blueprint Structs are valid DataTable rows
+
+D-0017 was based on an incorrect Unreal capability assumption. Unreal
+DataTables can use a Blueprint User Defined Struct as their `Row Structure`;
+the project's working `S_TamerWaveRow → DT_TamerWaves` path is direct local
+evidence. D-0018 supersedes D-0017 where they conflict.
+
+1. The demo data layer uses **Blueprint Enums + Blueprint Structs +
+   DataTables**, with `docs/data/*.csv` remaining the authoring source of truth.
+2. The CSV `Name` column is the canonical DataTable row key and is not
+   duplicated as a `RowId` field.
+3. Do not build parallel `PrimaryDataAsset` array databases solely to avoid
+   DataTables, and do not introduce C++ merely to obtain `FTableRowBase`.
+4. Native row structs remain an optional later migration only when a concrete
+   C++ consumer, validation, tooling, or measured performance need justifies
+   them under D-0009.
+
+## D-0019 (2026-07-31) — Four-element prototype model; final boss is neutral
+
+Owner gameplay/data decision. The prototype element model is intentionally
+limited to `Grass`, `Water`, `Fire`, and `Neutral`.
+
+1. `Neutral` means no element and receives the default ×1.0 matchup
+   against every element.
+2. The final boss `MON_20` uses `Neutral`; the unplanned `Mixed` and `All`
+   concepts are removed from the active data model.
+3. `MON_19` uses `Water` so it remains within the three-element triangle
+   instead of introducing another neutral boss.
+4. A hybrid or all-element system may be proposed later, but requires a new
+   explicit gameplay decision and matching type-chart rules.
+
+## D-0020 (2026-07-31) — Episode 1 Toto and the final boss are separate rows
+
+Permanent gameplay/data identity decision resolving the demo boss mapping.
+
+1. `MON_TOTO` is the Episode 1 Grass/Melee boss **뼈 수집가 토토** and reuses
+   the current boss gameplay Blueprint for the demo.
+2. `MON_20 혼돈의 왕` remains Mr.호프's Episode 4 Neutral/Control final form.
+3. The two rows coexist; `MON_TOTO` never replaces or aliases `MON_20`.
+4. Toto's authoritative skill references are `SK_Charge` and
+   `SK_MaulSlash`; display labels belong to the referenced skill rows rather
+   than the monster-row foreign-key fields.

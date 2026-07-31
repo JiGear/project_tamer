@@ -1,0 +1,21 @@
+Name,BaseMonster,EvoType,XP,FormA,FormB,Note
+EVO_01,MON_01,Branch,100,방패 다람쥐,돌격 다람쥐,A=수호형(도발) B=Striker(돌진)
+EVO_21,MON_21,Branch,100,철가시 고슴도치,구르기 고슴도치,A=반사 특화 B=돌진 광역
+EVO_07,MON_07,Branch,100,화염 여우,재의 여우,A=Striker(화상) B=AOE 폭발
+EVO_04,MON_04,Branch,100,저격 참새,산탄 참새,둘 다 Ranger(단일/광역)
+EVO_05,MON_05,Branch,100,급류 개구리,맹독 개구리,A=Ranger(넉백) B=Debuffer(독)
+EVO_22,MON_22,Branch,100,큰 슬라임,가시 슬라임,A=Vanguard(체력·분열) B=Striker(반사)
+EVO_02,MON_02,Linear,120,쇠이끼 달팽이,,방어력 감소(방깎) 획득
+EVO_03,MON_03,Linear,120,두더지,,연속 기습
+EVO_10,MON_10,Linear,200,분노 멧돼지,,돌진 강화·기절
+EVO_14,MON_14,Linear,200,화산 알파,,Hidden·무리 지휘 오라
+EVO_06,MON_06,Linear,120,빙결 게,,둔화 오라
+EVO_08,MON_08,Linear,120,용암 도롱뇽,,화상 장판
+EVO_12,MON_12,Linear,200,심연 군주,,Hidden·다중 촉수 속박
+EVO_09,MON_09,Linear,120,독나방,,광역 독 강화
+EVO_15,MON_15,Linear,200,창공 매,,Hidden·공속 강화
+EVO_23,MON_23,Linear,200,심해 슬라임,,Hidden·힐 강화
+EVO_24,MON_24,Linear,120,용암 슬라임 巨,,폭발 광역
+EVO_26,MON_26,Linear,200,철벽 기병,,광역 도발
+EVO_27,MON_27,Linear,200,작열 골렘,,Hidden·앞줄 방벽 강화
+EVO_29,MON_29,Linear,200,화염 정령,,관통 화염

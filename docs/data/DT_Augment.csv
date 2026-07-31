@@ -1,0 +1,16 @@
+Name,DisplayName,Desire,Effect,Value,DemoIncluded
+AUG_Burst,파열,Wrath,OnKillExplodeAttackPct,1.0,TRUE
+AUG_Frenzy,폭주,Wrath,LowHPAllyAttackPct,0.3,TRUE
+AUG_Execute,처형,Wrath,LowHPEnemyDamagePct,0.5,TRUE
+AUG_Devour,포식,Gluttony,OnKillPartyHealMaxHPPct,0.02,TRUE
+AUG_RapidGrowth,급성장,Gluttony,CapturedInstantEvolve,1,TRUE
+AUG_Abyss,위장의 심연,Gluttony,XPGainPct,0.4,TRUE
+AUG_Menace,위압,Fear,BattleStartEnemySlowSec,1.0,FALSE
+AUG_Nightmare,악몽,Fear,VsCCedDamagePct,0.25,FALSE
+AUG_Erode,잠식,Fear,OnHitStunChance,0.2,FALSE
+AUG_Elitism,정예주의,Pride,Cost2PlusStatPct,0.2,FALSE
+AUG_Haughty,고고함,Pride,Party5OrFewerAttackPct,0.25,FALSE
+AUG_KingsVessel,왕의 그릇,Pride,TopCostShieldMaxHPPct,0.3,FALSE
+AUG_Bonanza,노다지,Greed,EssenceGainPct,0.5,FALSE
+AUG_Collector,수집가,Greed,CaptureChancePct,0.25,FALSE
+AUG_Interest,이자,Greed,GoldToAttackPer100,0.01,FALSE

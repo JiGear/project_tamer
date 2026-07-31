@@ -1,0 +1,7 @@
+Name,Attacker,Defender,Multiplier
+Fire_Grass,Fire,Grass,1.5
+Grass_Water,Grass,Water,1.5
+Water_Fire,Water,Fire,1.5
+Fire_Water,Fire,Water,0.75
+Water_Grass,Water,Grass,0.75
+Grass_Fire,Grass,Fire,0.75

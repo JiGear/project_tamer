@@ -1,0 +1,6 @@
+Name,DisplayName,Element,Depth,NodeType,MonsterSet,BossRow
+ZONE_01,풀숲 초입,Grass,1,Start,"MON_01,MON_02,MON_04",
+ZONE_02,잿불 오솔길,Fire,2,Battle,"MON_07,MON_08,MON_09",
+ZONE_03,젖은 굴,Water,2,Battle,"MON_05,MON_06",
+ZONE_04,풀숲 심부,Grass,3,Elite,"MON_03,MON_10,MON_11",
+ZONE_05,토토의 굴,Grass,4,Boss,,MON_TOTO

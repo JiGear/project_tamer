@@ -1,0 +1,15 @@
+Name,DisplayName,Type,Tier1Count,Tier1Effect,Tier2Count,Tier2Effect,DemoIncluded
+SYN_Critter,소동물,Origin,2,회피율 증가,3,파티 회피·이속 증가+저코스트 스탯 증가,FALSE
+SYN_Beast,야수,Origin,2,처치 시 공격력 스택,3,스택·이속 증가+저체력 적 포식 돌진,FALSE
+SYN_Avian,조류,Origin,2,공격속도 증가,3,사거리·공속 증가+비행 CC 무시,FALSE
+SYN_Aqua,수생,Origin,2,둔화·독 지속 증가,3,디버프 적 피해 증가+파티 재생·습지,FALSE
+SYN_Slime,슬라임,Origin,2,사망 시 분열체,3,분열 강화·재생·사망 후 부활,FALSE
+SYN_Iron,무쇠,Origin,2,방어·CC저항 증가,3,앞줄 도발·받는 피해 감소,FALSE
+SYN_Spirit,정령,Origin,2,스킬 쿨 감소,3,마법·버프 증가+정수 오라,FALSE
+SYN_Boss,보스,Origin,1,보스 스탯 대폭 증가,2,각성: 광역 위압+스킬 강화,FALSE
+SYN_Striker,근접딜,Function,2,근접 공격력 증가,4,처치 시 추가타·연쇄,FALSE
+SYN_Ranger,원거리,Function,2,사거리·공속 증가,3,관통·저격,TRUE
+SYN_Debuffer,디버퍼,Function,2,디버프 강도·지속 증가,4,중첩 폭발·처형,FALSE
+SYN_Mender,힐러,Function,2,힐·보호막 증가,3,전멸 방지 부활,FALSE
+SYN_Vanguard,개시자,Function,2,개시 CC 증가,4,개시 시 파티 버프/그로기,FALSE
+SYN_Formless,무형,Element,2,역상성 무시,3,모든 공격 유리 판정,FALSE

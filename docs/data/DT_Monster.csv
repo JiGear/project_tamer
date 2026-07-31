@@ -1,0 +1,31 @@
+Name,DisplayName,Element,Origin,Function,Tier,Cost,Hidden,BaseHP,BaseAttack,AttackRange,MoveSpeed,EvoType,Skill1,Skill2
+MON_01,새싹 다람쥐,Grass,Critter,Vanguard,C,1,FALSE,130,14,150,480,Branch,몸통 박치기,꼬리치기
+MON_02,이끼 달팽이,Grass,Critter,Debuffer,B,1,FALSE,150,10,150,400,Linear,껍질 박치기,점액
+MON_03,새싹 두더지,Neutral,Critter,Striker,C,1,FALSE,100,15,150,600,Linear,땅파기 기습,가시 세우기
+MON_21,밤송이 고슴도치,Grass,Critter,Striker,C,1,TRUE,110,15,150,520,Branch,가시 굴리기,가시 발사
+MON_07,불씨 여우,Fire,Beast,Striker,C,1,FALSE,90,16,150,620,Branch,불꽃 할퀴기,불티 흩뿌리기
+MON_10,가시 멧돼지,Grass,Beast,Vanguard,A,2,FALSE,200,26,150,620,Linear,저돌 돌진,가시 발사
+MON_13,얼음 사슴,Water,Beast,Debuffer,A,2,FALSE,190,25,150,580,Terminal,뿔 돌진,서리 안개
+MON_14,화산 늑대,Fire,Beast,Striker,S,2,TRUE,185,28,150,600,Linear,물어뜯기,화염 브레스
+MON_04,씨앗 참새,Grass,Avian,Ranger,C,1,FALSE,80,13,450,650,Branch,쪼기,잎 회오리
+MON_15,불꽃 매,Fire,Avian,Ranger,A,2,TRUE,160,27,150,680,Linear,급강하,불티 폭발
+MON_09,불티 나방,Fire,Avian,Debuffer,C,1,FALSE,85,13,150,640,Linear,돌진,인분
+MON_05,물방울 개구리,Water,Aqua,Ranger,C,1,FALSE,95,14,150,600,Branch,혀 채찍,물대포
+MON_06,서리 게,Water,Aqua,Vanguard,B,1,FALSE,120,12,150,500,Linear,집게 후리기,거품 방어
+MON_08,잿불 도롱뇽,Fire,Aqua,Striker,B,1,FALSE,110,15,150,540,Linear,몸통 박치기,꼬리 화염
+MON_12,심연 문어,Water,Aqua,Debuffer,A,2,TRUE,180,24,200,500,Linear,촉수 후리기,먹물
+MON_22,초록 슬라임,Grass,Slime,Vanguard,C,1,FALSE,140,12,150,500,Branch,몸통 부딪기,끈적 장판
+MON_23,물 슬라임,Water,Slime,Mender,B,2,TRUE,160,10,300,480,Linear,점액 치유,보호 젤
+MON_24,용암 슬라임,Fire,Slime,Striker,C,1,FALSE,120,15,150,520,Linear,화상 접촉,자폭
+MON_25,강철 갑충,Neutral,Iron,Striker,A,2,FALSE,220,24,150,480,Terminal,집게 강타,등껍질
+MON_26,파수 기병,Neutral,Iron,Striker,A,2,FALSE,240,22,150,500,Linear,방패 돌격,방벽
+MON_27,용광로 골렘,Neutral,Iron,Vanguard,A,2,TRUE,260,26,180,420,Linear,대지 강타,용광로
+MON_11,고목 정령,Grass,Spirit,Mender,A,2,FALSE,240,22,150,420,Terminal,뿌리 강타,재생 포자
+MON_28,샘물 정령,Water,Spirit,Mender,A,2,FALSE,170,14,350,470,Terminal,치유의 샘,정화
+MON_29,잿불 정령,Fire,Spirit,Ranger,A,2,FALSE,160,24,500,500,Linear,불꽃 투사,화염 폭발
+MON_TOTO,뼈 수집가 토토,Grass,Boss,Vanguard,SS,3,FALSE,820,50,180,620,Terminal,돌진,연속 할퀴기
+MON_17,해일 뱀,Water,Boss,Debuffer,SS,3,FALSE,800,48,250,420,Terminal,물기둥,해일
+MON_18,화룡 이무기,Fire,Boss,Ranger,SS,3,FALSE,820,50,300,450,Terminal,화염 브레스,화염폭풍
+MON_20,혼돈의 왕,Neutral,Boss,Debuffer,SS,3,FALSE,1200,55,250,450,Terminal,페이즈 속성 공격,소환+광역
+MON_16,세계수 골렘,Grass,Boss,Vanguard,SS,3,FALSE,900,45,200,350,Terminal,대지 강타,덩굴 속박
+MON_19,폭풍 괴조,Water,Boss,Vanguard,SS,3,FALSE,780,46,200,520,Terminal,강하 급습,깃털 난무

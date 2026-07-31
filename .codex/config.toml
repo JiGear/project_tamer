@@ -24,3 +24,6 @@ config_file = "agents/reviewer.toml"
 [agents.architect]
 description = "Sol high read-only deep design judgment: options, trade-offs, one recommendation; never edits files."
 config_file = "agents/architect.toml"
+
+[mcp_servers.unreal-mcp]
+url = "http://127.0.0.1:8000/mcp"
