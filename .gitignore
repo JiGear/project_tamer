@@ -38,3 +38,6 @@ tools/asset-gen/out/
 tools/asset-gen/node_modules/
 tools/asset-pipeline/assets/
 tools/asset-pipeline/runner.config.json
+
+### Device-local Codex handoff memory (never shared through Git)
+.local-memory/
