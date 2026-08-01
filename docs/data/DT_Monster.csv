@@ -15,7 +15,7 @@ MON_06,서리 게,Water,Aqua,Vanguard,B,1,FALSE,120,12,150,500,Linear,집게 후
 MON_08,잿불 도롱뇽,Fire,Aqua,Striker,B,1,FALSE,110,15,150,540,Linear,몸통 박치기,꼬리 화염
 MON_12,심연 문어,Water,Aqua,Debuffer,A,2,TRUE,180,24,200,500,Linear,촉수 후리기,먹물
 MON_22,초록 슬라임,Grass,Slime,Vanguard,C,1,FALSE,140,12,150,500,Branch,몸통 부딪기,끈적 장판
-MON_23,물 슬라임,Water,Slime,Mender,B,2,TRUE,160,10,300,480,Linear,점액 치유,보호 젤
+MON_23,물 슬라임,Water,Slime,Mender,A,2,TRUE,160,10,300,480,Linear,점액 치유,보호 젤
 MON_24,용암 슬라임,Fire,Slime,Striker,C,1,FALSE,120,15,150,520,Linear,화상 접촉,자폭
 MON_25,강철 갑충,Neutral,Iron,Striker,A,2,FALSE,220,24,150,480,Terminal,집게 강타,등껍질
 MON_26,파수 기병,Neutral,Iron,Striker,A,2,FALSE,240,22,150,500,Linear,방패 돌격,방벽

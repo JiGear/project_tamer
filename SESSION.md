@@ -68,6 +68,10 @@
   connection.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
+- Active directive TD-005 (this 2026-08-01 session): the owner cannot perform
+  PIE/game-feel QA, so every human-only check is queued in
+  `docs/qa/M5-deferred-qa-2026-08-01.md` while supported automatic authoring
+  continues. Compile/save evidence is not runtime evidence.
 - TD-002 expired when the owner returned from travel; Unreal work is no longer
   paused by that temporary directive.
 - D-0015 defers the enemy-Trainer king-capture idea until after the M5
@@ -110,11 +114,12 @@
      `GAME START` → `L_TamerLab` without runtime errors.
   5. `docs/orders/order-M5-ui.md`의 🟢 주문을 기준으로 기존
      `WBP_TamerHUD`를 확장했다. `WBP_PartySlot`, `WBP_BossBar`,
-     `WBP_Result`를 새로 만들고 HUD에 파티 슬롯 7개, Skill 1/2 버튼과
+     `WBP_Result`를 새로 만들고 HUD에 전환 단계의 파티 슬롯 7개, Skill 1/2 버튼과
      쿨다운 바, 보스 패널, 결과 패널을 배치했다. 기존 `SetBossHUD`와
      `ShowMatchResult` 호출은 새 패널로 라우팅했고
-     `SetSkillCooldownHUD`를 추가했다. `BPC_Party.MaxPartySize`는 주문서
-     상한인 7로 변경했다. 다섯 Blueprint의 warnings-as-errors 컴파일과
+     `SetSkillCooldownHUD`를 추가했다. 당시 `BPC_Party.MaxPartySize`는 7로
+     변경했지만, D-0021이 목표 계약을 기본 해금 코스트 3 → 최대 9로
+     갱신했으므로 이 값과 7개 슬롯은 전환 구현이다. 다섯 Blueprint의 warnings-as-errors 컴파일과
      targeted save가 성공했다. 다음은 파티 실데이터/선택 상태/스킬
      쿨다운 소비/보스 Phase 소스를 연결한 뒤 🟢 PIE 체크리스트를
      수행하는 것이다.
@@ -139,8 +144,20 @@
      setter를 각각 0/1/2로 호출했고 owner PIE에서 선택 강조 작동을
      확인했다. 이어 `WBP_TamerHUD.SetSkillCooldownHUD`의 누락된 실행선을
      두 `Set Percent` 노드에 연결하고, `BP_Trainer`에 Skill 1/2의
-     Duration/Remaining Float 변수와 5초/8초 기본값을 추가했다. 다음은
-     Skill 1 입력 소비, Tick 감소, 정규화 HUD 전달과 owner PIE다.
+     Duration/Remaining Float 변수와 5초/8초 기본값을 추가했다. Skill 1은
+     입력 소비, Tick 감소, 정규화 HUD 전달까지 owner PIE로 확인됐다.
+     2026-08-01 자동 패스에서 Skill 2의 RMB 소비/감소/HUD 경로, 실제
+     BossPhase 텍스트 공급, 숫자키 4/5/6/7의 인덱스 3/4/5/6 선택 경로를
+     추가했다. 숫자키 1–7 전체는 `PartyMembers IsValidIndex`를 먼저
+     통과한 슬롯만 선택하도록 보강했고, 관련 Blueprint의
+     warnings-as-errors 컴파일과 저장을 통과했다. `Tab`도
+     SelectedPartyIndex 증가 후
+     `Max(PartyMembers.Length, 1)`로 보호한 modulo 결과를 저장하고 HUD에
+     전달하도록 작성했으며, 정적 연결 검사·컴파일·저장을 통과했다.
+     새 런타임 검증은 TD-005에 따라 유예돼 있다. D-0021에 따라 다음
+     자동 구현은 HUD/입력 슬롯 8/9 확장이며, 실제 코스트 해금은 R2에서
+     기본 3, 재화 업그레이드, 하드캡 9를 분리해 구현한다. 정확한 다음
+     단계는 자동 확장 후 복귀 시 deferred QA 실행과 그 결과 기반 튜닝이다.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 

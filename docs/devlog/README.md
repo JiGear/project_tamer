@@ -18,6 +18,7 @@ driver, or blue-screen troubleshooting.
 | [Day 7](day-07-2026-07-29.md) | 2026-07-29 | M4 enemy variants, boss phases, and waves through Victory | Add match-end guard and Trainer-death Defeat |
 | [Day 8](day-08-2026-07-30.md) | 2026-07-30 | M4 Victory/Defeat flow owner-PIE-verified complete | M5 step 1: minimum readable UI contract |
 | [Day 9](day-09-2026-07-31.md) | 2026-07-31 | M5 live party/Down-Revive + selection HUD PIE passed; R1 data layer verified | Skill 1 cooldown consume/countdown/HUD PIE, then Skill 2 and boss phase |
+| [Day 10](day-10-2026-08-01.md) | 2026-08-01 | M5 Skill2, live boss phase, and party selection 1–7/Tab authored/compile-clean | Run the deferred M5 PIE checklist when the owner returns, then tune |
 
 ## Entry Contract
 

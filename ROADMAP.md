@@ -46,9 +46,11 @@ C++ is introduced only after a Blueprint implementation proves the need.
   map. The next gate is the start-to-combat PIE path:
   `L_TamerEntry` → Loading → Main Menu → `GAME START` → `L_TamerLab`.
   The subsequent 🟢 UI order is now structurally authored: the existing
-  `WBP_TamerHUD` contains seven party slots, two skill/cooldown controls, a
+  `WBP_TamerHUD` currently contains seven transitional party slots, two skill/cooldown controls, a
   dedicated boss widget, and a dedicated Victory/Defeat widget.
-  `BPC_Party.MaxPartySize` is 7. All affected widgets and the party component
+  `BPC_Party.MaxPartySize` is currently 7. D-0021 supersedes this as the target
+  contract: unlocked summed-cost capacity starts at 3 and grows through future
+  meta-currency upgrades to a hard cap of 9. All affected widgets and the party component
   compile with warnings treated as errors and are saved. A real-roster
   regression was then confirmed from recent PIE logs (`[BPC_Party] 1 → 1`).
   `BP_LearningAI.ReceiveBeginPlay` now registers only Allied runtime instances
@@ -69,19 +71,20 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **Non-blocking residual:** the older log reported no persistent
   `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
   `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 9 (`2026-07-31`). M5 remains in progress, while the R1
-  Blueprint data-layer foundation has been prepared in parallel: four
-  DataTables contain 21 monster, 12 skill, 15 augment, and 8 synergy rows with
-  zero CSV mismatches, and the post-schema-change lookup smoke test passes.
-  The Episode 1 Grass boss is the separate `MON_TOTO` row; the Neutral
-  Episode 4 final boss remains `MON_20`.
-  Party selection is now owner-PIE verified: `BP_Trainer` keys 1/2/3 call the
-  HUD setter with indices 0/1/2 and move the selected-slot highlight. The
-  active M5 cursor is Skill 1/2 cooldown consumption. The HUD cooldown
-  function's missing execution chain has been repaired, and `BP_Trainer` now
-  owns duration/remaining variables with defaults 5s/8s. Skill 1 input,
-  countdown, normalized HUD feed, and owner PIE are the next dependent gate;
-  boss-phase source wiring follows.
+- **Daily cursor:** Day 10 (`2026-08-01`). M5 remains in progress under
+  `TD-005`: owner-only PIE/game-feel checks are collected in
+  `docs/qa/M5-deferred-qa-2026-08-01.md`, while supported MCP authoring
+  continues. Skill 1 was owner-PIE-verified before the QA pause. Skill 2 now
+  has the same guarded RMB consume, Tick countdown, and normalized HUD feed;
+  `WBP_TamerHUD` receives the real boss `BossPhase` instead of hard-coded
+  `ACTIVE`. Direct party selection now covers keys 1–7 (indices 0–6), with
+  every key guarded by live-roster `IsValidIndex`, and `BP_Trainer` passes
+  warnings-as-errors compile and targeted save. Runtime
+  verification of those new paths is deferred. `Tab` now increments the
+  selected index and wraps it with `Max(PartyMembers.Length, 1)` protection;
+  its static graph, compile, and save gates pass. D-0021 resolves the previous
+  8/9 ambiguity; nine-slot HUD/input support is now pending, while actual
+  capacity growth remains an R2 economy feature and the default stays 3.
 - Open decisions at start target: 0 (pre-answer everything in
   `DECISIONS.md` during PLANNING).
 
@@ -94,7 +97,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M2 | Allied/hostile teams and attack loop | M1 | complex | DONE (attack loop PIE-verified) |
 | M3 | Trainer commands and three-creature party | M2 | complex | DONE (compile-clean and owner PIE-verified) |
 | M4 | Enemy variants, boss, and waves | M3 | complex | DONE (Victory/Defeat owner-PIE-verified) |
-| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (party live state + selection PIE passed; cooldown/phase wiring next) |
+| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (Skill2, live boss phase, keys 1–7 + Tab authored; slots/keys 8–9 and deferred PIE/tuning remain) |
 | R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | M5 | complex | PLANNED |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |

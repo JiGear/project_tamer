@@ -257,3 +257,22 @@ Permanent gameplay/data identity decision resolving the demo boss mapping.
 4. Toto's authoritative skill references are `SK_Charge` and
    `SK_MaulSlash`; display labels belong to the referenced skill rows rather
    than the monster-row foreign-key fields.
+
+## D-0021 (2026-08-01) — Party cost capacity grows from 3 to a hard cap of 9
+
+Permanent gameplay/economy decision, inspired by the Teamfight Tactics
+capacity curve.
+
+1. A new run starts with an unlocked party cost capacity of **3**.
+2. Meta currency upgrades increase that unlocked capacity progressively, with
+   a permanent hard cap of **9**.
+3. Deployment consumes the sum of each monster's `Cost`; if every deployed
+   monster costs 1, the player may therefore field at most **9 monsters**.
+4. Party UI and direct-selection input must support slots/indices `0–8` and
+   keys `1–9`, while locked or unoccupied slots remain non-selectable.
+5. Do not represent this progression by changing one `MaxPartySize` value to
+   9. The R2 economy implementation must separate the hard cap (9) from the
+   current unlocked capacity (default 3) and validate the summed monster cost.
+6. The existing seven-slot M5 implementation is transitional and superseded
+   as a target contract. Nine-slot support is not complete until HUD, input,
+   registration/cost validation, and deferred PIE QA all pass.

@@ -12,4 +12,4 @@ SYN_Ranger,원거리,Function,2,사거리·공속 증가,3,관통·저격,TRUE
 SYN_Debuffer,디버퍼,Function,2,디버프 강도·지속 증가,4,중첩 폭발·처형,FALSE
 SYN_Mender,힐러,Function,2,힐·보호막 증가,3,전멸 방지 부활,FALSE
 SYN_Vanguard,개시자,Function,2,개시 CC 증가,4,개시 시 파티 버프/그로기,FALSE
-SYN_Formless,무형,Element,2,역상성 무시,3,모든 공격 유리 판정,FALSE
+SYN_Formless,무형,Special,2,역상성 무시,3,모든 공격 유리 판정,FALSE

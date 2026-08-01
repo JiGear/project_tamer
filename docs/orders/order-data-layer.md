@@ -152,7 +152,7 @@ field names so the existing CSVs can be re-imported without schema churn.
 - **`S_SynergyRow`** (DT_Synergy) — `DisplayName` · `Type`(Name: Origin/Function/Element) · `Tier1Count`(int) · `Tier1Effect`(Text) · `Tier2Count`(int) · `Tier2Effect`(Text) · `DemoIncluded`(bool). 내용 = 원소→**종족8+기능5+무형**.
 - **`S_EvolutionRow`** (DT_Evolution, 신규) — `BaseMonster`(Name) · `EvoType`(Name) · `XP`(int) · `FormA`(Text) · `FormB`(Text) · `Note`(Text)
 - **`S_RelicRow`** (DT_Relic, 신규) — `DisplayName` · `Rarity`(Name) · `Category`(Name) · `Effect`(Name) · `DemoIncluded`(bool)
-- **`S_WeaponRow`** (DT_Weapon, 신규) — `DisplayName` · `Role`(E_Function) · `Element`(E_Element) · `Effect`(Name) · `DemoIncluded`(bool)
+- **`S_WeaponRow`** (DT_Weapon, 신규) — `DisplayName` · `Role`(E_Function) · `Element`(E_Element) · `Effect`(Name) · `UnlockCost`(int, 거점 정수; 0=시작 기본) · `DemoIncluded`(bool)
 - `S_AugmentRow` / `S_SkillRow` — 유지
 
 ### DataTables

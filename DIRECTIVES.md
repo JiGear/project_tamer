@@ -41,3 +41,9 @@ Worked example (illustration only, not active):
 - scope: current M4 `BTS_FindPlayer` team/self-target diagnostic only; accept the owner's current working PIE result and continue M4 without further investigation
 - expires: condition: any AI again targets itself or another Actor with the same `E_TamerTeam`
 - on-expiry: resume the diagnostic from the `Array Element != Controlled Pawn`, candidate-team comparison, collision, and distance filter wiring; remove this entry and append a retirement note to `DECISIONS.md`
+
+## TD-005 — Continue automatic work while owner cannot run PIE QA
+- issued: 2026-08-01
+- scope: current M5 execution session; collect every owner-only Unreal Editor/PIE/game-feel verification as a deferred QA checklist, continue all independent supported Unreal MCP authoring and documentation, and interrupt only for a genuinely material product decision
+- expires: this session (2026-08-01), unless the owner supplies a different lifetime in response to the pending TTL question
+- on-expiry: revert to D-0012 verification-sized owner PIE handoffs; remove this entry and append a retirement note to `DECISIONS.md`

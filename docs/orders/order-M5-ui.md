@@ -17,7 +17,7 @@ rebuild `WBP_TamerHUD`.**
 
 ## 🟢 1. WBP_TamerHUD extension
 Existing HP/command/wave/boss/feedback stay. Add:
-- **Party list (dynamic, up to ~7)** — `VerticalBox` of `WBP_PartySlot`, bound to `BPC_Party` roster; scales to the cost-budget max (party is a **cost budget, max 7**, not a fixed count — typically ~5 units). Left side.
+- **Party list (dynamic, up to 9)** — `VerticalBox` of `WBP_PartySlot`, bound to `BPC_Party` roster. The unlocked cost capacity starts at **3** and later grows through meta-currency upgrades to a hard cap of **9** (D-0021). Party eligibility uses summed monster `Cost`, so nine 1-cost monsters can fill all nine slots. Left side.
   - `WBP_PartySlot`: name · HP bar (member `BPC_Health`) · element icon · down/revive state · selection highlight (keys `1~9` / `Tab`).
 - **Skill1 / Skill2 buttons** — `Button` + cooldown overlay, bound to player skill cooldowns (bottom-right).
 - **Boss bar** — ensure `WBP_BossBar` (Boss `BPC_Health` + `BossPhase`) shows only when a boss is present.

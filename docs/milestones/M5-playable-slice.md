@@ -316,3 +316,41 @@ Tick에서 0까지 감소하며, `Remaining / Duration`이 HUD에 전달되어 �
 가득 찬 상태에서 비워져야 한다. 쿨다운 중 반복 LMB는 시간을 다시
 5초로 올리지 않아야 한다. Skill 1 통과 뒤 같은 패턴을 Skill 2에
 복제한다.
+
+## Deferred-QA Automatic Pass — 2026-08-01
+
+The owner confirmed Skill 1 before leaving the editor, then requested that all
+human PIE/game-feel checks be queued while supported automatic work continued
+(TD-005).
+
+- `BP_Trainer` now applies the verified guarded consume/countdown/HUD pattern
+  to RMB Skill 2 with an eight-second duration.
+- `WBP_TamerHUD.SetBossHUD` now accepts phase text; `BP_EnemyBoss` converts its
+  live `BossPhase` enum and supplies it, replacing the hard-coded HUD phase.
+- Direct party selection is extended through keys 1–7, mapping to indices
+  0–6 and calling `SetSelectedPartyIndexFromTrainer`. Every direct key first
+  checks `PartyMembers IsValidIndex`; an unoccupied slot terminates without
+  changing the effective selection.
+- `BP_Trainer`, `BP_EnemyBoss`, and `WBP_TamerHUD` passed connected MCP
+  `compile_blueprint(warnings_as_errors=true)` and targeted saves.
+- `Tab` now increments `SelectedPartyIndex`, wraps it by
+  `Max(PartyMembers.Length, 1)`, writes the result, and updates the HUD. This
+  avoids both empty-slot cycling and divide-by-zero without the localized
+  comparison node that blocked the first MCP DSL attempt. Static connections,
+  warnings-as-errors compile, and targeted save pass. Keys 8/9 are not authored
+  because the active party/HUD contract has seven slots despite the older
+  order's `1~9` wording.
+- Required owner runtime evidence is centralized in
+  `docs/qa/M5-deferred-qa-2026-08-01.md`. None of these deferred checks are
+  counted as passed, so M5 remains in progress.
+
+### Capacity contract revision — 2026-08-01
+
+- D-0021 supersedes the seven-slot implementation as the target contract:
+  unlocked party cost capacity starts at 3 and grows through future meta
+  currency upgrades to a hard cap of 9.
+- The existing seven slots and keys 1–7 remain valid transitional evidence,
+  not the completed target. Slots/keys 8–9, locked-slot presentation, summed
+  monster-cost validation, and the nine-slot PIE gate remain open.
+- Capacity progression belongs to R2. M5 may prepare nine HUD/input positions,
+  but must not unlock all nine at run start or replace the default capacity 3.

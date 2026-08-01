@@ -6,7 +6,8 @@ icons/text acceptable). Schedule: 2주 aggressive, target 08-02.
 
 ## Context / reuse (extend, don't rebuild)
 `WBP_TamerHUD` (7 party slots, 2 skill/cooldown controls, boss widget, Victory/
-Defeat widget authored) · `BPC_Party` (MaxPartySize 7) · `BPC_Command` (Q/E/R) ·
+Defeat widget authored) · `BPC_Party` (transitional seven-slot implementation;
+target contract is unlocked cost capacity 3 → hard cap 9 per D-0021) · `BPC_Command` (Q/E/R) ·
 `BPC_Health` · `BP_WaveManager` (BossPhase, bMatchEnded) · Entry shell
 (`L_TamerEntry`→`WBP_Loading`→`WBP_MainMenu`) · `L_TamerLab`.
 
