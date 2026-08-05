@@ -4,6 +4,11 @@ Source of truth: `docs/data/*.csv` + `docs/data/README.md`, and Notion
 **"스토리 × 로그라이크 통합 설계 (P.A.T.I 기반)"** and its system sub-docs.
 This order stands up the roguelike data layer for the demo.
 
+> **실행 주의:** 이 문서 앞부분의 기존 Enum/Struct/21행 실행 기록은
+> 마이그레이션 근거로만 보존한다. 실제 신규 작업은 문서 하단
+> `데이터 스키마 개정 (2026-07-31)`을 정본으로 사용하며, 구
+> `E_Rarity/E_Class/E_Role` 구조를 다시 만들거나 재임포트하지 않는다.
+
 ## Editor / repository roots
 
 - Unreal Content Browser: `/Game/Tamer/Data/`
@@ -41,7 +46,9 @@ Create under `/Game/Tamer/Data/Enums/`:
 - `E_Desire` — Wrath, Gluttony, Fear, Pride, Greed
 - `E_SkillType` — Melee, MeleeAOE, Ranged, AOE, Charge, Channel, Buff, Debuff, DoT, CC
 - `E_Role` — Tank, Melee, Ranged, Control, Support
-- `E_NodeType` — Battle, Elite, Event, Rest, Augment, Boss
+- `E_NodeType` — Start, Battle, Elite, Event, Rest, Augment, Boss
+  - `Start`: 매 런 최초 진입 전투 노드. `ZONE_01`이 사용하며
+    `MonsterSet`을 가질 수 있다.
 
 ## 🟢 2. Blueprint Structs
 Create under `/Game/Tamer/Data/Structs/`. Field names mirror the CSV headers.
@@ -144,14 +151,16 @@ field names so the existing CSVs can be re-imported without schema churn.
 - `E_Tier` — C, B, A, S, SS  *(구 Rarity/Class 열 통합)*
 - `E_Origin` — Critter, Beast, Avian, Aqua, Slime, Iron, Spirit, Boss  *(신설)*
 - `E_Function` — Striker, Ranger, Debuffer, Mender, Vanguard  *(구 `E_Role` 대체)*
-- `E_Desire` / `E_NodeType` / `E_SkillType` — 유지
+- `E_Desire` / `E_SkillType` — 유지
+- `E_NodeType` — Start, Battle, Elite, Event, Rest, Augment, Boss. `Start`는
+  D-0023의 런 최초 진입 전투 노드다.
 
 ### Structs (개정)
 - **`S_MonsterRow`** (DT_Monster) — `DisplayName`(Text) · `Element`(E_Element) · `Origin`(E_Origin) · `Function`(E_Function) · `Tier`(E_Tier) · `Cost`(int) · `Hidden`(bool) · `BaseHP`/`BaseAttack`/`AttackRange`/`MoveSpeed`(float) · `EvoType`(Name: Terminal/Linear/Branch) · `Skill1`(Name) · `Skill2`(Name)
   - ⚠ **제거**: 구 `Rarity`·`Class`·`Role`·`Skill1Type`·`Skill2Type`·`EvoStages`·`EvolveXP`. **신설**: `Origin`·`Function`·`Tier`·`Hidden`·`EvoType`. 행 21→**30**.
 - **`S_SynergyRow`** (DT_Synergy) — `DisplayName` · `Type`(Name: Origin/Function/Element) · `Tier1Count`(int) · `Tier1Effect`(Text) · `Tier2Count`(int) · `Tier2Effect`(Text) · `DemoIncluded`(bool). 내용 = 원소→**종족8+기능5+무형**.
 - **`S_EvolutionRow`** (DT_Evolution, 신규) — `BaseMonster`(Name) · `EvoType`(Name) · `XP`(int) · `FormA`(Text) · `FormB`(Text) · `Note`(Text)
-- **`S_RelicRow`** (DT_Relic, 신규) — `DisplayName` · `Rarity`(Name) · `Category`(Name) · `Effect`(Name) · `DemoIncluded`(bool)
+- **`S_RelicRow`** (DT_Relic, 신규) — `DisplayName` · `Rarity`(Name) · `Category`(Name) · `Effect`(Name) · `Value`(float, D-0024 임시 밸런스) · `DemoIncluded`(bool)
 - **`S_WeaponRow`** (DT_Weapon, 신규) — `DisplayName` · `Role`(E_Function) · `Element`(E_Element) · `Effect`(Name) · `UnlockCost`(int, 거점 정수; 0=시작 기본) · `DemoIncluded`(bool)
 - `S_AugmentRow` / `S_SkillRow` — 유지
 

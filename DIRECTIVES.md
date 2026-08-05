@@ -42,8 +42,8 @@ Worked example (illustration only, not active):
 - expires: condition: any AI again targets itself or another Actor with the same `E_TamerTeam`
 - on-expiry: resume the diagnostic from the `Array Element != Controlled Pawn`, candidate-team comparison, collision, and distance filter wiring; remove this entry and append a retirement note to `DECISIONS.md`
 
-## TD-005 — Continue automatic work while owner cannot run PIE QA
-- issued: 2026-08-01
-- scope: current M5 execution session; collect every owner-only Unreal Editor/PIE/game-feel verification as a deferred QA checklist, continue all independent supported Unreal MCP authoring and documentation, and interrupt only for a genuinely material product decision
-- expires: this session (2026-08-01), unless the owner supplies a different lifetime in response to the pending TTL question
-- on-expiry: revert to D-0012 verification-sized owner PIE handoffs; remove this entry and append a retirement note to `DECISIONS.md`
+## TD-004 — Use provisional balance values until the formal balance pass
+- issued: 2026-08-02
+- scope: economy prices and numeric gameplay magnitudes that are required to continue data/implementation work but do not yet have final playtest values
+- expires: condition: the formal balance pass begins or the owner explicitly replaces an individual value
+- on-expiry: replace provisional values with playtest-approved values; remove this entry and append a retirement note to `DECISIONS.md`

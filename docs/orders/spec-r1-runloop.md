@@ -10,8 +10,11 @@ loading (`L_TamerLab` as zone template) and `BPC_Party` for the carried party.
 No C++ (D-0018).
 
 ## Tasks
-1. **Enums/struct** — `E_RunPhase`(Base, MapSelect, Zone, Result). `S_RunState`
-   (CurrentNode, Party [monster id + level + XP], Gold, RunSeed, AugmentsOwned).
+1. **Enums/struct** — `E_RunPhase`(Base, MapSelect, Zone, Result).
+   `S_RunPartyMember` (MonsterId, Level, XP) and `S_RunState` (CurrentNode,
+   Party, Gold, RunSeed, AugmentsOwned, RelicsOwned[max 4], EquippedWeapon).
+   These fields are the shared prerequisite for augment, relic, and weapon
+   specs; do not create parallel per-system run-state owners.
 2. **RunSubsystem (BP)** — `StartRun` (init party from selected starters + seed),
    `AdvanceToNode`, `EndRun(bRetreat)` → persist 정수 to meta SaveGame stub, clear
    run-scoped state.

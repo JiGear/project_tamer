@@ -10,13 +10,13 @@ Schedule: 2주 aggressive.
 
 ## Context / reuse
 `E_TamerTeam` (Hostile→Allied flip) · `BPC_Party` (cost budget) · `DT_Monster`
-(`Class`, `Cost`) · in-run shop / Setting (SPEC-R2-3/R2-4).
+(`Tier`, `Cost`) · in-run shop / Setting (SPEC-R2-3/R2-4).
 
 ## Tasks
 1. **Track defeated set** — record the `DT_Monster` row of each enemy killed in
    the zone encounter (SPEC-R1-4 `OnZoneCleared`).
 2. **Random candidate roll** — at clear, each defeated monster appears in the
-   capture pool with its **Class base chance** (초안: C 60 / B 45 / A 30 / S 15 /
+   capture pool with its **Tier base chance** (초안: C 60 / B 45 / A 30 / S 15 /
    SS·Boss 5 %). All > 0. Store `CaptureBase` per Class (data/const).
 3. **Capture mark component** — a mark can be attached to a target during combat
    (`ApplyMark(target, tier)`). At roll time a marked target gets a large chance

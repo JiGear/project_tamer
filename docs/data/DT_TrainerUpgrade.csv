@@ -1,6 +1,10 @@
 Name,DisplayName,Category,Cost,Effect,Value
 UPG_Cost1,코스트 예산 +1,PartyCost,150,MaxCostBudget,1
 UPG_Cost2,코스트 예산 +1,PartyCost,300,MaxCostBudget,1
+UPG_Cost3,코스트 예산 +1,PartyCost,500,MaxCostBudget,1
+UPG_Cost4,코스트 예산 +1,PartyCost,750,MaxCostBudget,1
+UPG_Cost5,코스트 예산 +1,PartyCost,1050,MaxCostBudget,1
+UPG_Cost6,코스트 예산 +1,PartyCost,1400,MaxCostBudget,1
 UPG_CaptureRate,포획 확률 강화,Capture,100,CaptureBonus,0.1
 UPG_Reroll,포획 리롤 +1,Capture,120,RerollCount,1
 UPG_AtkUp,파티 공격력 강화,Stat,100,PartyAttackMult,0.1

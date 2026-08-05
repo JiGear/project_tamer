@@ -68,10 +68,9 @@
   connection.
 - Active directive TD-001: stop only dependent paths at incomplete owner
   editor/PIE work; continue independent required preparation.
-- Active directive TD-005 (this 2026-08-01 session): the owner cannot perform
-  PIE/game-feel QA, so every human-only check is queued in
-  `docs/qa/M5-deferred-qa-2026-08-01.md` while supported automatic authoring
-  continues. Compile/save evidence is not runtime evidence.
+- Active directive TD-003 remains conditional: if same-team/self targeting
+  recurs, resume the deferred `BTS_FindPlayer` diagnostic. TD-005 expired on
+  2026-08-02, so owner PIE handoffs again follow D-0012.
 - TD-002 expired when the owner returned from travel; Unreal work is no longer
   paused by that temporary directive.
 - D-0015 defers the enemy-Trainer king-capture idea until after the M5
@@ -97,8 +96,8 @@
      `BP_Trainer` reopens `/Game/Tamer/maps/L_TamerLab`; Victory and Defeat
      result text now includes `PRESS ENTER TO RESTART`. Both affected
      Blueprints compile with warnings treated as errors and are saved. Owner
-     PIE must verify a terminal result, Enter restart, clean Wave1/HUD reset,
-     and no stale result/error, then tune the playable pass. A real
+     PIE verified both terminal results, Enter restart, clean session reset,
+     and no stale result/error. A real
      Trainer death animation remains an asset-dependent polish hook before the
      existing 1.5-second delay.
   4. Notion flow/UI pages were cross-checked. The prototype entry shell is now
@@ -109,9 +108,9 @@
      `BP_EntryGameMode` compile with warnings treated as errors and are saved.
      After the owner saved `L_TamerLab`, Codex loaded and cleaned
      `L_TamerEntry`, assigned the entry GameMode, placed exactly one UI
-     manager, and set `L_TamerEntry` as the editor/game startup map. Exact
-     next: run the start-to-combat PIE gate and verify Loading → Main Menu →
-     `GAME START` → `L_TamerLab` without runtime errors.
+     manager, and set `L_TamerEntry` as the editor/game startup map. The owner
+     later verified Loading → Main Menu → `GAME START` → `L_TamerLab` without
+     runtime errors.
   5. `docs/orders/order-M5-ui.md`의 🟢 주문을 기준으로 기존
      `WBP_TamerHUD`를 확장했다. `WBP_PartySlot`, `WBP_BossBar`,
      `WBP_Result`를 새로 만들고 HUD에 전환 단계의 파티 슬롯 7개, Skill 1/2 버튼과
@@ -120,9 +119,8 @@
      `SetSkillCooldownHUD`를 추가했다. 당시 `BPC_Party.MaxPartySize`는 7로
      변경했지만, D-0021이 목표 계약을 기본 해금 코스트 3 → 최대 9로
      갱신했으므로 이 값과 7개 슬롯은 전환 구현이다. 다섯 Blueprint의 warnings-as-errors 컴파일과
-     targeted save가 성공했다. 다음은 파티 실데이터/선택 상태/스킬
-     쿨다운 소비/보스 Phase 소스를 연결한 뒤 🟢 PIE 체크리스트를
-     수행하는 것이다.
+     targeted save가 성공했다. 이 전환 상태는 아래의 실제 파티 데이터,
+     D-0022 선택, 쿨다운, 보스 Phase, 결과 UI 작업으로 대체됐다.
   6. 🟢 파티 UI 작업 중 실제 로스터 회귀를 확인했다. 원인은
      `L_TamerLab`에 Allied `BP_LearningAI`가 한 개만 남아 있던 것이었다.
      `BP_LearningAI.ReceiveBeginPlay`의 Allied 전용
@@ -154,12 +152,59 @@
      SelectedPartyIndex 증가 후
      `Max(PartyMembers.Length, 1)`로 보호한 modulo 결과를 저장하고 HUD에
      전달하도록 작성했으며, 정적 연결 검사·컴파일·저장을 통과했다.
-     새 런타임 검증은 TD-005에 따라 유예돼 있다. D-0021에 따라 다음
-     자동 구현은 HUD/입력 슬롯 8/9 확장이며, 실제 코스트 해금은 R2에서
-     기본 3, 재화 업그레이드, 하드캡 9를 분리해 구현한다. 정확한 다음
-     단계는 자동 확장 후 복귀 시 deferred QA 실행과 그 결과 기반 튜닝이다.
+     Owner completed the 2026-08-02 QA sheet: boss HUD items 3/4 and the
+     dependent final regression item 14 failed. Inspection found
+     `WBP_BossBar.SetBossData` had data pins but no execution chain. The chain
+     is now restored, positive health shows/updates the panel, and zero health
+     collapses it; compile and targeted save pass. Owner PIE subsequently
+     confirmed BossPhase, boss HP, VICTORY, DEFEAT, and Enter restart. D-0022
+     also supersedes the old Tab selection cycle. `WBP_TamerHUD` now provides
+     slots 1–9 and `Tab` pages rows 1–5/6–9 without changing selection; keys
+     1–9 are guarded by occupied array indices; `0` selects all using index
+     `-1`. Middle Mouse refreshes the hostile lock-on target and reports
+     success/failure. `BPC_Command.IssueCommand` now writes command Blackboard
+     values only for the selected array index, or every member when the HUD
+     index is `-1`. The three affected Blueprints passed warnings-as-errors
+     compile and targeted save. Exact next action: owner PIE verifies
+     selected-only Q/E/R, `0` all-party behavior, lock-on feedback, and
+     selection-preserving Tab paging.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
+
+## Away Handoff — 2026-08-02
+
+- TD-001 is active: owner-only PIE checks are queued while independent
+  automatic work continues.
+- The consolidated return QA is
+  `docs/qa/away-qa-2026-08-02.md`.
+- `L_TamerLab` now has both `NavMeshBoundsVolume_1` and
+  `RecastNavMesh-Default`; automatic bounds inspection reports X/Y
+  `-1000..1000`, Z `-100..300`. Only the visual `P` green-coverage check is
+  pending.
+- Latest implementation-order preflight found the live Unreal data layer is
+  still v1 (`DT_Monster` 21, `DT_Synergy` 8), while CSV is v2 (30/14 plus new
+  Evolution/Relic/Weapon tables). Do not force re-import until `E_Tier`,
+  `E_Origin`, `E_Function`, and revised/new row Structs exist and are saved.
+- D-0023 defines `Start` as the first combat node of every run. The canonical
+  enum list and validator now include it, and `scripts/validate-data-layer.ps1`
+  passes. Live Unreal `E_NodeType` still needs the `Start` enumerator added and
+  saved before the v2 DataTable import.
+- `docs/data/import-plan-v2.md` now records the safe v2 dependency/import
+  sequence. While the owner is away, Enum/Struct editor authoring and PIE are
+  the only hard boundaries; static/spec work continues.
+- Direct Notion verification is unavailable because this session has no
+  Notion search/fetch tool connection. Claude-authored repository orders were
+  reconciled instead. Reconnect the Notion app before the next source-level
+  Notion audit.
+- D-0024 resolves the balance-data hold: Dagger is now the sole cost-0 demo
+  starting weapon, Slingshot is a provisional 150-cost unlock, and Relic
+  magnitudes live in `DT_Relic.Value` with units documented in
+  `docs/data/BALANCE_TEMP.md`. These remain explicitly provisional until the
+  formal balance pass.
+- A fresh MCP inventory confirms the editor still has only the old seven
+  enums, four row structs, and four DataTables. No safe enum-member or
+  user-struct-field authoring tool is exposed, so v2 import remains correctly
+  blocked at the human schema-save boundary rather than risking field loss.
 
 ## Verification Snapshot
 

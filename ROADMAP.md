@@ -23,7 +23,8 @@ C++ is introduced only after a Blueprint implementation proves the need.
   Wave1 still begins. Restart/replay is now authored: Victory/Defeat directs
   the player to press Enter, and `BP_Trainer` only reopens `L_TamerLab` when
   `BP_WaveManager.bMatchEnded` is true. Compile and targeted-save gates pass;
-  clean-session replay PIE verification is next, followed by tuning.
+  clean-session replay PIE verification passed for both terminal results;
+  subsequent work continues with the D-0022 control slice and tuning.
   M4-1A through M4-3 are owner-PIE-verified: shared-parent melee/ranged enemies
   run the existing BT contract, the ranged branch attacks successfully, and
   the boss changes once from `PhaseOne`/Melee to `PhaseTwo`/Ranged at 50%
@@ -43,10 +44,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
   After the owner saved `L_TamerLab`, the duplicated entry map was cleaned of
   combat-only actors, assigned `BP_EntryGameMode`, given one
   `BP_EntryUIManager`, and configured as both editor and packaged-game startup
-  map. The next gate is the start-to-combat PIE path:
+  map. The start-to-combat PIE path passed:
   `L_TamerEntry` → Loading → Main Menu → `GAME START` → `L_TamerLab`.
   The subsequent 🟢 UI order is now structurally authored: the existing
-  `WBP_TamerHUD` currently contains seven transitional party slots, two skill/cooldown controls, a
+  `WBP_TamerHUD` currently contains nine structural party slots, two skill/cooldown controls, a
   dedicated boss widget, and a dedicated Victory/Defeat widget.
   `BPC_Party.MaxPartySize` is currently 7. D-0021 supersedes this as the target
   contract: unlocked summed-cost capacity starts at 3 and grows through future
@@ -60,10 +61,11 @@ C++ is introduced only after a Blueprint implementation proves the need.
   The latest standard PIE logs `[BPC_Party] 3` with no runtime-error pattern;
   owner PIE confirmed all three Actors and their command response. Runtime
   roster-to-widget binding and ACTIVE/DOWN/Revive opacity were then
-  owner-PIE-verified. Selection ownership and HUD highlight are now authored,
-  compiled, and saved; only the three `BP_Trainer` key-chain calls into the
-  HUD selection setter and their PIE gate remain before cooldown consumption
-  and boss-phase source wiring. M5 is therefore not marked done.
+  owner-PIE-verified. Selection ownership, HUD highlight, both cooldowns,
+  live boss phase/HP, terminal result/restart, and D-0022 selected/all-party
+  command wiring are authored and compile-clean. Only the consolidated
+  D-0022 paging/recipient PIE regression and final tuning remain, so M5 is not
+  marked done.
 - **Post-prototype experiment (D-0015):** after M5/playable-slice completion,
   build a minimal optional enemy-Trainer king-capture mode and playtest whether
   it is fun enough to replace, coexist with, or be removed from the main loop.
@@ -71,20 +73,26 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **Non-blocking residual:** the older log reported no persistent
   `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
   `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 10 (`2026-08-01`). M5 remains in progress under
-  `TD-005`: owner-only PIE/game-feel checks are collected in
-  `docs/qa/M5-deferred-qa-2026-08-01.md`, while supported MCP authoring
-  continues. Skill 1 was owner-PIE-verified before the QA pause. Skill 2 now
-  has the same guarded RMB consume, Tick countdown, and normalized HUD feed;
-  `WBP_TamerHUD` receives the real boss `BossPhase` instead of hard-coded
-  `ACTIVE`. Direct party selection now covers keys 1–7 (indices 0–6), with
-  every key guarded by live-roster `IsValidIndex`, and `BP_Trainer` passes
-  warnings-as-errors compile and targeted save. Runtime
-  verification of those new paths is deferred. `Tab` now increments the
-  selected index and wraps it with `Max(PartyMembers.Length, 1)` protection;
-  its static graph, compile, and save gates pass. D-0021 resolves the previous
-  8/9 ambiguity; nine-slot HUD/input support is now pending, while actual
-  capacity growth remains an R2 economy feature and the default stays 3.
+- **Daily cursor:** Day 11 (`2026-08-02`). The completed QA scope is 11 pass,
+  0 fail; the owner confirmed BossPhase, boss HP, VICTORY, DEFEAT, and Enter
+  restart. D-0022 is now authored: nine structural HUD slots, five-row `Tab`
+  paging, guarded keys 1–9, `0` all-party selection, Middle Mouse lock-on
+  refresh, and selected-index recipient filtering in `BPC_Command`. All
+  affected assets compile and save cleanly. The exact next gate is owner PIE
+  verification of selected-only/all-party commands and selection-preserving
+  Tab paging; capacity economy remains R2 work.
+- **Parallel data preflight:** Claude's latest implementation kickoff was
+  reconciled. D-0023 resolves `ZONE_01.NodeType=Start` as the first combat node
+  of every run, and the CSV v2 validator now passes. Live Unreal remains on
+  the v1 Monster/Synergy schemas, so destructive/field-losing re-import is
+  intentionally blocked until the revised User Defined Enums/Structs are
+  saved, including adding `Start` to `E_NodeType`. The migration reference surface is narrow (`S_MonsterRow` →
+  `DT_Monster`, `BP_DataLayerSmokeTest`).
+- **Away execution register:** safe automatic work, editor prerequisites, and
+  remaining owner actions are consolidated in
+  `docs/plan/away-execution-2026-08-02.md`. D-0024 resolves the former
+  data/economy hold: Dagger is the cost-0 starting weapon and Relic magnitudes
+  use explicit provisional data until the formal balance pass.
 - Open decisions at start target: 0 (pre-answer everything in
   `DECISIONS.md` during PLANNING).
 
@@ -97,7 +105,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M2 | Allied/hostile teams and attack loop | M1 | complex | DONE (attack loop PIE-verified) |
 | M3 | Trainer commands and three-creature party | M2 | complex | DONE (compile-clean and owner PIE-verified) |
 | M4 | Enemy variants, boss, and waves | M3 | complex | DONE (Victory/Defeat owner-PIE-verified) |
-| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (Skill2, live boss phase, keys 1–7 + Tab authored; slots/keys 8–9 and deferred PIE/tuning remain) |
+| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart QA passed; D-0022 paging and selective lock-on commands authored, owner PIE pending) |
 | R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | M5 | complex | PLANNED |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |

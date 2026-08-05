@@ -1,6 +1,6 @@
 Name,DisplayName,Role,Element,Effect,UnlockCost,DemoIncluded
-WPN_Slingshot,새총,Ranger,Neutral,RangedDmg+CaptureBoost,0,TRUE
-WPN_Suit,전신 중량 슈트,Vanguard,Neutral,Defense+Knockback,150,TRUE
-WPN_Dagger,단검,Striker,Neutral,MeleeBurst,150,FALSE
+WPN_Slingshot,새총,Ranger,Neutral,RangedDmg+CaptureBoost,150,FALSE
+WPN_Suit,전신 중량 슈트,Vanguard,Neutral,Defense+Knockback,150,FALSE
+WPN_Dagger,단검,Striker,Neutral,MeleeBurst,0,TRUE
 WPN_Staff,조련 지팡이,Mender,Neutral,PartyBuffHeal,200,FALSE
-WPN_Whip,조련 채찍,Debuffer,Neutral,ArmorBreak+Weaken,200,TRUE
+WPN_Whip,조련 채찍,Debuffer,Neutral,ArmorBreak+Weaken,200,FALSE

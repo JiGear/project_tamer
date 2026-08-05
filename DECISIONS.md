@@ -276,3 +276,57 @@ capacity curve.
 6. The existing seven-slot M5 implementation is transitional and superseded
    as a target contract. Nine-slot support is not complete until HUD, input,
    registration/cost validation, and deferred PIE QA all pass.
+
+## D-0022 (2026-08-02) — Direct party selection, lock-on commands, and five-row HUD paging
+
+Permanent owner control/UI contract for the scalable 1–9 party model.
+
+1. Number keys `1`–`9` select one occupied party slot. Selection is not merely
+   a HUD highlight: later `AttackTarget` and `Follow` commands apply only to the
+   selected member unless all-party selection is active.
+2. A separate **select-all-party** action is required; it must not be inferred
+   from an invalid/empty numeric slot.
+3. Targeted combat uses the intended sequence **party selection → enemy
+   lock-on → `AttackTarget`**. Lock-on is therefore a required command target
+   source, not cosmetic camera-only feedback.
+4. The party HUD displays at most five member rows at once. `Tab` pages the HUD
+   between slots `1`–`5` and `6`–`9`; it does not cycle the selected party
+   member.
+5. The former `Tab` selected-index cycling implementation and its QA criterion
+   are superseded. Existing direct-selection behavior remains transitional
+   until command recipient filtering, select-all, lock-on, and nine-slot HUD
+   paging are implemented and PIE-verified.
+6. QA item 12 remains an owner-observation channel rather than a fixed scripted
+   gate: the owner reports presentation/game-feel irritants when encountered.
+
+Retirement (2026-08-02): TD-005 expired with the 2026-08-01 session; owner PIE
+handoffs return to the D-0012 verification-sized default.
+
+## D-0023 (2026-08-02) — Start is the first combat node of a run
+
+Permanent run-map and data-schema decision.
+
+1. Add `Start` to `E_NodeType` alongside `Battle`, `Elite`, `Event`, `Rest`,
+   `Augment`, and `Boss`.
+2. `Start` means the first combat node entered at the beginning of every run;
+   it is not a safe lobby and may contain a `MonsterSet`.
+3. `ZONE_01` (`풀숲 초입`) remains `NodeType=Start` and keeps its current
+   Grass monster set.
+4. The entry UI/base scene remains separate from the run-map node taxonomy.
+
+## D-0024 (2026-08-02) — Balance-sensitive prices and magnitudes may use provisional data
+
+Owner authorization for continued implementation while final balance is not
+yet available.
+
+1. Economy prices and numeric effect magnitudes may use explicit provisional
+   values so data and gameplay work do not block on a later balance pass.
+2. Provisional values live in source data, not scattered Blueprint literals,
+   and must be labelled as temporary in the data reference.
+3. The fixed demo starting weapon is `WPN_Dagger` with `UnlockCost=0`;
+   `WPN_Slingshot` becomes a later unlock with provisional `UnlockCost=150`.
+4. Relic magnitudes use the provisional `Value` column and the effect-specific
+   units documented in `docs/data/BALANCE_TEMP.md`.
+5. These values are tuning defaults, not final economy or combat promises;
+   the formal balance pass may replace them without changing the system
+   contract.

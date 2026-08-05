@@ -354,3 +354,21 @@ human PIE/game-feel checks be queued while supported automatic work continued
   monster-cost validation, and the nine-slot PIE gate remain open.
 - Capacity progression belongs to R2. M5 may prepare nine HUD/input positions,
   but must not unlock all nine at run start or replace the default capacity 3.
+
+## D-0022 Control Pass — 2026-08-02
+
+- `WBP_TamerHUD` now owns `PartySlot_1` through `PartySlot_9` and
+  `TogglePartyPage`. `Tab` switches rows 1–5 and 6–9 while preserving the
+  selected party index.
+- `BP_Trainer` provides guarded direct keys 1–9 and the separate `0` all-party
+  action (`SelectedPartyIndex = -1`). Empty direct slots do not replace the
+  active selection.
+- Middle Mouse reruns `FindCommandTestTarget`, validates the result, and shows
+  `LOCK-ON TARGET` or `NO LOCK-ON TARGET`; Q continues to issue
+  `AttackTarget` with that refreshed `CommandTestTarget`.
+- `BPC_Command.IssueCommand` filters its party loop with
+  `(SelectedPartyIndex == -1) OR (SelectedPartyIndex == ArrayIndex)`, so Q/E/R
+  affect only the selected member unless all-party mode is active.
+- `BP_Trainer`, `BPC_Command`, and `WBP_TamerHUD` passed warnings-as-errors MCP
+  compilation and targeted save. Runtime recipient behavior and Tab paging are
+  the next `[human·PIE]` gate; M5 remains in progress.

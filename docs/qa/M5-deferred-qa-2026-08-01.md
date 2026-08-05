@@ -32,10 +32,9 @@ runtime or game-feel evidence.
   keys `4`–`9`.
   The previous valid selection must remain unchanged and no empty slot may
   become the effective selected member.
-- `[사람·PIE] Tab cycle`: repeatedly press `Tab` with the normal three-member
-  roster and confirm `0 → 1 → 2 → 0`. Repeat after changing the live roster
-  size if practical. It must wrap by `PartyMembers.Length` and never select an
-  empty HUD slot.
+- `[대체됨] Tab selection cycle`: this old criterion is invalidated by D-0022.
+  `Tab` must page a maximum-five-row party HUD between slots 1–5 and 6–9
+  without changing the selected party member.
 - `[사람·PIE] Capacity presentation`: the default unlocked cost capacity is 3;
   slots 4–9 are locked/unused and cannot be selected. After the future R2
   currency upgrades, slots unlock progressively up to 9. Nine 1-cost members
@@ -65,7 +64,7 @@ runtime or game-feel evidence.
 
 - Screenshot of Skill 2 full/partially drained/empty cooldown states.
 - Screenshot of the boss HUD before and after the PhaseTwo transition.
-- Screenshot of party selection on the highest occupied slot and after `Tab`
-  wraps back to the first member.
+- Screenshot of party selection on the highest occupied slot and both `Tab`
+  HUD pages, confirming the selected member is unchanged by paging.
 - Output Log segment from entry through Victory or Defeat with no
   `Blueprint Runtime Error`, `Accessed None`, or compiler error.

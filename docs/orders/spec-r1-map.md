@@ -2,7 +2,7 @@
 
 Source of truth: Notion **"코어 시스템 상세"** §1, **"통합 설계"** §4-2.
 Scope: an **Episode** = ~5 selectable stages (branching) → episode boss. Node
-types Battle/Rest/Augment/Boss. Art excluded (placeholder node icons). Schedule:
+types Start/Battle/Rest/Augment/Boss. Art excluded (placeholder node icons). Schedule:
 2주 aggressive. **Demo = Episode 1 (토토/Grass), 3~5 stages** (aim 5, min 3).
 Full game = 4 episodes (Grass→Water→Fire→Neutral/호프).
 
@@ -20,7 +20,8 @@ Full game = 4 episodes (Grass→Water→Fire→Neutral/호프).
    scouting/reveal system — the map *is* the counter info). Zones are
    element-themed (§ spec-r1-zone), so the route inherently telegraphs its
    element. Pre-zone panel may hint "이 구역: <element> (권장 카운터: <element>)".
-3. **Routing** — node select sets current node and routes: Battle→zone combat
+3. **Routing** — `Start` is the preselected first combat node (D-0023), then
+   node select sets current node and routes: Start/Battle→zone combat
    (SPEC-R1-4); Rest→`WBP_Rest`; Augment→`WBP_Augment` (SPEC-R3-1); Boss→boss
    zone (SPEC-R3-3).
 4. **Progress** — after a node resolves, return to map, advance the reachable

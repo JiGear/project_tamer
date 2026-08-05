@@ -1,7 +1,7 @@
 # SPEC-R1-4 — Zone Combat Integration
 
 Source of truth: Notion **"코어 시스템 상세"** §1, **"전투 시스템 상세"**;
-`DT_Zone` / `DT_Monster`. Scope: a Battle node spawns the zone's monster set and,
+`DT_Zone` / `DT_Monster`. Scope: a Start or Battle node spawns the zone's monster set and,
 on clear, hands off to capture. Art excluded. Schedule: 2주 aggressive.
 
 ## Context / reuse
@@ -10,7 +10,7 @@ on clear, hands off to capture. Art excluded. Schedule: 2주 aggressive.
 contract.
 
 ## Tasks
-1. **Zone loader** — read the `DT_Zone` row for the current node (element,
+1. **Zone loader** — read the `DT_Zone` row for the current Start/Battle node (element,
    MonsterSet); configure a `WaveManager` instance to spawn those `DT_Monster`
    rows as **Hostile**.
 2. **Data-driven enemy init** — a unified `BP_Monster` (or existing enemy BPs)
