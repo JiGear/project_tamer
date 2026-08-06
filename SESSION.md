@@ -75,8 +75,33 @@
   paused by that temporary directive.
 - D-0015 defers the enemy-Trainer king-capture idea until after the M5
   playable prototype. It does not change the active M3 scope.
+- A01 rigged visual preparation is authored and compile-saved. The corrected
+  `/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual` is about 159.24 cm,
+  has 41 bones and 62 sections, and has two source Animation Sequences. Its
+  62 Materials each reference BaseColor/Normal/RM Texture2D assets (186 total).
+  `BP_Trainer.Mesh` uses the corrected visual; the incompatible mannequin
+  `Anim Class` alone is cleared for this visual-only preview. The owner approved
+  deletion of the five persisted wrong-unit first-import assets; Unreal asset
+  deletion succeeded and independent review found no remaining reference/file.
+  Owner PIE confirms the corrected character is visible at an acceptable size,
+  sits near the ground, and moves. A01 is DONE. It remains in T-pose because
+  animation hookup/retargeting is intentionally deferred.
 
 ## Next Product Action
+
+- A01 side path is complete. The next separate animation cycle must first
+  identify the two generic source clips, then choose source-rig AnimBP hookup
+  versus retargeting and obtain any missing locomotion/command clips.
+
+- 2026-08-06 owner PIE passed the M5/D-0022 selected/all-party recipient and
+  selection-preserving paging baseline. The active order is now **C05 Step 1
+  common command event → C05 Step 2 two fixed wolf instances and
+  WindRush → owner PIE → resume the broad R1 data-layer track**. Notion
+  connection was re-verified against 「전투 시스템 v0.5」 and its schema
+  appendix. The canonical event uses `RecipientScope(Single/Team)`, a
+  `Recipients` array, `CommandTargetType`, Actor/Position target fields, and
+  `ContextTags`; `Issuer`/`CommandSequence` are optional implementation
+  metadata rather than canonical design fields.
 
 - M0–M4 are complete. Continue M5:
   1. HUD creation, `HIT!`, health/command/wave/boss presentation, `VICTORY`,
@@ -165,9 +190,11 @@
      success/failure. `BPC_Command.IssueCommand` now writes command Blackboard
      values only for the selected array index, or every member when the HUD
      index is `-1`. The three affected Blueprints passed warnings-as-errors
-     compile and targeted save. Exact next action: owner PIE verifies
-     selected-only Q/E/R, `0` all-party behavior, lock-on feedback, and
-     selection-preserving Tab paging.
+     compile and targeted save. On 2026-08-06 owner PIE verified selected-only
+     member 1 `E`, member 2 lock-on `Q`, member 3 `R`, `0` all-party `Q`/`E`,
+     safe no-target feedback, and member-2 selection preservation across
+     `Tab`. Exact next action: create and save C05's four canonical command
+     Enums, then author `S_TamerCommandEvent` before Blueprint wiring begins.
 - Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
   coverage (`P`).
 

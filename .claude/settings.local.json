@@ -3,5 +3,9 @@
     "allow": [
       "PowerShell(\\(Get-Command claude -ErrorAction SilentlyContinue\\).Source; Write-Output \"---\"; claude --version 2>&1; Write-Output \"---plugin help---\"; claude plugin --help 2>&1 | Select-Object -First 40)"
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "unreal-mcp",
+    "tripo-ai"
+  ]
 }

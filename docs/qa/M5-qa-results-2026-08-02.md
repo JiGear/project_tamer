@@ -33,9 +33,21 @@ Source: owner-completed Google Sheet QA checklist reviewed on 2026-08-02.
 - Item 12 is not maintained as a rigid checklist. The owner reports subjective
   presentation/game-feel issues as they appear.
 
-## Next verification-sized PIE check
+## D-0022 owner PIE evidence — 2026-08-06
 
-Result flow QA is complete. The next checkpoint is the authored D-0022 control
-flow: selected-member-only Q/E/R, `0` all-party commands, Middle Mouse lock-on,
-and five-row `Tab` paging without a selection change. The current three-member
-roster is expected to show an empty second HUD page.
+The owner confirmed the three-member command-recipient baseline in PIE:
+
+- `1 → E`: only member 1 followed the Trainer.
+- `2 → Middle Mouse Button → Q`: lock-on succeeded and only member 2 attacked.
+- `0 → Middle Mouse Button → Q`: all three members attacked the target.
+- `0 → E`: all three members followed the Trainer.
+- `3 → R`: only member 3 returned to `FreeHunt`.
+- With no valid target, Middle Mouse displayed `NO LOCK-ON TARGET` without a
+  runtime error.
+- After selecting member 2 and paging with `Tab`, `E` still affected only
+  member 2, proving that paging preserved the effective selection.
+
+This closes the D-0022 recipient/selection baseline required before C05. The
+owner did not separately report the visual contents of the empty 6–9 page or
+press every empty key 4–9; those remain M5 presentation/regression residuals
+and are not recorded as passed.

@@ -372,3 +372,17 @@ human PIE/game-feel checks be queued while supported automatic work continued
 - `BP_Trainer`, `BPC_Command`, and `WBP_TamerHUD` passed warnings-as-errors MCP
   compilation and targeted save. Runtime recipient behavior and Tab paging are
   the next `[human·PIE]` gate; M5 remains in progress.
+
+## D-0022 Owner PIE — 2026-08-06
+
+- Selected-only commands passed for member 1 `E`, member 2 lock-on `Q`, and
+  member 3 `R`.
+- `0` all-party mode passed for both lock-on `Q` and `E` with the current
+  three-member roster.
+- No-target Middle Mouse produced `NO LOCK-ON TARGET` without a runtime error.
+- Selecting member 2, paging with `Tab`, and then pressing `E` still affected
+  only member 2. This proves selection preservation across paging and closes
+  the recipient/selection baseline required by C05.
+- Not claimed: visual inspection of the empty 6–9 page, every empty key 4–9,
+  and the non-blocking NavMesh `P` view. These remain M5 residual checks rather
+  than evidence-backed passes.

@@ -174,7 +174,7 @@ scope with a mirrored enemy Trainer yet.
 pause on Unreal Editor/Blueprint/PIE work expired and the normal M3 cursor was
 restored.
 
-2026-07-31 — TD-004 retired: the 2026-07-30 session-scoped provisional Enter
+2026-07-31 — TD-005 retired: the 2026-07-30 session-scoped provisional Enter
 restart directive expired; M5 restart/replay returns to the recorded product
 requirement and the temporary key/map binding may be replaced in a later
 implementation cycle.
@@ -330,3 +330,24 @@ yet available.
 5. These values are tuning defaults, not final economy or combat promises;
    the formal balance pass may replace them without changing the system
    contract.
+
+## D-0025 (2026-08-06) — Trainer animation scope uses local retargeted assets
+
+Owner-approved A02 implementation decision.
+
+1. Use the existing project Manny/Quinn animation inventory as the source and
+   IK-retarget only the clips required by currently implemented `BP_Trainer`
+   callsites to `SK_Trainer160_Visual_Skeleton`; no additional subscription or
+   external animation pack is required for this prototype pass.
+2. Q/E/R share one provisional command-issuing gesture. Their distinct command
+   meaning remains in the existing `IssueCommand` enum/target calls, not in
+   three separate animation assets.
+3. LMB and RMB play distinct provisional visuals only when their existing
+   cooldown-ready branch accepts the input. No gameplay impact notify or
+   future skill-effect contract is inferred.
+4. Current nonlethal damage and lethal Trainer defeat receive hit/death
+   presentation because both already have live callsites. Jump and future
+   combat/effect states remain out of scope.
+5. The imported generic `NlaTrack` clips remain quarantined source previews:
+   evidence shows a long dance/emote-like loop and a short airborne traversal
+   fragment, not reliable idle/run/command/hit/death clips.

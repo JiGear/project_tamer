@@ -63,9 +63,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
   roster-to-widget binding and ACTIVE/DOWN/Revive opacity were then
   owner-PIE-verified. Selection ownership, HUD highlight, both cooldowns,
   live boss phase/HP, terminal result/restart, and D-0022 selected/all-party
-  command wiring are authored and compile-clean. Only the consolidated
-  D-0022 paging/recipient PIE regression and final tuning remain, so M5 is not
-  marked done.
+  command wiring are authored and compile-clean. The owner passed the D-0022
+  selected/all-party recipient baseline and proved that `Tab` preserves the
+  effective selected member. Empty-page/empty-key presentation checks and final
+  tuning remain, so M5 is not marked done.
 - **Post-prototype experiment (D-0015):** after M5/playable-slice completion,
   build a minimal optional enemy-Trainer king-capture mode and playtest whether
   it is fun enough to replace, coexist with, or be removed from the main loop.
@@ -73,14 +74,19 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **Non-blocking residual:** the older log reported no persistent
   `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
   `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 11 (`2026-08-02`). The completed QA scope is 11 pass,
-  0 fail; the owner confirmed BossPhase, boss HP, VICTORY, DEFEAT, and Enter
-  restart. D-0022 is now authored: nine structural HUD slots, five-row `Tab`
-  paging, guarded keys 1–9, `0` all-party selection, Middle Mouse lock-on
-  refresh, and selected-index recipient filtering in `BPC_Command`. All
-  affected assets compile and save cleanly. The exact next gate is owner PIE
-  verification of selected-only/all-party commands and selection-preserving
-  Tab paging; capacity economy remains R2 work.
+- **Daily cursor:** Day 13 (`2026-08-06`). The owner PIE-verified D-0022's
+  selected-only and all-party Q/E/R recipient behavior, safe no-target lock-on,
+  and selection preservation across `Tab` paging. C05 Step 1 is now the active
+  dependent path: create and save the four canonical command Enums, then the
+  seven-field `S_TamerCommandEvent`, before any Blueprint wiring references
+  them. C05 still runs before the broad R1 data migration; capacity economy
+  remains R2 work.
+- **Immediate combat insertion (2026-08-05):** after the remaining M5/D-0022
+  owner PIE gate, run `C05` before the broad R1 data migration. C05 is limited
+  to the Notion-canonical common command event and one `WindRush` vertical
+  slice using two fixed same-species test creatures. It must preserve the
+  current Q/E/R and BT contracts; Link(F), tactics, capture, evolution, and
+  full DataTable authoring remain outside this slice.
 - **Parallel data preflight:** Claude's latest implementation kickoff was
   reconciled. D-0023 resolves `ZONE_01.NodeType=Start` as the first combat node
   of every run, and the CSV v2 validator now passes. Live Unreal remains on
@@ -105,8 +111,11 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M2 | Allied/hostile teams and attack loop | M1 | complex | DONE (attack loop PIE-verified) |
 | M3 | Trainer commands and three-creature party | M2 | complex | DONE (compile-clean and owner PIE-verified) |
 | M4 | Enemy variants, boss, and waves | M3 | complex | DONE (Victory/Defeat owner-PIE-verified) |
-| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart QA passed; D-0022 paging and selective lock-on commands authored, owner PIE pending) |
-| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | M5 | complex | PLANNED |
+| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart and D-0022 recipient/selection baseline owner-PIE passed; presentation/tuning residuals remain) |
+| A01 | Trainer 160 cm rigged visual preview import | M1 | simple | DONE (owner PIE: corrected character visible, scale/ground placement acceptable, movement works; animation hookup deferred) |
+| A02 | Trainer current-feature animation integration | A01/D-0025 | complex | IN PROGRESS (retarget foundation → locomotion → command/skill/hit/defeat) |
+| C05 | Combat v0.5 vertical slice — command event and WindRush | M5/D-0022 baseline | complex | IN PROGRESS (Step 0 recipient baseline passed; Step 1 Enum/Struct schema prerequisite next) |
+| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | PLANNED |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |
 

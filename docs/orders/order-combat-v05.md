@@ -40,16 +40,23 @@
 | 컬럼 | 예시 |
 |---|---|
 | CommandType | Attack / Defend / Follow / Move |
-| CommandScope | Single / SelectedGroup / All |
-| Recipient | 명령 받은 몬스터 |
-| TargetType | Enemy / AllyMonster / Trainer / Location / None |
-| TargetActor | 실제 지정 대상 |
-| Issuer | Trainer |
-| CommandSequence | 동일 명령 중복 판정 번호 |
-- 이 구조 위에서 명령기 = 데이터로 표현: `CommandType=Attack + Scope=Single +
-  Recipient=Self → WindRush`.
-- **지정 방어 대상(트레이너 vs 아군)은 시스템에서 막지 말고 `TargetType`으로 구분** —
+| RecipientScope | Single / Team |
+| Recipients | 실제 명령을 받은 몬스터 배열 |
+| CommandTargetType | Enemy / Trainer / AllyMonster / Self / Position / None |
+| CommandTargetActor | Actor 대상이 있을 때 실제 지정 대상 |
+| CommandTargetPosition | 위치 명령일 때 World Position |
+| ContextTags | 명령기 추가 조건 판정용 태그 |
+- 이 구조 위에서 명령기 = 데이터로 표현: `CommandType=Attack +
+  RecipientScope=Single + Recipients에 Self 포함 → WindRush`.
+- **지정 방어 대상(트레이너 vs 아군)은 시스템에서 막지 말고
+  `CommandTargetType`으로 구분** —
   실제로 무엇을 지키는지는 각 명령기의 조건 데이터가 결정.
+- `Issuer`와 단조 증가 `CommandSequence`는 중복 실행 방지·디버깅을 위한
+  **로컬 런타임 메타데이터**로 추가할 수 있다. 둘은 Notion 정본의 공용 명령 이벤트
+  필드는 아니므로 공용 판정 계약과 분리한다.
+- 현재 `E_TamerCommand`의 `AttackTarget`/`Follow`/`FreeHunt` 입력 계약은 바로
+  폐기하지 않는다. Step 1에서 `AttackTarget→Attack`, `Follow→Follow`로 변환하고,
+  `FreeHunt`는 기존 기본 행동 상태로 유지해 Q/E/R 회귀를 피한다.
 
 ## Step 2 — 명령기 1종 (WindRush · 늑대)
 - 테스트 개체(포획·랜덤 없이 **테스트 데이터로 강제 지정**):

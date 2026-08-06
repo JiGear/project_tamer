@@ -6,6 +6,20 @@
 
 ## 우선순위 (오너 확정 2026-08-01)
 
+### 즉시 삽입 — Combat v0.5 세로 슬라이스
+
+기존 Tier 1의 대규모 데이터 재-import보다 먼저, 현재 플레이 가능한 M5 전투 위에서
+핵심 재미를 가장 작은 범위로 검증한다.
+
+1. M5 3인 기준선 및 D-0022 선택/전체 명령·Tab 페이징 PIE 마감
+2. `order-combat-v05.md` Step 1 — Notion 정본 기반 공통 명령 이벤트
+3. Step 2 — 같은 종 테스트 개체 2마리 + `WindRush` + 쿨타임/피드백
+4. 오너 PIE 손맛·가독성 확인 후에만 Step 3 Link(F) 또는 Tier 1로 이동
+
+이 삽입은 전체 데이터 레이어를 기다리지 않는다. 늑대 2마리는 고정 테스트 데이터로
+구성하고, 기존 Q/E/R·BT·HUD를 재사용한다. 데이터 재-import는 Unreal Enum/Struct
+선행 에셋이 저장된 뒤 독립적으로 재개할 수 있다.
+
 ### Tier 1 (먼저)
 1. **데이터 레이어 재-import** — `order-data-layer.md` §데이터 스키마 개정(2026-07-31)
    반영. `E_Role→E_Function`, `E_Origin`/`E_Tier` 신설, `DT_Monster` 30행 재구성,
