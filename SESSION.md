@@ -2,6 +2,13 @@
 
 ## Current State
 
+- Local dispatch commit `922f414` was reconciled into main as planning-only R1
+  evidence. The retained additions are `docs/design/R1.md`,
+  `docs/milestones/R1-run-loop.md`, D-0026, and TD-007/TD-008. No Unreal
+  product asset or compile result came from that dispatch cycle. Main's current
+  C05 Step 1 cursor remains authoritative; R1 stays `PLANNED` and blocked from
+  dependent product authoring until the human Enum/Struct schema gate is saved.
+
 - Development started on 2026-07-22 for all planned milestones.
 - UE 5.8 Blueprint project exists at `Unreal/Unreal.uproject`; it currently has
   no C++ `Source/` module, by design.

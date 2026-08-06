@@ -47,3 +47,15 @@ Worked example (illustration only, not active):
 - scope: economy prices and numeric gameplay magnitudes that are required to continue data/implementation work but do not yet have final playtest values
 - expires: condition: the formal balance pass begins or the owner explicitly replaces an individual value
 - on-expiry: replace provisional values with playtest-approved values; remove this entry and append a retirement note to `DECISIONS.md`
+
+## TD-007 — Advance R1 before the remaining M5 owner PIE gate
+- issued: 2026-08-06
+- scope: R1 planning and local implementation may proceed before M5 B-4/B-5/C owner PIE is complete; M5 remains IN PROGRESS and its owner gates are not waived
+- expires: 2026-08-07 18:00 KST
+- on-expiry: revert to the recorded M5 → R1 dependency order; finish any in-flight unit under TD-007, remove this entry, and append a retirement note to `DECISIONS.md`
+
+## TD-008 — Use a deterministic capture stub for the first R1 implementation cycle
+- issued: 2026-08-06
+- scope: the initial R1 vertical slice uses one fixed defeated-monster candidate with 100% capture and defers capture probability, marks, and cost-budget handling; this does not replace the final R1 capture contract
+- expires: end of the current initial R1 implementation cycle
+- on-expiry: revert to D-0026's full capture target (up to three unique candidates, tier chances, marks, empty-roll reward, capacity/swap, and Toto restriction); remove this entry and append a retirement note to `DECISIONS.md`

@@ -8,6 +8,14 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **Dispatch integration (2026-08-06):** R1 planning/design from local commit
+  `922f414` is incorporated as `docs/design/R1.md` and
+  `docs/milestones/R1-run-loop.md`. D-0026 records the run-loop/capture
+  contract; TD-007/TD-008 record its temporary execution conditions. This
+  planning import authored no Unreal product assets and does not displace the
+  authoritative C05 Step 1 cursor. R1 remains `PLANNED` behind C05 and its
+  dependent product work remains stopped at the human Enum/Struct schema gate.
+
 - **Next action:** M4 is **DONE**. M5 HUD/feedback calls are compiled, saved,
   and owner-PIE-visible through the Wave3 Victory state: health, command, wave,
   boss, `VICTORY`, and `ALLY REVIVED` render together. The first Defeat PIE

@@ -4,9 +4,13 @@ Owner is away from the Unreal Editor during this execution window. The items
 below are intentionally deferred; MCP compile/save evidence is not treated as
 runtime or game-feel evidence.
 
+> Current owner execution document: [`away-qa-2026-08-02.md`](away-qa-2026-08-02.md).
+> This file is retained as historical deferred-QA evidence; items explicitly
+> marked passed or superseded below are not a next gate.
+
 ## Skill cooldowns
 
-- `[사람·PIE] Skill 1 regression`: LMB starts a 5-second cooldown only when the
+- `[통과 2026-08-02] [사람·PIE] Skill 1 regression`: LMB starts a 5-second cooldown only when the
   remaining value is `<= 0`, drains to zero, updates the HUD, and cannot be
   reset by repeated LMB while cooling. (Previously owner-verified; recheck only
   because the shared Tick chain now also updates Skill 2.)
@@ -16,11 +20,11 @@ runtime or game-feel evidence.
 
 ## Boss HUD
 
-- `[사람·PIE] Phase source`: during the Wave 3 boss fight, the boss panel is
+- `[통과 2026-08-02] [사람·PIE] Phase source`: during the Wave 3 boss fight, the boss panel is
   visible, HP decreases continuously, and the phase label reads `PhaseOne`
   before the 50% transition and `PhaseTwo` after it. Confirm it no longer shows
   the previous hard-coded `ACTIVE` text.
-- `[사람·PIE] Boss lifecycle`: the boss panel does not appear for non-boss
+- `[통과 2026-08-02] [사람·PIE] Boss lifecycle`: the boss panel does not appear for non-boss
   waves and is hidden or otherwise no longer active after the boss dies.
 
 ## Party selection and HUD
@@ -52,7 +56,7 @@ runtime or game-feel evidence.
   the entry EventGraphs, so confirm mouse cursor/click behavior on the entry
   screens and restored game input after travel rather than inferring it from
   the asset defaults.
-- `[사람·PIE] Terminal flow`: Victory and Defeat stop further progression;
+- `[통과 2026-08-02] [사람·PIE] Terminal flow`: Victory and Defeat stop further progression;
   Enter restart remains clean and produces no Blueprint runtime errors.
 - `[사람·PIE] Navigation`: press `P` in `L_TamerLab` and confirm green NavMesh
   coverage includes the player, all four wave spawn points, and the combat
