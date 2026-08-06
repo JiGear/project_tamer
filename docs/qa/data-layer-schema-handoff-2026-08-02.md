@@ -3,7 +3,7 @@
 ## 경로
 
 - Unreal Content Browser: `/Game/Tamer/Data/Enums/E_NodeType`
-- Repository: `C:/develop/project_tamer/Unreal/Content/Tamer/Data/Enums/E_NodeType.uasset`
+- Repository: `C:/Users/user/orca/workspaces/project_tamer/bannerfish/Unreal/Content/Tamer/Data/Enums/E_NodeType.uasset`
 
 ## 작업 과정
 

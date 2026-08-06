@@ -30,6 +30,18 @@ camera behavior, restart flow, and a complete short session.
 
 ## Definition of Done
 
+- `[human·PIE] D-0022 control gate`: with the normal three-member roster,
+  verify selected-only `Q`/`E`/`R`, `0` all-party commands, `Middle Mouse
+  Button` lock-on success/failure feedback, and selection-preserving `Tab`
+  paging between rows 1–5 and 6–9. Execute section A of the unchecked owner
+  checklist in
+  [`docs/qa/away-qa-2026-08-02.md`](../qa/away-qa-2026-08-02.md), stop for
+  evidence review, and only then continue with its section B waiting list.
+- `[human·PIE] M5 regression gate`: after section B passes, execute the
+  unchecked section C waiting list
+  in [`docs/qa/away-qa-2026-08-02.md`](../qa/away-qa-2026-08-02.md); this includes
+  NavMesh visibility, cooldown/Boss/Down-Revive continuity, terminal replay,
+  and a clean Output Log.
 - `[human·PIE]` Start from the lab entry and play through victory. Expected: a
   complete session requires no editor intervention.
 - `[human·PIE]` Replay and intentionally lose. Expected: defeat UI appears and
@@ -228,6 +240,10 @@ Loading → Main Menu → Game Start → Wave1.
 - `/Game/Tamer/Party/BPC_Party`
   - `MaxPartySize`를 7로 변경
 
+> Superseded by D-0022 (2026-08-02): the historical seven-slot description is
+> retained as evidence; the current control gate uses `PartySlot_1` through
+> `PartySlot_9` and the five-row paging contract below.
+
 MCP `compile_blueprint(warnings_as_errors=true)`가 위 네 위젯과
 `BPC_Party`에서 오류 없이 끝났고 `save_assets`는 `true`를 반환했다.
 `GetWidgetDescription`은 HUD에 정확히 7개의 PartySlot과 Skill/Boss/Result
@@ -272,6 +288,9 @@ Owner PIE와 첨부 로그에서 실제 Allied 세 마리, 명령 반응, 반복
 `WBP_TamerHUD.RefreshPartyHUD`를 작성했다.
 
 - 최대 7개 `PartySlot`을 먼저 `Collapsed` 처리한다.
+
+> Superseded by D-0022 (2026-08-02): this is historical implementation
+> evidence; the current HUD control contract has nine slots.
 - `BP_Trainer.BPC_Party.PartyMembers`를 순회한다.
 - 각 로스터 순서에 실제 Actor 표시명, `CurrentHealth / MaxHealth`,
   `IsDown` 기반 `ACTIVE`/`DOWN`을 공급하고 해당 슬롯만 `Visible` 처리한다.
@@ -340,6 +359,9 @@ human PIE/game-feel checks be queued while supported automatic work continued
   warnings-as-errors compile, and targeted save pass. Keys 8/9 are not authored
   because the active party/HUD contract has seven slots despite the older
   order's `1~9` wording.
+
+> Superseded by D-0022 (2026-08-02): keys 8/9 and the nine-slot contract were
+> subsequently authored; see the current control-pass evidence below.
 - Required owner runtime evidence is centralized in
   `docs/qa/M5-deferred-qa-2026-08-01.md`. None of these deferred checks are
   counted as passed, so M5 remains in progress.
@@ -372,3 +394,18 @@ human PIE/game-feel checks be queued while supported automatic work continued
 - `BP_Trainer`, `BPC_Command`, and `WBP_TamerHUD` passed warnings-as-errors MCP
   compilation and targeted save. Runtime recipient behavior and Tab paging are
   the next `[human·PIE]` gate; M5 remains in progress.
+
+## D-0022 Owner PIE Evidence — 2026-08-06
+
+- Section A passed. The owner-submitted screen shows three live party rows and
+  `COMMAND: Follow`; the owner confirmed members 2 and 3 continued their prior
+  behavior while the selected member followed.
+- B-1 also passed: the owner completed the selected-member lock-on/Q procedure
+  without reporting a failure.
+- B-2 passed from the submitted `3` → `R` result screen, which shows three party
+  rows and `COMMAND: FreeHunt`.
+- B-3 passed: the submitted screen shows three party rows and
+  `COMMAND: AttackTarget`, and the owner confirmed all three members attacked
+  the same target.
+- These results close A through B-3. B-4 all-party Follow is the next
+  verification-sized owner gate; B-5 and C remain open.

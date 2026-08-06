@@ -20,6 +20,7 @@ driver, or blue-screen troubleshooting.
 | [Day 9](day-09-2026-07-31.md) | 2026-07-31 | M5 live party/Down-Revive + selection HUD PIE passed; R1 data layer verified | Skill 1 cooldown consume/countdown/HUD PIE, then Skill 2 and boss phase |
 | [Day 10](day-10-2026-08-01.md) | 2026-08-01 | M5 Skill2, live boss phase, and party selection 1–7/Tab authored/compile-clean | Run the deferred M5 PIE checklist when the owner returns, then tune |
 | [Day 11](day-11-2026-08-02.md) | 2026-08-02 | M5 QA reconciled; BossPhase HUD execution/lifecycle repaired | Re-PIE boss items 3/4/14, then five-row paging and selective lock-on commands |
+| [Day 12](day-12-2026-08-06.md) | 2026-08-06 | M5 D-0022 A through B-3 owner-PIE passed; R1 design + milestone plan authored under TD-007/TD-008 (planning only, 0 Unreal changes, no compile run) | Owner executes B-4 all-party Follow only; the next owner chunk is saving `E_NodeType.Start`, and no R1 product dev starts before the full schema save |
 
 ## Entry Contract
 

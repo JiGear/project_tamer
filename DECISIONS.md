@@ -330,3 +330,31 @@ yet available.
 5. These values are tuning defaults, not final economy or combat promises;
    the formal balance pass may replace them without changing the system
    contract.
+
+Retirement (2026-08-06): TD-006 expired at the end of the delegated GPT/Claude/Hermes M5 documentation cycle; the temporary two-hour timebox no longer applies.
+
+## D-0025 (2026-08-06) — R1 initial run-loop and capture contract
+
+Owner decisions for the first R1 vertical slice and its eventual capture target.
+
+1. R1 capture is the combat-mark and post-clear candidate-selection design from
+   `spec-r1-capture.md`; the older roadmap word `soothe` is narrative history,
+   not a second active mechanic.
+2. Episode 1 uses a playable three-depth branch followed by the Toto boss.
+3. Before their later systems exist, Elite routes to a stronger zone encounter,
+   Rest deterministically heals the party, Augment grants a deterministic no-op
+   placeholder reward, Event is excluded from generation, and Boss routes to
+   Toto as the terminal zone.
+4. The generated graph is explicit state: `S_RunMapNode` records node identity,
+   zone row, depth, type, element, outgoing IDs, and resolution; RunState keeps
+   the map nodes and reachable node IDs. It is not regenerated implicitly on
+   each map entry.
+5. Across zone transitions, MonsterId, Level, XP, roster order, HP, and Down
+   state persist. A captured monster joins the party immediately in the cleared
+   zone and carries forward.
+6. The final capture target offers up to three unique defeated-row candidates.
+   Provisional tier chances are C/B/A/S/SS = 60/45/30/15/5 percent; a matching
+   mark adds 40 percentage points capped at 95, Master is 100, an empty roll
+   converts to Essence, over-capacity capture blocks pending an explicit swap,
+   and Toto requires a high/master mark. TD-008 temporarily replaces this only
+   for the first implementation cycle with one fixed candidate at 100 percent.

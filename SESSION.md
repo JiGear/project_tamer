@@ -6,6 +6,18 @@
 - UE 5.8 Blueprint project exists at `Unreal/Unreal.uproject`; it currently has
   no C++ `Source/` module, by design.
 - Direction is Blueprint-first and Behavior-Tree-learning-first (D-0009).
+- **Current cursor (Day 12, 2026-08-06):** M5 D-0022 sections A through B-3
+  passed owner PIE. The B-3 screen shows three party rows and
+  `COMMAND: AttackTarget`; the owner confirmed all three members attacked the
+  same target. M5's next blocking gate remains B-4 in
+  `docs/qa/away-qa-2026-08-02.md`: `0` → `E` and verify all three members follow
+  the Trainer. B-5/C remain waiting lists. **M5 is not complete.** Later the
+  same day R1 advanced to design + milestone plan only, under TD-007. For the
+  currently requested R1-ahead path, the next action is the owner schema chunk
+  `E_NodeType.Start`; M5 B-4 stays pending and is not the next instruction in
+  this R1 cycle.
+  **R1 is not complete either** and its product development has not started.
+  Active directives are TD-001, TD-003, TD-004, **TD-007, and TD-008**.
 - Owner PIE confirmation (2026-07-23): the detect→chase→melee-attack loop runs
   in PIE, so M1 and M2 are owner-verified DONE. Development has reached the M3
   barrier (party composition built). The earlier M0-stage handoff was stale.
@@ -15,6 +27,10 @@
   `RecastNavMesh` instance — add/size a `NavMeshBoundsVolume` so chase MoveTo
   stays reliable. M3-4C movement PIE subsequently passed, so this remains a
   hardening check rather than a current blocker.
+
+  > Superseded as the current NavMesh cursor: 2026-08-02 automatic inspection
+  > confirmed `NavMeshBoundsVolume_1` and `RecastNavMesh-Default`; only the owner
+  > `P` green-coverage check remains.
 - The owner created at least 17 Tamer assets through Blueprint-first work:
   - M1 foundation: learning AI pawn/controller, Blackboard, Behavior Tree, and
     find-player service.
@@ -71,6 +87,9 @@
 - Active directive TD-003 remains conditional: if same-team/self targeting
   recurs, resume the deferred `BTS_FindPlayer` diagnostic. TD-005 expired on
   2026-08-02, so owner PIE handoffs again follow D-0012.
+- Active directive TD-004: use provisional balance values until the formal
+  balance pass. TD-006 retired when the delegated documentation cycle ended;
+  TD-001 continues to stop dependent product paths at owner PIE.
 - TD-002 expired when the owner returned from travel; Unreal work is no longer
   paused by that temporary directive.
 - D-0015 defers the enemy-Trainer king-capture idea until after the M5
@@ -165,11 +184,22 @@
      success/failure. `BPC_Command.IssueCommand` now writes command Blackboard
      values only for the selected array index, or every member when the HUD
      index is `-1`. The three affected Blueprints passed warnings-as-errors
-     compile and targeted save. Exact next action: owner PIE verifies
+     compile and targeted save. M5's exact next action (pending while the
+     TD-007 R1-ahead path is active): owner PIE verifies
      selected-only Q/E/R, `0` all-party behavior, lock-on feedback, and
-     selection-preserving Tab paging.
-- Non-blocking: add/size the `L_TamerLab` NavMeshBoundsVolume and confirm green
-  coverage (`P`).
+     selection-preserving Tab paging. The current single owner execution document
+     is `docs/qa/away-qa-2026-08-02.md`. Sections A through B-3 passed on
+     2026-08-06 from owner evidence. Execute only B-4's all-party Follow chunk
+     now, submit its result, and wait for review before B-5/C.
+- R1 (post-M5 roguelike Phase 1) is now `PLANNED` with design and milestone plan
+  authored: `docs/design/R1.md` and `docs/milestones/R1-run-loop.md`. Under
+  TD-007 it may advance ahead of the remaining M5 owner PIE, but its product
+  development is blocked at the owner schema-save gate described in the R1
+  Planning Handoff below. Do not start v2 DataTable import or `Run/**` asset
+  authoring before that gate opens.
+- Historical next-gate wording superseded: `L_TamerLab` already has
+  `NavMeshBoundsVolume_1` and `RecastNavMesh-Default`; only owner visual `P`
+  green-coverage confirmation remains.
 
 ## Away Handoff — 2026-08-02
 
@@ -206,6 +236,65 @@
   user-struct-field authoring tool is exposed, so v2 import remains correctly
   blocked at the human schema-save boundary rather than risking field loss.
 
+## R1 Planning Handoff — 2026-08-06 (Day 12)
+
+- This was a **planning/design/documentation cycle only**. `git status
+  --porcelain=v1 --untracked-files=all -- Unreal` returned empty output at
+  exit 0: **zero Unreal product changes**. No Blueprint compile was run and
+  **no compile pass is claimed**. HEAD `1299f23`, branch
+  `dispatch-agent-commands`.
+- New temporary directives:
+  - **TD-007** (expires 2026-08-07 18:00 KST) lets R1 planning and local
+    implementation run ahead of the remaining M5 B-4/B-5/C owner PIE. M5 stays
+    `IN PROGRESS` and its owner gates are not waived. On expiry the recorded
+    M5 → R1 order returns and only an in-flight unit finishes under TD-007.
+  - **TD-008** (expires at the end of the initial R1 implementation cycle)
+    fixes the first slice to one defeated-monster candidate at 100% capture,
+    deferring — not deleting — probability, marks, and cost-budget handling.
+- **D-0025 clause 5** binds party persistence across zone transitions
+  (`MonsterId`, `Level`, `XP`, roster order, HP, Down state), with a captured
+  monster joining immediately in the cleared zone. **D-0025 clause 6** is the
+  final capture target: up to three unique defeated-row candidates, provisional
+  C/B/A/S/SS = 60/45/30/15/5 percent, matching mark +40pp capped at 95, Master
+  100, empty roll → Essence, over-capacity blocked pending explicit swap, and a
+  high/master mark required for Toto. TD-008 temporarily replaces only that.
+- Agent roles and their recorded evidence:
+  - `R1-plan [hermes, planning-only, read-only]` (`task_d9799df130db`) →
+    produced the dependency/decision/writer-path/DoD/risk dossier; no files
+    modified.
+  - `R1-design [openai:gpt-5.6-sol, xhigh]` (`task_640fe255bc25`) →
+    authored `docs/design/R1.md`; the coordinator concretized
+    `docs/milestones/R1-run-loop.md` from the approved decisions and dossier.
+  - `R1-review [openai:gpt-5.6-sol, high]` (`task_d97b9853f499`) →
+    confirmed the human schema barrier and identified the non-Blueprintable
+    subsystem design plus writer-path, literal-DoD, stale-path, and cursor
+    findings.
+  - R1 design correction `task_53430aeb8f6f` → moved the run-state owner to
+    `BP_TamerGameInstance`; `BP_RunSubsystem` occurrences 0 in
+    `docs/design/R1.md` (independently re-verified), `git diff --check` pass,
+    0 Unreal product changes.
+  - `R1-docs [anthropic:claude-opus-4.8, planning/docs only]` → added
+    `S_ZoneRow.uasset`, `BP_WaveManager.uasset`, and
+    `Unreal/Config/DefaultEngine.ini` to the milestone writer paths, replaced
+    the design-doc indirection in DoD 2/3 with literal commands and expected
+    results, and recorded this evidence. No worker result was inferred.
+- Re-run gate evidence:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File
+  scripts/validate-data-layer.ps1` → `DATA_LAYER_OK`,
+  `Monster=30 Synergy=14 Evolution=20 Relic=19 Weapon=5`,
+  `Augment=15 Skill=12 Zone=5 TypeChart=6 TrainerUpgrade=11`, **exit 0**. This
+  covers the CSV source layer only; the live Unreal tables are still v1.
+- **Hard human schema boundary before any R1 product development.** The live
+  editor still has the v1 schema — read-only preflight still finds `E_NodeType`
+  without `Start` and `S_MonsterRow` without the v2 fields. No safe automatic
+  operation adds enum members or struct fields, so a v2 import now would drop
+  or default fields. v2 import and dependent run-asset authoring therefore do
+  not start until the owner saves the schema. The single owner handoff document
+  is `docs/qa/data-layer-schema-handoff-2026-08-02.md` (its stale repository
+  path was already corrected to this workspace); the next verification-sized
+  chunk is adding `Start` to `/Game/Tamer/Data/Enums/E_NodeType` and submitting
+  the completion screenshot, one D-0012 chunk at a time.
+
 ## Verification Snapshot
 
 - Read-only check: `Unreal/Unreal.uproject` exists.
@@ -219,6 +308,10 @@
   00:21-00:23 KST.
 - The same log records `Unable to find RecastNavMesh instance`; M0 is
   functionally done but carries this NavMesh hardening item as residual.
+
+  > Superseded by the 2026-08-02 automatic inventory: both
+  > `NavMeshBoundsVolume_1` and `RecastNavMesh-Default` now exist; owner `P`
+  > visual coverage is the remaining check.
 - The authoritative asset/log inventory and archive evidence for this work
   session is recorded in the M0-M3 milestone evidence sections.
 - `BTS_FindPlayer` saved at 16:19:09 and `BT_LearningAI` at 17:00:53 KST.

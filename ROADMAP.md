@@ -8,7 +8,38 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
-- **Next action:** M4 is **DONE**. M5 HUD/feedback calls are compiled, saved,
+- **Current next action (Day 12, 2026-08-06):** M5 is **IN PROGRESS**. D-0022
+  sections A through B-3 passed owner PIE; the B-3 screen shows three party
+  rows and `COMMAND: AttackTarget`, and the owner confirmed all three members
+  attacked the same target. Run only B-4 in
+  `docs/qa/away-qa-2026-08-02.md`: `0` → `E` and verify all three members follow
+  the Trainer. Stop before B-5/C. This remains M5's pending gate, not the next
+  instruction in the currently requested TD-007 R1-ahead path. Later the same
+  day R1 reached **design +
+  milestone plan only** under TD-007; neither M5 nor R1 is complete. Active
+  directives: TD-001, TD-003, TD-004, **TD-007, TD-008**.
+- **R1 planning cursor (Day 12, 2026-08-06):** `docs/design/R1.md` and
+  `docs/milestones/R1-run-loop.md` are authored. The design's run-state owner
+  was corrected to `BP_TamerGameInstance` (`task_53430aeb8f6f`;
+  `BP_RunSubsystem` occurrences 0 in `docs/design/R1.md`, `git diff --check`
+  pass). The milestone
+  writer paths now include `S_ZoneRow.uasset`,
+  `Unreal/Content/Tamer/Waves/BluePrints/BP_WaveManager.uasset`, and
+  `Unreal/Config/DefaultEngine.ini`, and DoD 2/3 are fixed as literal commands
+  with expected results instead of pointing at the design doc. Evidence:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File
+  scripts/validate-data-layer.ps1` → `DATA_LAYER_OK`,
+  `Monster=30 Synergy=14 Evolution=20 Relic=19 Weapon=5`,
+  `Augment=15 Skill=12 Zone=5 TypeChart=6 TrainerUpgrade=11`, exit 0;
+  `git status --porcelain -- Unreal` empty, so **zero Unreal product changes**;
+  **no Blueprint compile was run and none is claimed**.
+- **Hard R1 gate before product development:** the live editor is still on the
+  v1 schema, so v2 DataTable import and `Run/**` authoring do not begin until
+  the owner saves the required Enums/Structs. The single owner handoff document
+  is `docs/qa/data-layer-schema-handoff-2026-08-02.md`, and the next
+  verification-sized chunk is adding `Start` to
+  `/Game/Tamer/Data/Enums/E_NodeType`.
+- **Historical M5 evidence (superseded as current cursor):** M4 is **DONE**. M5 HUD/feedback calls are compiled, saved,
   and owner-PIE-visible through the Wave3 Victory state: health, command, wave,
   boss, `VICTORY`, and `ALLY REVIVED` render together. The first Defeat PIE
   exposed a latent revive race: `ALLY REVIVED` appeared and attacks resumed
@@ -70,10 +101,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
   build a minimal optional enemy-Trainer king-capture mode and playtest whether
   it is fun enough to replace, coexist with, or be removed from the main loop.
   Do not expand the current M3–M5 scope for it.
-- **Non-blocking residual:** the older log reported no persistent
-  `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
-  `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 11 (`2026-08-02`). The completed QA scope is 11 pass,
+- **Non-blocking residual (supersedes the older missing-Recast report):**
+  `NavMeshBoundsVolume_1` and `RecastNavMesh-Default` are automatically
+  confirmed; only the owner `P` green-coverage check remains as M0 hardening.
+- **Daily cursor:** Day 12 (`2026-08-06`). Day 11's completed QA scope is 11 pass,
   0 fail; the owner confirmed BossPhase, boss HP, VICTORY, DEFEAT, and Enter
   restart. D-0022 is now authored: nine structural HUD slots, five-row `Tab`
   paging, guarded keys 1–9, `0` all-party selection, Middle Mouse lock-on
@@ -105,8 +136,8 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M2 | Allied/hostile teams and attack loop | M1 | complex | DONE (attack loop PIE-verified) |
 | M3 | Trainer commands and three-creature party | M2 | complex | DONE (compile-clean and owner PIE-verified) |
 | M4 | Enemy variants, boss, and waves | M3 | complex | DONE (Victory/Defeat owner-PIE-verified) |
-| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart QA passed; D-0022 paging and selective lock-on commands authored, owner PIE pending) |
-| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | M5 | complex | PLANNED |
+| M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (D-0022 A–B-3 owner-PIE passed; B-4 all-party Follow next) |
+| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | M5 (TD-007 permits early start) | complex | PLANNED (design + plan authored 2026-08-06; product dev blocked at the owner schema-save gate) |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |
 
@@ -161,3 +192,7 @@ adoption stays post-prototype (D-0009/D-0018); the CSVs are migration-ready.
 each stage is a learning exercise built on assets authored in the prior stage.
 Documentation and repository preparation may run independently when a human
 editor gate blocks the dependent product path (TD-001).
+
+`M5 → R1 → R2 → R3` continues the same linear order. TD-007 temporarily lets R1
+run ahead of the remaining M5 owner PIE until 2026-08-07 18:00 KST; it does not
+waive any M5 gate, and on expiry the recorded M5 → R1 order returns.
