@@ -41,6 +41,12 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|UI")
     TSoftObjectPtr<USoundBase> UIConfirm;
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Transitions")
+    TSoftObjectPtr<USoundBase> WaveTransition;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Transitions")
+    TSoftObjectPtr<USoundBase> RouteTransition;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Footsteps", meta=(ClampMin="0.0"))
     float FootstepDistance = 120.0f;
 

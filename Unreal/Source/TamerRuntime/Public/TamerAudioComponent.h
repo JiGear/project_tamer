@@ -20,7 +20,9 @@ enum class ETamerAudioEvent : uint8
     Hit,
     DownDeath,
     Revive,
-    UIConfirm
+    UIConfirm,
+    WaveTransition,
+    RouteTransition
 };
 
 UCLASS(ClassGroup=(Tamer), BlueprintType, Blueprintable, meta=(BlueprintSpawnableComponent))
@@ -50,6 +52,8 @@ public:
     UFUNCTION(BlueprintCallable, Category="Tamer|Audio") bool PlayDownDeath();
     UFUNCTION(BlueprintCallable, Category="Tamer|Audio") bool PlayRevive();
     UFUNCTION(BlueprintCallable, Category="Tamer|Audio") bool PlayUIConfirm();
+    UFUNCTION(BlueprintCallable, Category="Tamer|Audio") bool PlayWaveTransition();
+    UFUNCTION(BlueprintCallable, Category="Tamer|Audio") bool PlayRouteTransition();
 
     virtual void BeginPlay() override;
 
@@ -57,9 +61,8 @@ private:
     UPROPERTY(EditAnywhere, Category="Tamer|Audio", meta=(AllowPrivateAccess="true"))
     TObjectPtr<UTamerAudioProfile> AudioProfile;
 
-    FVector LastFootstepLocation = FVector::ZeroVector;
+    float AccumulatedFootstepDistance = 0.0f;
     float LastFootstepTime = -BIG_NUMBER;
-    bool bHasFootstepLocation = false;
 
     void BindMovementEvents();
     void ResetFootstepCadence();

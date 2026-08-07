@@ -40,7 +40,7 @@ void UTamerAudioComponent::BindMovementEvents()
 
 void UTamerAudioComponent::ResetFootstepCadence()
 {
-    bHasFootstepLocation = false;
+    AccumulatedFootstepDistance = 0.0f;
     LastFootstepTime = -BIG_NUMBER;
 }
 
@@ -63,6 +63,8 @@ USoundBase* UTamerAudioComponent::ResolveSound(ETamerAudioEvent AudioEvent) cons
     case ETamerAudioEvent::DownDeath: return AudioProfile->DownDeath.LoadSynchronous();
     case ETamerAudioEvent::Revive: return AudioProfile->Revive.LoadSynchronous();
     case ETamerAudioEvent::UIConfirm: return AudioProfile->UIConfirm.LoadSynchronous();
+    case ETamerAudioEvent::WaveTransition: return AudioProfile->WaveTransition.LoadSynchronous();
+    case ETamerAudioEvent::RouteTransition: return AudioProfile->RouteTransition.LoadSynchronous();
     default: return nullptr;
     }
 }
@@ -99,34 +101,33 @@ bool UTamerAudioComponent::PlayHit() { return PlayAudioEvent(ETamerAudioEvent::H
 bool UTamerAudioComponent::PlayDownDeath() { return PlayAudioEvent(ETamerAudioEvent::DownDeath); }
 bool UTamerAudioComponent::PlayRevive() { return PlayAudioEvent(ETamerAudioEvent::Revive); }
 bool UTamerAudioComponent::PlayUIConfirm() { return PlayAudioEvent(ETamerAudioEvent::UIConfirm); }
+bool UTamerAudioComponent::PlayWaveTransition() { return PlayAudioEvent(ETamerAudioEvent::WaveTransition); }
+bool UTamerAudioComponent::PlayRouteTransition() { return PlayAudioEvent(ETamerAudioEvent::RouteTransition); }
 
 void UTamerAudioComponent::HandleMovementUpdated(float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
 {
     const ACharacter* Character = Cast<ACharacter>(GetOwner());
     const UCharacterMovementComponent* Movement = Character ? Character->GetCharacterMovement() : nullptr;
-    if (!Character || !Movement || !Movement->IsMovingOnGround() || !AudioProfile)
+    if (!Character || !Movement || !Movement->IsMovingOnGround() || Movement->bJustTeleported || !AudioProfile)
     {
         ResetFootstepCadence();
         return;
     }
 
-    const FVector CurrentLocation = Character->GetActorLocation();
-    if (!bHasFootstepLocation)
+    const float HorizontalSpeed = Character->GetVelocity().Size2D();
+    const float HorizontalTravel = FVector::Dist2D(OldLocation, Character->GetActorLocation());
+    const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+    if (HorizontalSpeed < AudioProfile->MinimumFootstepSpeed)
     {
-        LastFootstepLocation = CurrentLocation;
-        bHasFootstepLocation = true;
         return;
     }
 
-    const float HorizontalSpeed = Character->GetVelocity().Size2D();
-    const float HorizontalDistance = FVector::Dist2D(CurrentLocation, LastFootstepLocation);
-    const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
-    if (HorizontalSpeed >= AudioProfile->MinimumFootstepSpeed
-        && HorizontalDistance >= AudioProfile->FootstepDistance
+    AccumulatedFootstepDistance += HorizontalTravel;
+    if (AccumulatedFootstepDistance >= AudioProfile->FootstepDistance
         && Now - LastFootstepTime >= AudioProfile->MinimumFootstepInterval)
     {
         PlayFootstep();
-        LastFootstepLocation = CurrentLocation;
+        AccumulatedFootstepDistance = FMath::Max(0.0f, AccumulatedFootstepDistance - AudioProfile->FootstepDistance);
         LastFootstepTime = Now;
     }
 }
