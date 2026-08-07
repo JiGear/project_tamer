@@ -4,7 +4,6 @@
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Components/SkeletalMeshComponent.h"
-#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Character.h"
 #include "TamerAnimationProfile.h"
 
@@ -65,13 +64,10 @@ void UTamerAnimationDriverComponent::LoadAnimations()
 
 void UTamerAnimationDriverComponent::BindMovementUpdated()
 {
-    if (const ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    if (ACharacter* Character = Cast<ACharacter>(GetOwner()))
     {
-        if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
-        {
-            Movement->OnMovementUpdated.RemoveDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
-            Movement->OnMovementUpdated.AddDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
-        }
+        Character->OnCharacterMovementUpdated.RemoveDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
+        Character->OnCharacterMovementUpdated.AddDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
     }
 }
 

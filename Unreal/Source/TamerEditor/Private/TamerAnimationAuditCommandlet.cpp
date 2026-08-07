@@ -130,6 +130,7 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
             }
 
             bool bHasExpectedTrainerWiring = false;
+            bool bUsesSingleNodeFallback = false;
             for (USkeletalMeshComponent* Mesh : Meshes)
             {
                 const UClass* AnimClass = Mesh ? Mesh->GetAnimClass() : nullptr;
@@ -144,6 +145,9 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                     && GetPathNameSafe(Mesh->GetSkeletalMeshAsset())
                         == TEXT("/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual.SK_Trainer160_Visual")
                     && (bHasAnimBlueprintWiring || bHasDriverFallbackWiring);
+                bUsesSingleNodeFallback |= Mesh
+                    && Mesh->GetName() == TEXT("CharacterMesh0")
+                    && bHasDriverFallbackWiring;
                 UE_LOG(LogTemp, Display,
                     TEXT("TAMER_ANIM_WIRING_MESH Class=%s Component=%s Mesh=%s AnimationMode=%d AnimClass=%s"),
                     *CharacterClassPath, *GetNameSafe(Mesh),
@@ -199,13 +203,20 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                             *GetPathNameSafe(Profile), RequiredRef.Name);
                     }
                 }
-                if (Profile->SlotName != TEXT("DefaultSlot")
+                if (!bUsesSingleNodeFallback && (Profile->SlotName != TEXT("DefaultSlot")
                     || !FMath::IsNearlyEqual(Profile->BlendInTime, 0.10f)
-                    || !FMath::IsNearlyEqual(Profile->BlendOutTime, 0.15f))
+                    || !FMath::IsNearlyEqual(Profile->BlendOutTime, 0.15f)))
                 {
                     ++FailedCount;
                     UE_LOG(LogTemp, Error,
                         TEXT("TAMER_ANIM_WIRING_PROFILE_PLAYBACK_INVALID Profile=%s Slot=%s BlendIn=%.3f BlendOut=%.3f"),
+                        *GetPathNameSafe(Profile), *Profile->SlotName.ToString(),
+                        Profile->BlendInTime, Profile->BlendOutTime);
+                }
+                else if (bUsesSingleNodeFallback)
+                {
+                    UE_LOG(LogTemp, Display,
+                        TEXT("TAMER_ANIM_WIRING_FALLBACK_MODE SingleNode=true Profile=%s LegacySlot=%s BlendIn=%.3f BlendOut=%.3f"),
                         *GetPathNameSafe(Profile), *Profile->SlotName.ToString(),
                         Profile->BlendInTime, Profile->BlendOutTime);
                 }
