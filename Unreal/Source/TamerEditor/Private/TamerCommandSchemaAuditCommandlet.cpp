@@ -1,6 +1,7 @@
 #include "TamerCommandSchemaAuditCommandlet.h"
 
 #include "GameFramework/Actor.h"
+#include "TamerCommandArtComponent.h"
 #include "TamerCommandEventLibrary.h"
 #include "TamerCommandTypes.h"
 #include "UObject/UnrealType.h"
@@ -105,6 +106,45 @@ bool CheckLibraryMappings()
     }
     return bValid;
 }
+
+bool CheckCommandArtComponent()
+{
+    UTamerCommandArtComponent* Component = NewObject<UTamerCommandArtComponent>();
+    if (!Component)
+    {
+        UE_LOG(LogTemp, Error, TEXT("TAMER_COMMAND_ART_COMPONENT_FAILED Create=false"));
+        return false;
+    }
+
+    Component->InitializeForPartySlot(0);
+    const bool bSlot0 = Component->GetInstanceLabel() == TEXT("Wolf A")
+        && Component->GetOwnedCommandArts().Num() == 1
+        && Component->HasCommandArt(ETamerCommandArt::WindRush)
+        && !Component->HasCommandArt(ETamerCommandArt::PackHowl);
+    Component->InitializeForPartySlot(1);
+    const bool bSlot1 = Component->GetInstanceLabel() == TEXT("Wolf B")
+        && Component->GetOwnedCommandArts().Num() == 2
+        && Component->HasCommandArt(ETamerCommandArt::WindRush)
+        && Component->HasCommandArt(ETamerCommandArt::PackHowl);
+    Component->InitializeForPartySlot(2);
+    const bool bOtherSlot = Component->GetInstanceLabel().IsNone()
+        && Component->GetOwnedCommandArts().IsEmpty();
+    const bool bValid = bSlot0 && bSlot1 && bOtherSlot;
+    if (bValid)
+    {
+        UE_LOG(LogTemp, Display,
+            TEXT("TAMER_COMMAND_ART_COMPONENT_OK Slot0=true Slot1=true Other=true"));
+    }
+    else
+    {
+        UE_LOG(LogTemp, Error,
+            TEXT("TAMER_COMMAND_ART_COMPONENT_FAILED Slot0=%s Slot1=%s Other=%s"),
+            bSlot0 ? TEXT("true") : TEXT("false"),
+            bSlot1 ? TEXT("true") : TEXT("false"),
+            bOtherSlot ? TEXT("true") : TEXT("false"));
+    }
+    return bValid;
+}
 }
 
 UTamerCommandSchemaAuditCommandlet::UTamerCommandSchemaAuditCommandlet()
@@ -127,7 +167,8 @@ int32 UTamerCommandSchemaAuditCommandlet::Main(const FString& Params)
         && CheckEnum(TEXT("ETamerCommandArt"), StaticEnum<ETamerCommandArt>(),
             { TEXT("WindRush"), TEXT("PackHowl") })
         && CheckStruct()
-        && CheckLibraryMappings();
+        && CheckLibraryMappings()
+        && CheckCommandArtComponent();
     UE_LOG(LogTemp, Display, TEXT("TAMER_COMMAND_SCHEMA_SUMMARY Valid=%s"), bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }

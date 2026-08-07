@@ -463,3 +463,18 @@ Owner-approved ownership change for the C05 canonical command contract.
    a competing FreeHunt/Move event.
 4. UHT/UBT and a reflection-based commandlet are the automatic schema gate;
    later consolidated Editor/PIE QA verifies Blueprint exposure and behavior.
+
+## D-0032 (2026-08-07) — WindRush rules live in a native component
+
+Owner-approved C05 Step 2 implementation boundary.
+
+1. A reusable native Actor Component owns deterministic party-slot command-art
+   initialization, WindRush eligibility, distance/cooldown state, and the
+   calculated launch/feedback payload.
+2. The component never polls input, ticks, launches the Character, applies
+   damage, changes scale, or writes HUD text by itself.
+3. Blueprint remains the thin effect adapter: it passes its existing Down
+   state and canonical event, then uses a Triggered payload for
+   `Launch Character`, the existing damage interface, Scale pulse, and HUD.
+4. Provisional C05 balance values remain editable component defaults under
+   D-0030/D-004; later consolidated PIE determines tuning, not source compile.

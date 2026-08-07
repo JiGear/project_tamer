@@ -15,6 +15,12 @@
   WindRush execution also moves into a reusable native component or remains
   Blueprint-owned with only the schema native.
 
+- D-0032 resolves that Step 2 boundary in favor of a reusable native
+  `UTamerCommandArtComponent`. It owns Wolf A/B art lists and WindRush
+  condition/range/cooldown/payload calculation without Tick, input, movement,
+  damage, Scale, or HUD side effects. UBT and the slot initialization smoke
+  pass. Remaining C05 work is thin Blueprint effect wiring and deferred QA.
+
 - 2026-08-07 animation recovery: after the owner reported blank previews, the
   eight pre-Jump Trainer animation/AnimBlueprint packages were restored exactly
   from known-good `931f97d`; Jump, BP_Trainer, and systemization source remain.

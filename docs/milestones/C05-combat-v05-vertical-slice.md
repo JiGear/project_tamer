@@ -23,6 +23,8 @@
 - `Unreal/Source/TamerRuntime/Public/TamerCommandTypes.h`
 - `Unreal/Source/TamerRuntime/Public/TamerCommandEventLibrary.h`
 - `Unreal/Source/TamerRuntime/Private/TamerCommandEventLibrary.cpp`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandArtComponent.h`
+- `Unreal/Source/TamerRuntime/Private/TamerCommandArtComponent.cpp`
 - `Unreal/Source/TamerRuntime/TamerRuntime.Build.cs`
 - `Unreal/Source/TamerEditor/Public/TamerCommandSchemaAuditCommandlet.h`
 - `Unreal/Source/TamerEditor/Private/TamerCommandSchemaAuditCommandlet.cpp`
@@ -62,7 +64,7 @@
 
 ### 2. WindRush vertical slice
 
-1. 같은 종 테스트 개체 A/B를 고정 구성한다.
+1. native `UTamerCommandArtComponent`로 같은 종 테스트 개체 A/B를 고정 구성한다.
 2. A는 `WindRush`, B는 `WindRush + PackHowl` 소유 상태로 만들되 이 단계에서는
    `WindRush`만 실행한다.
 3. `Attack + Single + Recipients contains Self`일 때만 `WindRush`를 시도한다.
@@ -156,3 +158,25 @@ evidence does not pre-approve Step 2 or later PIE results.
   `TAMER_COMMAND_SCHEMA_SUMMARY Valid=true`.
 - Step 1 native schema is automatic-gate complete. Blueprint exposure and all
   runtime behavior remain in the D-0030 consolidated owner QA queue.
+
+## Step 2 native command-art core evidence — 2026-08-07
+
+- D-0032 assigns deterministic slot initialization, eligibility, range,
+  cooldown, and output calculation to `UTamerCommandArtComponent`.
+- Slot 0 owns WindRush; slot 1 owns WindRush and PackHowl; all other slots own
+  no C05 command art. Initialization clears prior state and is deterministic.
+- `TryBeginWindRush` requires a valid canonical Attack/Single/Enemy event,
+  owner membership, non-Down state, a valid non-self target in range, and an
+  expired cooldown. It returns only a data payload; it never launches, damages,
+  scales, displays HUD, polls input, or ticks.
+- The Triggered payload contains horizontal launch velocity and the provisional
+  damage/scale/pulse values. Cooldown returns a separate result and remaining
+  time so Blueprint can preserve the base attack while showing feedback.
+- Hidden UBT with `-MaxParallelActions=2` exited `0`, `Result: Succeeded`.
+  UBA restarted a few actions under host memory pressure but completed without
+  a source/compiler error.
+- Cache-disabled smoke exited `0` with
+  `TAMER_COMMAND_ART_COMPONENT_OK Slot0=true Slot1=true Other=true`; the overall
+  schema summary remained `Valid=true`.
+- Thin Blueprint effect wiring and behavioral checks remain in the D-0030
+  consolidated owner QA queue.

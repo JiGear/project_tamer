@@ -65,20 +65,24 @@ Config 변경을 만들지 않는다.
 ### Step 2 — 고정 개체 A/B와 WindRush
 
 `BPC_Party.RegisterMember(Member: BP_LearningAI)`의 기존 시그니처와 중복 방지는
-유지한다. `AddUnique`가 돌려준 실제 인덱스로 다음 초기화 함수를 호출해 재시작에도
-결과가 결정적이고 멱등하게 만든다.
+유지한다. `AddUnique`가 돌려준 실제 인덱스를 native
+`UTamerCommandArtComponent.InitializeForPartySlot`에 전달해 재시작에도 결과가
+결정적이고 멱등하게 만든다.
 
-- `BP_LearningAI.InitializeC05TestCommandArts(PartySlotIndex: Integer)`
+- `UTamerCommandArtComponent.InitializeForPartySlot(PartySlotIndex: Integer)`
   - index 0: `C05InstanceLabel=Wolf A`, `OwnedCommandArts=[WindRush]`
   - index 1: `C05InstanceLabel=Wolf B`,
     `OwnedCommandArts=[WindRush, PackHowl]`
   - 그 외: 빈 목록. `PackHowl`은 보유 데이터만 검증하고 실행하지 않는다.
-- `BP_LearningAI.TryWindRush(CommandEvent: S_TamerCommandEvent) -> bTriggered: Boolean`
+- `UTamerCommandArtComponent.TryBeginWindRush(CommandEvent, bIsDown)`
+  → `FTamerWindRushExecution`
 
-`TryWindRush`는 `IsDown=false`, `OwnedCommandArts`에 `WindRush` 포함,
+`TryBeginWindRush`는 `IsDown=false`, `OwnedCommandArts`에 `WindRush` 포함,
 `Attack + Single`, `Recipients Contains Self`, `Enemy`, 유효하며 Self가 아닌
 `CommandTargetActor`, 사거리 안, 쿨타임 종료를 모두 만족할 때만 발동한다. 발동 시
-대상 방향의 수평 `Launch Character`, 짧은 Scale pulse, 기존
+component는 대상 방향 수평 launch velocity, bonus damage, visual scale,
+pulse duration을 payload로 반환한다. 얇은 Blueprint adapter가 그 값으로
+`Launch Character`, 짧은 Scale pulse, 기존
 `BPI_Damageable.ReceiveTamerDamage`를 통한 1회 보너스 피해를 수행한다. HUD는 기존
 `WBP_TamerHUD.ShowCombatFeedback(Message: Text)`/`HideCombatFeedback`를 재사용해
 `WIND RUSH — Wolf A/B`를 표시한다. 따라서 신규 아트·사운드나 Widget 수정 없이
@@ -89,8 +93,9 @@ HUD와 돌진/Scale 두 채널을 얻는다.
 Scale, 보너스 피해를 실행하지 않는다. Step 1에서 이미 쓴 `AttackTarget` Blackboard
 값은 유지되므로 기본 공격은 계속된다.
 
-TD-004 임시 밸런스값은 노드 리터럴로 흩뜨리지 않고 `BP_LearningAI`의
-`C05|BalanceTemp` 변수 기본값 한 곳에 둔다: 쿨타임 5.0 s, 최대 사거리 1000 cm,
+TD-004 임시 밸런스값은 노드 리터럴로 흩뜨리지 않고 component의
+`Tamer|Command Art|Balance Temp` editable defaults에 둔다: 쿨타임 5.0 s,
+최대 사거리 1000 cm,
 수평 impulse 1200 cm/s, 보너스 피해 10, Scale 1.25, pulse 0.25 s. 이는 시스템
 계약이나 최종 밸런스가 아니며 정식 밸런스 패스에서 교체한다.
 
@@ -101,6 +106,8 @@ TD-004 임시 밸런스값은 노드 리터럴로 흩뜨리지 않고 `BP_Learni
 - `Unreal/Source/TamerRuntime/Public/TamerCommandTypes.h`
 - `Unreal/Source/TamerRuntime/Public/TamerCommandEventLibrary.h`
 - `Unreal/Source/TamerRuntime/Private/TamerCommandEventLibrary.cpp`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandArtComponent.h`
+- `Unreal/Source/TamerRuntime/Private/TamerCommandArtComponent.cpp`
 - `Unreal/Source/TamerEditor/Public/TamerCommandSchemaAuditCommandlet.h`
 - `Unreal/Source/TamerEditor/Private/TamerCommandSchemaAuditCommandlet.cpp`
 

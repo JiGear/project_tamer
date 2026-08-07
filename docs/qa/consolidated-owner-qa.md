@@ -31,4 +31,5 @@ the expected Skeleton, 41 tracks each, nonzero frames/durations, failed count 0.
 
 Automatic baseline: native schema UHT/UBT passes; reflection counts are
 `4/2/6/2`, Struct field count is 7, Attack/Follow mappings pass, empty
-recipients are rejected, summary `Valid=true`.
+recipients are rejected, slot 0/1/other ownership initialization passes, and
+the summary is `Valid=true`.
