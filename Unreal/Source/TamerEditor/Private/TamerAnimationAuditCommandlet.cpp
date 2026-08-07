@@ -2,6 +2,7 @@
 
 #include "Animation/AnimData/IAnimationDataModel.h"
 #include "Animation/AnimSequence.h"
+#include "Animation/Skeleton.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/Actor.h"
@@ -73,12 +74,23 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
         double MaxScale = 0.0;
         FName TranslationBone = NAME_None;
         FName ScaleBone = NAME_None;
+        int32 UnresolvedTrackCount = 0;
+        bool bHasNonReferencePose = false;
         for (const FName TrackName : TrackNames)
         {
+            if (Sequence->GetSkeleton()->GetReferenceSkeleton().FindBoneIndex(TrackName) == INDEX_NONE)
+            {
+                ++UnresolvedTrackCount;
+                UE_LOG(LogTemp, Error,
+                    TEXT("TAMER_ANIM_AUDIT_TRACK_NOT_IN_TARGET_SKELETON Asset=%s Track=%s Skeleton=%s"),
+                    *Asset.GetObjectPathString(), *TrackName.ToString(),
+                    *GetNameSafe(Sequence->GetSkeleton()));
+            }
             TArray<FTransform> Transforms;
             DataModel->GetBoneTrackTransforms(TrackName, Transforms);
             for (const FTransform& Transform : Transforms)
             {
+                bHasNonReferencePose |= !Transform.Equals(FTransform::Identity, 1.e-4f);
                 const double Translation = Transform.GetTranslation().Length();
                 if (Translation > MaxTranslation)
                 {
@@ -95,11 +107,22 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
             }
         }
 
+        if (UnresolvedTrackCount > 0 || !bHasNonReferencePose)
+        {
+            ++FailedCount;
+            UE_LOG(LogTemp, Error,
+                TEXT("TAMER_ANIM_AUDIT_TARGET_POSE_INVALID Asset=%s UnresolvedTracks=%d NonReferencePose=%s"),
+                *Asset.GetObjectPathString(), UnresolvedTrackCount,
+                bHasNonReferencePose ? TEXT("true") : TEXT("false"));
+            continue;
+        }
+
         ++AuditedCount;
         UE_LOG(LogTemp, Display,
-            TEXT("TAMER_ANIM_AUDIT Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s"),
+            TEXT("TAMER_ANIM_AUDIT Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f UnresolvedTracks=%d NonReferencePose=%s MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s"),
             *Asset.GetObjectPathString(), *GetNameSafe(Sequence->GetSkeleton()),
-            TrackNames.Num(), FrameCount, PlayLength, MaxTranslation,
+            TrackNames.Num(), FrameCount, PlayLength, UnresolvedTrackCount,
+            bHasNonReferencePose ? TEXT("true") : TEXT("false"), MaxTranslation,
             *TranslationBone.ToString(), MaxScale, *ScaleBone.ToString());
     }
 
