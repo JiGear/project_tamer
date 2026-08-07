@@ -5,6 +5,8 @@
 #include "Engine/Blueprint.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
+#include "Engine/StaticMesh.h"
+#include "Engine/Texture.h"
 #include "GameFramework/Actor.h"
 #include "TamerAudioComponent.h"
 #include "TamerAudioProfile.h"
@@ -69,13 +71,6 @@ bool ValidateComponent(const TCHAR* ClassPath)
 bool HasCookReferences()
 {
     const UTamerEnvironmentSubsystem* Default = GetDefault<UTamerEnvironmentSubsystem>();
-    const FProperty* Meshes = UTamerEnvironmentSubsystem::StaticClass()->FindPropertyByName(TEXT("MeshAssets"));
-    const FProperty* Luts = UTamerEnvironmentSubsystem::StaticClass()->FindPropertyByName(TEXT("LutAssets"));
-    FString MeshText, LutText;
-    if (!Default || !Meshes || !Luts) return false;
-    UObject* MutableDefault = const_cast<UTamerEnvironmentSubsystem*>(Default);
-    Meshes->ExportTextItem_Direct(MeshText, Meshes->ContainerPtrToValuePtr<void>(Default), nullptr, MutableDefault, PPF_None);
-    Luts->ExportTextItem_Direct(LutText, Luts->ContainerPtrToValuePtr<void>(Default), nullptr, MutableDefault, PPF_None);
     struct FExpectedReference { const TCHAR* Key; const TCHAR* Path; };
     const FExpectedReference MeshReferences[] = {
         {TEXT("Mountain"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/BackgroundMountains/SM_BackgroundMountainA.SM_BackgroundMountainA")},
@@ -104,18 +99,50 @@ bool HasCookReferences()
         {TEXT("Adventure"), TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure")},
         {TEXT("Afternoon"), TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon")},
     };
-    auto Validate = [](const FString& ExportedMap, const FExpectedReference* References, int32 Count)
+    auto Validate = [Default]<typename AssetType>(const TCHAR* PropertyName, const FExpectedReference* References, int32 Count)
     {
-        bool bValid = true;
+        const FMapProperty* MapProperty = CastField<FMapProperty>(
+            UTamerEnvironmentSubsystem::StaticClass()->FindPropertyByName(PropertyName));
+        const FNameProperty* KeyProperty = MapProperty ? CastField<FNameProperty>(MapProperty->KeyProp) : nullptr;
+        const FSoftObjectProperty* ValueProperty = MapProperty ? CastField<FSoftObjectProperty>(MapProperty->ValueProp) : nullptr;
+        if (!Default || !MapProperty || !KeyProperty || !ValueProperty
+            || ValueProperty->PropertyClass != AssetType::StaticClass())
+        {
+            return false;
+        }
+
+        FScriptMapHelper Map(MapProperty, MapProperty->ContainerPtrToValuePtr<void>(Default));
+        if (Map.Num() != Count)
+        {
+            return false;
+        }
+
+        TMap<FName, FSoftObjectPath> ActualReferences;
+        ActualReferences.Reserve(Map.Num());
+        for (FScriptMapHelper::FIterator It = Map.CreateIterator(); It; ++It)
+        {
+            const FName Key = KeyProperty->GetPropertyValue(Map.GetKeyPtr(It));
+            const FSoftObjectPtr& Reference = ValueProperty->GetPropertyValue(Map.GetValuePtr(It));
+            if (Key.IsNone() || Reference.IsNull())
+            {
+                return false;
+            }
+            ActualReferences.Add(Key, Reference.ToSoftObjectPath());
+        }
+
         for (int32 Index = 0; Index < Count; ++Index)
         {
-            bValid &= ExportedMap.Contains(References[Index].Key) && ExportedMap.Contains(References[Index].Path)
-                && LoadsObjectAt(References[Index].Path);
+            const FSoftObjectPath* ActualPath = ActualReferences.Find(FName(References[Index].Key));
+            if (!ActualPath || ActualPath->ToString() != References[Index].Path
+                || LoadObject<AssetType>(nullptr, *ActualPath->ToString()) == nullptr)
+            {
+                return false;
+            }
         }
-        return bValid;
+        return true;
     };
-    return Validate(MeshText, MeshReferences, UE_ARRAY_COUNT(MeshReferences))
-        && Validate(LutText, LutReferences, UE_ARRAY_COUNT(LutReferences));
+    return Validate.template operator()<UStaticMesh>(TEXT("MeshAssets"), MeshReferences, UE_ARRAY_COUNT(MeshReferences))
+        && Validate.template operator()<UTexture>(TEXT("LutAssets"), LutReferences, UE_ARRAY_COUNT(LutReferences));
 }
 
 bool HasNoVendorBlueprintDependencies(const TCHAR* BlueprintPackage)
