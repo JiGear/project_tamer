@@ -87,13 +87,21 @@ bool ConfigureProfile(bool& bChanged)
     const USoundBase* Hit = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue.Hit_Generic_2-1_Cue"), TEXT("Hit"));
     const USoundBase* Creature = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"), TEXT("Creature"));
     const USoundBase* Route = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"), TEXT("RouteTransition"));
-    if (!Profile || !Footstep || !Land || !Interface || !Attack || !Skill1 || !Skill2 || !Hit || !Creature || !Route) return false;
+    const USoundBase* GrassAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"), TEXT("GrassAmbient"));
+    const USoundBase* FireAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"), TEXT("FireAmbient"));
+    const USoundBase* WaterAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"), TEXT("WaterAmbient"));
+    const USoundBase* BossAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"), TEXT("BossAmbient"));
+    if (!Profile || !Footstep || !Land || !Interface || !Attack || !Skill1 || !Skill2 || !Hit || !Creature || !Route
+        || !GrassAmbient || !FireAmbient || !WaterAmbient || !BossAmbient) return false;
     auto Assign = [&bChanged](TSoftObjectPtr<USoundBase>& Target, const USoundBase* Value)
     { if (Target.Get() != Value) { Target = const_cast<USoundBase*>(Value); bChanged = true; } };
     bChanged = bCreated;
     Assign(Profile->Footstep, Footstep); Assign(Profile->Land, Land); Assign(Profile->Command, Interface); Assign(Profile->UIConfirm, Interface);
     Assign(Profile->BasicAttack, Attack); Assign(Profile->Skill1, Skill1); Assign(Profile->Skill2, Skill2); Assign(Profile->Hit, Hit);
     Assign(Profile->DownDeath, Creature); Assign(Profile->Revive, Route); Assign(Profile->WaveTransition, Creature); Assign(Profile->RouteTransition, Route);
+    Assign(Profile->GrassAmbient, GrassAmbient); Assign(Profile->FireAmbient, FireAmbient);
+    Assign(Profile->WaterAmbient, WaterAmbient); Assign(Profile->BossAmbient, BossAmbient);
+    if (!FMath::IsNearlyEqual(Profile->AmbientVolume, 0.18f)) { Profile->AmbientVolume = 0.18f; bChanged = true; }
     return true;
 }
 
@@ -160,6 +168,10 @@ bool PrevalidateInputs(bool& bAudioInputs, bool& bUiInputs, bool& bBlueprintInpu
         TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue.Hit_Generic_2-1_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"),
         TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1.Wood_Move_2-1"),
         TEXT("/Game/Free_Sounds_Pack/wav/Rock_Impact_11.Rock_Impact_11"),
         TEXT("/Game/Free_Sounds_Pack/wav/Interface_1-1.Interface_1-1"),
@@ -169,6 +181,10 @@ bool PrevalidateInputs(bool& bAudioInputs, bool& bUiInputs, bool& bBlueprintInpu
         TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1.Hit_Generic_2-1"),
         TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21.Creature_1-21"),
         TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1.Magical_Interface_5-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04.Ambient_Birds_Loop_04"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2.Fire_Burning_Loop_2"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3.Ambient_Water_Stream_Calm_3"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1.Ambient_Rain_Moderate_Loop_1"),
     };
     const TCHAR* UiAssets[] = {
         TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"),

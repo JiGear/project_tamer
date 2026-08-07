@@ -1,5 +1,6 @@
 #include "TamerEnvironmentSubsystem.h"
 
+#include "Components/AudioComponent.h"
 #include "Components/PostProcessComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
@@ -8,6 +9,10 @@
 #include "Engine/Texture.h"
 #include "GameFramework/Actor.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+#include "Sound/SoundBase.h"
+#include "TamerAudioProfile.h"
 #include "TamerRunSubsystem.h"
 
 namespace TamerEnvironment
@@ -62,6 +67,7 @@ UTamerEnvironmentSubsystem::UTamerEnvironmentSubsystem()
         {TEXT("Adventure"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure")))},
         {TEXT("Afternoon"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon")))},
     };
+    GrassLeafSystem = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/FreeParticle_SoftTofu/Niagara/NS_leaf.NS_leaf")));
 }
 
 void UTamerEnvironmentSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -254,12 +260,69 @@ void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
             ColorGrade->RegisterComponent();
         }
     }
+
+    const UTamerAudioProfile* AudioProfile = LoadObject<UTamerAudioProfile>(
+        nullptr, TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile"));
+    const TSoftObjectPtr<USoundBase>* AmbientReference = nullptr;
+    if (AudioProfile)
+    {
+        switch (Theme)
+        {
+        case ETheme::Grass: AmbientReference = &AudioProfile->GrassAmbient; break;
+        case ETheme::Fire: AmbientReference = &AudioProfile->FireAmbient; break;
+        case ETheme::Water: AmbientReference = &AudioProfile->WaterAmbient; break;
+        case ETheme::Boss: AmbientReference = &AudioProfile->BossAmbient; break;
+        default: break;
+        }
+    }
+    if (AmbientReference)
+    {
+        if (USoundBase* AmbientSound = AmbientReference->LoadSynchronous())
+        {
+            AmbientAudio = NewObject<UAudioComponent>(DressingOwner, TEXT("ThemeAmbient"));
+            DressingOwner->AddInstanceComponent(AmbientAudio);
+            AmbientAudio->bAllowSpatialization = false;
+            AmbientAudio->bAutoActivate = false;
+            AmbientAudio->bAutoDestroy = false;
+            AmbientAudio->SetSound(AmbientSound);
+            AmbientAudio->SetVolumeMultiplier(AudioProfile->AmbientVolume);
+            AmbientAudio->RegisterComponent();
+            AmbientAudio->Play();
+        }
+    }
+
+    if (Theme == ETheme::Grass)
+    {
+        if (UNiagaraSystem* LeafSystem = GrassLeafSystem.LoadSynchronous())
+        {
+            LeafEffect = NewObject<UNiagaraComponent>(DressingOwner, TEXT("GrassLeafEffect"));
+            DressingOwner->AddInstanceComponent(LeafEffect);
+            LeafEffect->SetupAttachment(DressingOwner->GetRootComponent());
+            LeafEffect->SetRelativeLocation(FVector(-900.0f, 900.0f, 180.0f));
+            LeafEffect->SetAutoDestroy(false);
+            LeafEffect->SetAsset(LeafSystem);
+            LeafEffect->RegisterComponent();
+            LeafEffect->Activate(true);
+        }
+    }
 }
 
 void UTamerEnvironmentSubsystem::ClearDressing()
 {
     DressingMeshes.Reset();
     ColorGrade = nullptr;
+    if (IsValid(AmbientAudio))
+    {
+        AmbientAudio->Stop();
+        AmbientAudio->DestroyComponent();
+    }
+    AmbientAudio = nullptr;
+    if (IsValid(LeafEffect))
+    {
+        LeafEffect->Deactivate();
+        LeafEffect->DestroyComponent();
+    }
+    LeafEffect = nullptr;
     if (IsValid(DressingOwner))
     {
         DressingOwner->Destroy();

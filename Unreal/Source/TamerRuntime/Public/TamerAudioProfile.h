@@ -47,6 +47,22 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Transitions")
     TSoftObjectPtr<USoundBase> RouteTransition;
 
+    // Non-spatial, theme-scoped ambience. The environment subsystem owns the sole live component.
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Ambience")
+    TSoftObjectPtr<USoundBase> GrassAmbient;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Ambience")
+    TSoftObjectPtr<USoundBase> FireAmbient;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Ambience")
+    TSoftObjectPtr<USoundBase> WaterAmbient;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Ambience")
+    TSoftObjectPtr<USoundBase> BossAmbient;
+
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Ambience", meta=(ClampMin="0.0", ClampMax="1.0"))
+    float AmbientVolume = 0.18f;
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Audio|Footsteps", meta=(ClampMin="0.0"))
     float FootstepDistance = 120.0f;
 

@@ -5,6 +5,9 @@
 #include "TamerEnvironmentSubsystem.generated.h"
 
 class AActor;
+class UAudioComponent;
+class UNiagaraComponent;
+class UNiagaraSystem;
 class UPostProcessComponent;
 class UStaticMeshComponent;
 class UStaticMesh;
@@ -70,12 +73,22 @@ private:
     UPROPERTY(Transient)
     TObjectPtr<UPostProcessComponent> ColorGrade;
 
+    UPROPERTY(Transient)
+    TObjectPtr<UAudioComponent> AmbientAudio;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UNiagaraComponent> LeafEffect;
+
     // Serialized CDO references make every cook dependency explicit, while runtime loads remain optional.
     UPROPERTY()
     TMap<FName, TSoftObjectPtr<UStaticMesh>> MeshAssets;
 
     UPROPERTY()
     TMap<FName, TSoftObjectPtr<UTexture>> LutAssets;
+
+    // CDO soft reference: Grass only; Glow/Star systems are intentionally not adopted.
+    UPROPERTY()
+    TSoftObjectPtr<UNiagaraSystem> GrassLeafSystem;
 
     FName CachedNodeId = NAME_None;
     ETheme CachedTheme = ETheme::None;

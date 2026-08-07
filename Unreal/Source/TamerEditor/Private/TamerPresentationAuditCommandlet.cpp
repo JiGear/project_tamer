@@ -2,6 +2,7 @@
 
 #include "Components/ActorComponent.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Misc/ConfigCacheIni.h"
 #include "Engine/Blueprint.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
@@ -145,6 +146,31 @@ bool HasCookReferences()
         && Validate.template operator()<UTexture>(TEXT("LutAssets"), LutReferences, UE_ARRAY_COUNT(LutReferences));
 }
 
+bool HasGrassLeafContract()
+{
+    const UTamerEnvironmentSubsystem* Default = GetDefault<UTamerEnvironmentSubsystem>();
+    const FSoftObjectProperty* LeafProperty = CastField<FSoftObjectProperty>(
+        UTamerEnvironmentSubsystem::StaticClass()->FindPropertyByName(TEXT("GrassLeafSystem")));
+    if (!Default || !LeafProperty
+        || GetPathNameSafe(LeafProperty->PropertyClass) != TEXT("/Script/Niagara.NiagaraSystem"))
+    {
+        return false;
+    }
+    const FSoftObjectPtr& LeafReference = LeafProperty->GetPropertyValue_InContainer(Default);
+    return LeafReference.ToSoftObjectPath().ToString() == TEXT("/Game/FreeParticle_SoftTofu/Niagara/NS_leaf.NS_leaf")
+        && LeafReference.LoadSynchronous() != nullptr;
+}
+
+bool HasFreeParticleCookDirectory()
+{
+    TArray<FString> Directories;
+    GConfig->GetArray(TEXT("/Script/UnrealEd.ProjectPackagingSettings"), TEXT("DirectoriesToAlwaysCook"), Directories, GGameIni);
+    return Directories.ContainsByPredicate([](const FString& Entry)
+    {
+        return Entry.Contains(TEXT("/Game/FreeParticle_SoftTofu"));
+    });
+}
+
 bool HasNoVendorBlueprintDependencies(const TCHAR* BlueprintPackage)
 {
     FAssetRegistryModule& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
@@ -182,6 +208,11 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && LoadsAt(Profile->Revive, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"))
         && LoadsAt(Profile->WaveTransition, TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"))
         && LoadsAt(Profile->RouteTransition, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"))
+        && LoadsAt(Profile->GrassAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"))
+        && LoadsAt(Profile->FireAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"))
+        && LoadsAt(Profile->WaterAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"))
+        && LoadsAt(Profile->BossAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"))
+        && FMath::IsNearlyEqual(Profile->AmbientVolume, 0.18f)
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1.Wood_Move_2-1"))
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Rock_Impact_11.Rock_Impact_11"))
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Interface_1-1.Interface_1-1"))
@@ -191,6 +222,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1.Hit_Generic_2-1"))
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21.Creature_1-21"))
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1.Magical_Interface_5-1"));
+    bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04.Ambient_Birds_Loop_04"));
+    bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2.Fire_Burning_Loop_2"));
+    bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3.Ambient_Water_Stream_Calm_3"));
+    bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1.Ambient_Rain_Moderate_Loop_1"));
     UTamerPresentationStyle* Style = LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle"));
     const bool bTheme = Style
         && IsBoxAt(Style->PanelBrush, TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"))
@@ -205,7 +240,8 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && SoundAt(Style->AcceptedRouteSound, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"));
     const bool bComponents = ValidateComponent(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer_C"))
         && ValidateComponent(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI_C"));
-    const bool bEnvironmentContract = UTamerEnvironmentSubsystem::StaticClass() != nullptr && HasCookReferences();
+    const bool bEnvironmentContract = UTamerEnvironmentSubsystem::StaticClass() != nullptr && HasCookReferences()
+        && HasGrassLeafContract() && HasFreeParticleCookDirectory();
     const bool bNoTick = !UTamerAudioComponent::StaticClass()->GetDefaultObject<UTamerAudioComponent>()->PrimaryComponentTick.bCanEverTick;
     const bool bFootstepConfig = bNoTick && Profile && Profile->FootstepDistance > 0.0f
         && Profile->MinimumFootstepSpeed > 0.0f && Profile->MinimumFootstepInterval > 0.0f;
@@ -223,6 +259,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1"));
     bool bValid = Check(bAudio, TEXT("AudioProfile")); bValid &= Check(bComponents, TEXT("FeedbackComponents"));
     bValid &= Check(bTheme, TEXT("Theme")); bValid &= Check(bEnvironmentContract, TEXT("EnvironmentSubsystem")); bValid &= Check(bFootstepConfig, TEXT("FootstepConfig")); bValid &= Check(bVendorGameplayRefs, TEXT("VendorGameplayRefs")); bValid &= Check(bRouteStylePath, TEXT("RouteStylePath"));
     UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s FootstepConfig=%s EnvironmentSubsystem=%s Theme=%s RouteStylePath=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bFootstepConfig ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteStylePath ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));

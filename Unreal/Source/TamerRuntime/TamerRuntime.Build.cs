@@ -11,6 +11,7 @@ public class TamerRuntime : ModuleRules
             "CoreUObject",
             "Engine",
             "GameplayTags",
+            "Niagara",
             "Slate",
             "SlateCore",
             "UMG"
