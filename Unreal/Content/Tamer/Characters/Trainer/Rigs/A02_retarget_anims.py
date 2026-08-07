@@ -5,6 +5,17 @@ TARGET_FOLDER = "/Game/Tamer/Characters/Trainer/Animations"
 RETARGETER_PATH = (
     "/Game/Tamer/Characters/Trainer/Rigs/RTG_Mannequin_To_Trainer160"
 )
+SOURCE_RIG_PATH = "/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin"
+TARGET_RIG_PATH = "/Game/Tamer/Characters/Trainer/Rigs/IKR_Trainer160"
+SOURCE_MESH_PATH = "/Game/Characters/Mannequins/Meshes/SKM_Manny_Simple"
+TARGET_MESH_PATH = "/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual"
+EXPECTED_OPS = (
+    "Pelvis Motion",
+    "FK Chains",
+    "Run IK Rig",
+    "Root Motion",
+    "Remap Curves",
+)
 
 ANIMATIONS = (
     (
@@ -50,21 +61,19 @@ def require_asset(path):
     return asset
 
 
-def retarget_one(asset_subsystem, retargeter, source_path, target_name):
+def retarget_one(
+    asset_subsystem, retargeter, source_mesh, target_mesh, source_path, target_name
+):
     source_data = asset_subsystem.find_asset_data(source_path)
     if not source_data.is_valid():
         raise RuntimeError(f"Source Animation Sequence is missing: {source_path}")
 
     target_path = f"{TARGET_FOLDER}/{target_name}"
-    if unreal.EditorAssetLibrary.does_asset_exist(target_path):
-        if not unreal.EditorAssetLibrary.delete_asset(target_path):
-            raise RuntimeError(f"Failed to replace existing target: {target_path}")
-
     source_name = source_path.rsplit("/", 1)[-1]
     created = unreal.IKRetargetBatchOperation.duplicate_and_retarget(
         assets_to_retarget=[source_data],
-        source_mesh=None,
-        target_mesh=None,
+        source_mesh=source_mesh,
+        target_mesh=target_mesh,
         ik_retarget_asset=retargeter,
         search=source_name,
         replace=target_name,
@@ -102,7 +111,10 @@ def retarget_one(asset_subsystem, retargeter, source_path, target_name):
 
 def main():
     retargeter = require_asset(RETARGETER_PATH)
-    source_rig = require_asset("/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin")
+    source_rig = require_asset(SOURCE_RIG_PATH)
+    target_rig = require_asset(TARGET_RIG_PATH)
+    source_mesh = require_asset(SOURCE_MESH_PATH)
+    target_mesh = require_asset(TARGET_MESH_PATH)
     source_controller = unreal.IKRigController.get_controller(source_rig)
     if source_controller is None or not source_controller.set_retarget_root("pelvis"):
         raise RuntimeError("Failed to set source retarget root to pelvis")
@@ -111,9 +123,29 @@ def main():
     retarget_controller = unreal.IKRetargeterController.get_controller(retargeter)
     if retarget_controller is None:
         raise RuntimeError("Failed to acquire IK retargeter controller")
+    retarget_controller.set_ik_rig(
+        unreal.RetargetSourceOrTarget.SOURCE, source_rig
+    )
+    retarget_controller.set_ik_rig(
+        unreal.RetargetSourceOrTarget.TARGET, target_rig
+    )
     retarget_controller.remove_all_ops()
     retarget_controller.add_default_ops()
-    if not unreal.EditorAssetLibrary.save_asset("/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin", False):
+    retarget_controller.assign_ik_rig_to_all_ops(
+        unreal.RetargetSourceOrTarget.SOURCE, source_rig
+    )
+    retarget_controller.assign_ik_rig_to_all_ops(
+        unreal.RetargetSourceOrTarget.TARGET, target_rig
+    )
+    actual_ops = tuple(
+        str(retarget_controller.get_op_name(index))
+        for index in range(retarget_controller.get_num_retarget_ops())
+    )
+    if actual_ops != EXPECTED_OPS:
+        raise RuntimeError(
+            f"Unexpected retarget op stack: {actual_ops}; expected {EXPECTED_OPS}"
+        )
+    if not unreal.EditorAssetLibrary.save_asset(SOURCE_RIG_PATH, False):
         raise RuntimeError("Failed to save source IK rig")
     if not unreal.EditorAssetLibrary.save_asset(RETARGETER_PATH, False):
         raise RuntimeError("Failed to save retargeter")
@@ -123,7 +155,14 @@ def main():
     created_paths = []
     for source_path, target_name in ANIMATIONS:
         created_paths.append(
-            retarget_one(asset_subsystem, retargeter, source_path, target_name)
+            retarget_one(
+                asset_subsystem,
+                retargeter,
+                source_mesh,
+                target_mesh,
+                source_path,
+                target_name,
+            )
         )
 
     missing = [

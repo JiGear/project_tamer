@@ -9,7 +9,7 @@
   "retargeter_name": "RTG_Mannequin_To_Trainer160",
   "anim_blueprint_name": "ABP_Trainer160",
   "retarget_root": "Hip",
-  "replace_existing_animations": false,
+  "replace_existing_animations": true,
   "chains": [
     ["Root", "Hip", "Hip"],
     ["Spine", "Waist", "Spine02"],
