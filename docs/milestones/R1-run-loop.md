@@ -16,7 +16,7 @@ Rest, Augment, and Toto lore nodes between them. CSV import produces native
 DataTables with 30 monster rows and five zone rows; runtime enemy identity is
 assigned without cloning enemy Blueprints.
 
-Automatic evidence at head `PENDING_COMMIT`:
+Automatic evidence for implementation commit `c220ae3`:
 
 - UBT `UnrealEditor Win64 Development` → exit `0`, `Result: Succeeded`.
 - `TamerRunDataImport` → exit `0`, `Valid=true Monster=30 Zone=5`.
