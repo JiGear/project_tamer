@@ -2,6 +2,13 @@
 
 ## Current State
 
+- 2026-08-07 animation recovery: after the owner reported blank previews, the
+  eight pre-Jump Trainer animation/AnimBlueprint packages were restored exactly
+  from known-good `931f97d`; Jump, BP_Trainer, and systemization source remain.
+  All restored hashes match, hidden UBT passes, and a cache-disabled audit
+  loads eight sequences with `SK_Trainer160_Visual_Skeleton`, 41 tracks each,
+  nonzero frames/durations, `Failed=0`. Owner visual preview/PIE remains open.
+
 - 2026-08-07 S01 systemization pass: temporary A02 demo behavior has been
   replaced with a reusable `UTamerAnimationProfile`, explicit event-driven
   driver calls, and an idempotent bootstrap that never scans/ticks. The

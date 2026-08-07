@@ -49,6 +49,22 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
 
         TArray<FName> TrackNames;
         DataModel->GetBoneTrackNames(TrackNames);
+        const int32 FrameCount = DataModel->GetNumberOfFrames();
+        const double PlayLength = DataModel->GetPlayLength();
+        const bool bPlayable = IsValid(Sequence->GetSkeleton())
+            && TrackNames.Num() > 0
+            && FrameCount > 0
+            && PlayLength > 0.0;
+        if (!bPlayable)
+        {
+            ++FailedCount;
+            UE_LOG(LogTemp, Error,
+                TEXT("TAMER_ANIM_AUDIT_NOT_PLAYABLE Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f"),
+                *Asset.GetObjectPathString(), *GetNameSafe(Sequence->GetSkeleton()),
+                TrackNames.Num(), FrameCount, PlayLength);
+            continue;
+        }
+
         double MaxTranslation = 0.0;
         double MaxScale = 0.0;
         FName TranslationBone = NAME_None;
@@ -77,8 +93,9 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
 
         ++AuditedCount;
         UE_LOG(LogTemp, Display,
-            TEXT("TAMER_ANIM_AUDIT Asset=%s Tracks=%d MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s"),
-            *Asset.GetObjectPathString(), TrackNames.Num(), MaxTranslation,
+            TEXT("TAMER_ANIM_AUDIT Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s"),
+            *Asset.GetObjectPathString(), *GetNameSafe(Sequence->GetSkeleton()),
+            TrackNames.Num(), FrameCount, PlayLength, MaxTranslation,
             *TranslationBone.ToString(), MaxScale, *ScaleBone.ToString());
     }
 

@@ -77,3 +77,21 @@ Blueprint nodes and does not claim product completion before the owner gates.
   unresolved engine globals such as `GInternalProjectName`; this is recorded
   as target/project-name infrastructure debt and is not the UnrealEditor gate.
 - DoD 1–5 pass. DoD 6–7 remain open at the owner Editor/PIE boundary.
+
+## Recovery evidence — 2026-08-07
+
+- The systemization commit unintentionally captured already-dirty animation
+  packages alongside source work. The owner reported that their Content
+  Browser previews regressed.
+- Restored `ABP_Trainer160` plus Command, Death, Hit, Idle, Move, Skill1, and
+  Skill2 packages byte-for-byte from `931f97d` (`Trainer Animation`). The new
+  Jump package, `BP_Trainer`, and systemization source were preserved.
+- All eight restored package hashes exactly match `931f97d`. Idle returned
+  from 387,927 bytes to its known-good 563,031-byte package.
+- Extended the read-only audit to require a valid Skeleton, nonzero tracks,
+  frames, and duration. Hidden UBT exited `0`, `Result: Succeeded`.
+- Cache-disabled smoke (`-NoAssetRegistryCache`) exited `0`: all eight assets
+  use `SK_Trainer160_Visual_Skeleton`, each has 41 tracks, durations range from
+  0.700 to 7.567 seconds, and the summary is `Audited=8 Failed=0`.
+- No headless run wrote Asset Registry cache or saved a product package.
+- Owner visual Editor/PIE confirmation remains open.

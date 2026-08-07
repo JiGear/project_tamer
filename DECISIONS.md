@@ -429,3 +429,5 @@ Permanent owner workflow and architecture policy.
    safely derived from evidence.
 4. If a bounded evidence pass cannot resolve an ambiguity, ask immediately
    instead of spending a long cycle speculating or repeatedly polling.
+
+2026-08-07 — TD-010 retired at the end of the animation recovery verification cycle; restored packages passed cache-disabled load/playability checks, and execution returned to the normal owner Editor/PIE handoff boundary.
