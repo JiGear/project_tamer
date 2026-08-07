@@ -496,3 +496,31 @@ Owner requested an automatically completed prototype of roughly ten minutes.
 4. Automatic completion means native compile, schema smoke, Blueprint compile,
    deterministic graph wiring, and asset save. It does not infer the deferred
    human play-duration or game-feel result.
+
+## D-0034 (2026-08-07) — Expand the arena slice into a route-and-event run
+
+Owner explicitly expanded D-0033 after reviewing the arena-only baseline.
+This decision supersedes D-0033 clauses 1 and 3 where they exclude R1 content,
+and supersedes D-0026 clause 3 where it excludes Event nodes from the first
+playable graph.
+
+1. Keep the proven three-wave arena, but reinterpret it as the three combat
+   beats of one short expedition: Grass start encounter → selected Fire/Water
+   encounter → Toto boss. Route choices and non-combat nodes pause the wave
+   transition rather than duplicating the combat loop.
+2. The playable graph includes Shrine, Treasure, Rest, Augment, and Toto lore
+   events. Event rewards and healing/augment magnitudes are provisional under
+   TD-004; they are visible before selection and remain data/tuning work.
+3. Per D-0027 and the owner's native-conversion instruction, reflected native
+   row types and a GameInstance subsystem own runtime run state. The existing
+   CSV files remain the authoring source; an idempotent editor commandlet
+   imports all 30 monsters and five zones into native DataTables. Blueprint is
+   only the one-call wave-clear bridge.
+4. Spawned enemy Blueprint classes retain their existing melee/ranged/boss
+   behavior and assets. A native identity layer assigns the selected zone's
+   monster ID, element, function, movement speed, tags, and role scale so the
+   same arena can exercise roster diversity without cloning graphs.
+5. Automatic gates cover UHT/UBT, repeatable CSV import, deterministic route
+   smoke, Blueprint compile/save, and whole-project Blueprint compilation.
+   Human visibility, timing, feel, and input remain in the D-0030 consolidated
+   PIE queue; capture remains a separate unfinished R1 slice.

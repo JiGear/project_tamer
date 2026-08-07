@@ -7,6 +7,28 @@ Build the first deterministic R1 vertical slice: Base → Expedition → presele
 return to the reachable map. R1 is allowed to advance ahead of the remaining M5
 owner PIE only while TD-007 is active. M5 remains independently in progress.
 
+### 2026-08-07 route/event implementation delta
+
+D-0034 authorizes a broader pre-capture playable slice while keeping capture
+unfinished. The existing arena now supplies the three combat beats, and the
+native run layer inserts Fire/Water route selection plus Shrine, Treasure,
+Rest, Augment, and Toto lore nodes between them. CSV import produces native
+DataTables with 30 monster rows and five zone rows; runtime enemy identity is
+assigned without cloning enemy Blueprints.
+
+Automatic evidence at head `PENDING_COMMIT`:
+
+- UBT `UnrealEditor Win64 Development` → exit `0`, `Result: Succeeded`.
+- `TamerRunDataImport` → exit `0`, `Valid=true Monster=30 Zone=5`.
+- `TamerRunPrototypeAudit` → exit `0`; Water/Treasure, Fire/Shrine,
+  Rest, Augment, Toto lore, and boss checks are all `true`, catalog `30`.
+- `BP_WaveManager` warnings-as-errors compile and targeted save passed through
+  Unreal MCP. The new bridge node is between `Clear SpawnedEnemies` and
+  `Set CurrentWaveIndex`; the surrounding nodes were spaced left-to-right.
+- whole-project `CompileAllBlueprints` → result `0`, 0 errors, 0 warnings,
+  0 failed loads.
+- `[사람·PIE]` remains deferred under D-0030; capture remains unfinished.
+
 ## Complexity
 
 `complex`

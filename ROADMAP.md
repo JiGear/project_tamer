@@ -205,7 +205,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | A01 | Trainer 160 cm rigged visual preview import | M1 | simple | DONE (owner PIE: corrected character visible, scale/ground placement acceptable, movement works; animation hookup deferred) |
 | A02 | Trainer current-feature animation integration | A01/D-0025 | complex | IN PROGRESS (retarget assets authored; native `TamerRuntime` source reconciled and read-only reviewed; UBT clean compile now proven — exit 0, `Result: Succeeded` — after an earlier SDK-missing failure; module load, BP wiring, Blueprint compile, preview, and PIE still pending) |
 | C05 | Combat v0.5 vertical slice — command event and WindRush | M5/D-0022 baseline | complex | IN PROGRESS (Step 1 native schema compile/reflection-clean; Step 2 ownership/integration next) |
-| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | PLANNED |
+| R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | IN PROGRESS (native route/event run integrated with the three-wave arena; 30-monster/5-zone DataTables and deterministic smoke pass; capture and human PIE remain) |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |
 
@@ -220,8 +220,8 @@ party/team-enum/waves/boss-phase/capture are re-skinned narratively; nothing
 rebuilt.
 
 - **R1 — Phase 1 뼈대:** run loop (거점→원정→구역 노드→결과), StS-style branching
-  map (Battle/Rest/Augment/Boss), 확률+선택+진정 capture, and the Blueprint data
-  layer (enums/structs/DataTables per `order-data-layer.md`). Reuse WaveManager, the
+  map (Battle/Event/Rest/Augment/Boss), 확률+선택 capture, and the native reflected
+  runtime DataTables generated from `docs/data/*.csv` per D-0034. Reuse WaveManager, the
   team-enum Hostile→Allied flip, and `BPC_Party`.
 - **R2 — Phase 2 성장/조합:** XP→form-swap 진화 (reuse `BossPhase` pattern), 속성
   상성 (`DT_TypeChart`), **조합 시너지** (`DT_Synergy` — 속성/역할 트레잇, demo 2종),
@@ -231,8 +231,8 @@ rebuilt.
 
 Demo (2주) scope anchor: 1 원정 · 3 구역 + 토토 boss · 마물 4~5 (C-tier + 토토) ·
 욕망 2종 · 증강 1시점 · 처치/정화 최소 분기 · 거점 = 시작 마물 선택 + 코스트 해금 1.
-Non-goals: full 20-roster / 5-desire set, multi-expedition, full lore. C++
-adoption stays post-prototype (D-0009/D-0018); the CSVs are migration-ready.
+Non-goals: full roster art / 5-desire set, multi-expedition, full lore. D-0034
+authorizes the reusable native runtime/import layer; the CSVs remain canonical.
 
 ## Post-Prototype Experiments
 

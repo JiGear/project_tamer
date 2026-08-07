@@ -2,12 +2,16 @@
 
 ## Current State
 
-- D-0033 defines the first approximately ten-minute prototype as the existing
-  entry/menu plus three-wave arena, boss, result, and restart path rather than
-  prematurely starting R1. The provisional encounter now contains 3/4/5
-  enemies by wave (12 total, Wave 3 includes the boss), targeting 8–12 minutes.
-  Full UBT, command-schema smoke, and project-wide Blueprint compile pass.
-  Human duration/difficulty/game-feel remains in the consolidated QA queue.
+- D-0034 expands the approximately ten-minute arena into a short expedition
+  while retaining the existing three combat waves: Grass start → selectable
+  Fire/Water route → Shrine/Treasure/Rest/Augment → Toto lore → Toto boss.
+  `UTamerRunSubsystem` owns explicit run state, the native run screen pauses
+  between waves, and `BP_WaveManager` has one wave-clear bridge call. Native
+  DataTables import all 30 monsters and five zones from the canonical CSVs;
+  spawned enemy Blueprints receive the current zone identity, role scale, and
+  movement speed. UBT, import, route/event smoke, targeted Blueprint compile,
+  and whole-project Blueprint compile pass. Capture and consolidated human PIE
+  remain open.
 
 - D-0030 permanently batches human Editor/PIE QA for later consolidated owner
   review. Automated implementation/compile/evidence continues without stopping
