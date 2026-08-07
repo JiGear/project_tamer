@@ -8,6 +8,13 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **D-0035 quality compatibility rule:** each quality slice now closes its
+  relevant Blueprint/native API, input, layout, runtime-state, and data-growth
+  compatibility in the same unit. The next bounded R1 quality slice is route
+  presentation compatibility: deterministic non-overlapping layout for new
+  IDs/depths, deterministic keyboard/controller-ready focus, and idempotent
+  screen/travel cleanup without changing reflected run data or route meaning.
+
 - **2026-08-07 route-map and animation repair:** R1 now presents its complete
   9-node/11-edge graph as a temporary vertical map instead of a reachable-only
   button list. `GetAllMapNodes()` is deterministic and the route audit reports

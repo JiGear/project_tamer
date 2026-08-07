@@ -2,6 +2,11 @@
 
 ## Current State
 
+- D-0035 is the permanent quality-cycle rule: every quality slice now includes
+  compatibility closure for existing Blueprint/native contracts, input,
+  supported layouts, saved/runtime state, and data-driven content growth, with
+  runnable evidence and deferred human-only checks kept explicit.
+
 - 2026-08-07 route-map/animation repair: R1's native choice list is now a
   temporary 9-node/11-edge bottom-to-top expedition map with deterministic
   ordering, dotted locked/reachable/completed connections, non-overlapping

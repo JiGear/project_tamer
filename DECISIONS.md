@@ -524,3 +524,21 @@ playable graph.
    smoke, Blueprint compile/save, and whole-project Blueprint compilation.
    Human visibility, timing, feel, and input remain in the D-0030 consolidated
    PIE queue; capture remains a separate unfinished R1 slice.
+
+## D-0035 (2026-08-07) — Every quality slice includes compatibility closure
+
+Permanent owner workflow and product-quality rule.
+
+1. Every quality-improvement slice identifies the contracts it may affect and
+   closes compatibility within the same slice: existing save/runtime state,
+   Blueprint callsites, native/reflected APIs, input methods, supported 16:9
+   layouts, and data-driven content growth as applicable.
+2. A quality change may not improve only the current demonstration while
+   causing new resources, node IDs, party sizes, or later screens to overlap,
+   silently default, lose input, or require duplicated special-case wiring.
+3. Each slice records a compatibility matrix and runnable regression evidence.
+   Human-only visual/feel checks remain explicitly open under D-0030 rather
+   than being inferred from compile success.
+4. Compatibility work does not freeze internal implementation. Internal
+   refactors may proceed autonomously when public/data meaning and owner gates
+   are unchanged; material contract changes still require an owner decision.
