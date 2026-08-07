@@ -68,13 +68,19 @@ FTamerRunEventChoice MakeChoice(const TCHAR* Id, const TCHAR* Label, const TCHAR
 }
 }
 
+const FSoftObjectPath& UTamerRunSubsystem::GetDefaultPresentationStylePath()
+{
+    static const FSoftObjectPath Path(
+        TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle"));
+    return Path;
+}
+
 void UTamerRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
     if (PresentationStyleAsset.IsNull())
     {
-        PresentationStyleAsset = TSoftObjectPtr<UTamerPresentationStyle>(
-            FSoftObjectPath(TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")));
+        PresentationStyleAsset = TSoftObjectPtr<UTamerPresentationStyle>(GetDefaultPresentationStylePath());
     }
     WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(this, &UTamerRunSubsystem::HandleWorldCleanup);
     PostLoadMapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UTamerRunSubsystem::HandlePostLoadMap);

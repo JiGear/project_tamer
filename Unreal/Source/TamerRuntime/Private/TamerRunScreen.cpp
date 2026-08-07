@@ -73,7 +73,7 @@ public:
         SLATE_ARGUMENT(TArray<FTamerRunMapNode>, Nodes)
         SLATE_ARGUMENT(FTamerRunState, State)
         SLATE_ARGUMENT(FTamerRouteLayout, Layout)
-        SLATE_ARGUMENT(FLinearColor, ResolvedColor)
+        SLATE_ARGUMENT(FLinearColor, CompletedEdgeColor)
         SLATE_ARGUMENT(FLinearColor, ReachableColor)
         SLATE_ARGUMENT(FLinearColor, LockedColor)
     SLATE_END_ARGS()
@@ -83,7 +83,7 @@ public:
         Nodes = InArgs._Nodes;
         State = InArgs._State;
         Layout = InArgs._Layout;
-        ResolvedColor = InArgs._ResolvedColor;
+        CompletedEdgeColor = InArgs._CompletedEdgeColor;
         ReachableColor = InArgs._ReachableColor;
         LockedColor = InArgs._LockedColor;
     }
@@ -128,7 +128,7 @@ public:
                 const bool bCompleted = From.bResolved && To.bResolved;
                 const bool bReachable = From.bResolved && State.ReachableNodeIds.Contains(To.NodeId);
                 const FLinearColor Color = bCompleted
-                    ? ResolvedColor
+                    ? CompletedEdgeColor
                     : bReachable
                         ? ReachableColor
                         : LockedColor;
@@ -153,7 +153,7 @@ private:
     TArray<FTamerRunMapNode> Nodes;
     FTamerRunState State;
     FTamerRouteLayout Layout;
-    FLinearColor ResolvedColor;
+    FLinearColor CompletedEdgeColor;
     FLinearColor ReachableColor;
     FLinearColor LockedColor;
 };
@@ -207,7 +207,7 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
 {
     return SAssignNew(RootBorder, SBorder)
         .Padding(FMargin(36.0f))
-        .BorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->PanelBrush : FSlateBrush()))
+        .BorderImage(ResolveBrush(PresentationStyle ? &PresentationStyle->PanelBrush : nullptr))
         .BorderBackgroundColor(PresentationStyle ? PresentationStyle->PanelTint : FLinearColor(0.015f, 0.025f, 0.04f, 0.96f))
         .HAlign(HAlign_Center)
         .VAlign(VAlign_Fill)
@@ -248,14 +248,14 @@ void UTamerRunScreen::SetPresentationStyle(const UTamerPresentationStyle* InStyl
     ApplyPresentationStyle();
 }
 
-const FSlateBrush* UTamerRunScreen::ResolveBrush(const FSlateBrush& Candidate) const
+const FSlateBrush* UTamerRunScreen::ResolveBrush(const FSlateBrush* Candidate) const
 {
-    return Candidate.DrawAs != ESlateBrushDrawType::NoDrawType
-        ? &Candidate
+    return Candidate && Candidate->DrawAs != ESlateBrushDrawType::NoDrawType
+        ? Candidate
         : FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
 }
 
-void UTamerRunScreen::ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush& Candidate) const
+void UTamerRunScreen::ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush* Candidate) const
 {
     OutStyle = FCoreStyle::Get().GetWidgetStyle<FButtonStyle>(TEXT("Button"));
     const FSlateBrush* Brush = ResolveBrush(Candidate);
@@ -266,7 +266,7 @@ void UTamerRunScreen::ApplyPresentationStyle()
 {
     if (RootBorder.IsValid())
     {
-        RootBorder->SetBorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->PanelBrush : FSlateBrush()));
+        RootBorder->SetBorderImage(ResolveBrush(PresentationStyle ? &PresentationStyle->PanelBrush : nullptr));
         RootBorder->SetBorderBackgroundColor(PresentationStyle ? PresentationStyle->PanelTint : FLinearColor(0.015f, 0.025f, 0.04f, 0.96f));
         RefreshFromRunState();
     }
@@ -313,11 +313,12 @@ void UTamerRunScreen::RefreshFromRunState()
 
     const FTamerRunState State = Run->GetRunState();
     const FLinearColor ResolvedColor = PresentationStyle ? PresentationStyle->ResolvedColor : FLinearColor(0.10f, 0.085f, 0.065f, 0.98f);
+    const FLinearColor CompletedEdgeColor = PresentationStyle ? PresentationStyle->CompletedEdgeColor : FLinearColor(0.95f, 0.76f, 0.10f, 1.0f);
     const FLinearColor ReachableColor = PresentationStyle ? PresentationStyle->ReachableColor : FLinearColor(0.94f, 0.84f, 0.62f, 1.0f);
     const FLinearColor LockedColor = PresentationStyle ? PresentationStyle->LockedColor : FLinearColor(0.24f, 0.21f, 0.17f, 0.58f);
-    ConfigureNodeButtonStyle(ReachableNodeButtonStyle, PresentationStyle ? PresentationStyle->ReachableNodeBrush : FSlateBrush());
-    ConfigureNodeButtonStyle(LockedNodeButtonStyle, PresentationStyle ? PresentationStyle->LockedNodeBrush : FSlateBrush());
-    ConfigureNodeButtonStyle(ResolvedNodeButtonStyle, PresentationStyle ? PresentationStyle->ResolvedNodeBrush : FSlateBrush());
+    ConfigureNodeButtonStyle(ReachableNodeButtonStyle, PresentationStyle ? &PresentationStyle->ReachableNodeBrush : nullptr);
+    ConfigureNodeButtonStyle(LockedNodeButtonStyle, PresentationStyle ? &PresentationStyle->LockedNodeBrush : nullptr);
+    ConfigureNodeButtonStyle(ResolvedNodeButtonStyle, PresentationStyle ? &PresentationStyle->ResolvedNodeBrush : nullptr);
     ChoiceBox->ClearChildren();
     FocusableButtons.Reset();
     if (State.Phase == ETamerRunPhase::Map)
@@ -400,7 +401,7 @@ void UTamerRunScreen::RefreshFromRunState()
                         SNew(SBorder)
                         .Padding(0.0f)
                         .BorderBackgroundColor(FLinearColor(0.48f, 0.38f, 0.25f, 0.98f))
-                        .BorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->NestedPanelBrush : FSlateBrush()))
+                        .BorderImage(ResolveBrush(PresentationStyle ? &PresentationStyle->NestedPanelBrush : nullptr))
                         [
                             SNew(SOverlay)
                             + SOverlay::Slot()
@@ -409,7 +410,7 @@ void UTamerRunScreen::RefreshFromRunState()
                                 .Nodes(AllNodes)
                                 .State(State)
                                 .Layout(Layout)
-                                .ResolvedColor(ResolvedColor)
+                                .CompletedEdgeColor(CompletedEdgeColor)
                                 .ReachableColor(ReachableColor)
                                 .LockedColor(LockedColor)
                             ]

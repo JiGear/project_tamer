@@ -51,6 +51,9 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Presentation|Palette")
     FLinearColor ResolvedColor = FLinearColor(0.10f, 0.085f, 0.065f, 0.98f);
 
+    UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Presentation|Palette")
+    FLinearColor CompletedEdgeColor = FLinearColor(0.95f, 0.76f, 0.10f, 1.0f);
+
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Tamer|Presentation|Typography", meta=(ClampMin="1"))
     int32 TitleFontSize = 30;
 

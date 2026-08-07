@@ -15,6 +15,9 @@ class TAMERRUNTIME_API UTamerRunSubsystem final : public UGameInstanceSubsystem
     GENERATED_BODY()
 
 public:
+    /** Runtime default only; project cooking must retain this asset through its AlwaysCook strategy. */
+    static const FSoftObjectPath& GetDefaultPresentationStylePath();
+
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
     virtual void Deinitialize() override;
 
@@ -91,7 +94,8 @@ private:
     FDelegateHandle WorldCleanupHandle;
     FDelegateHandle PostLoadMapHandle;
     TWeakObjectPtr<class APlayerController> InputOwner;
-    UPROPERTY(EditDefaultsOnly, Category="Tamer|Presentation")
+    // This retains the configured runtime path; it does not replace the project's AlwaysCook policy.
+    UPROPERTY(EditDefaultsOnly, AssetRegistrySearchable, Category="Tamer|Presentation")
     TSoftObjectPtr<UTamerPresentationStyle> PresentationStyleAsset;
     bool bOwnedPause = false;
     bool bOwnedCursor = false;

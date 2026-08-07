@@ -45,8 +45,8 @@ protected:
 
 private:
     void FocusFirstEnabledButton();
-    const FSlateBrush* ResolveBrush(const FSlateBrush& Candidate) const;
-    void ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush& Candidate) const;
+    const FSlateBrush* ResolveBrush(const FSlateBrush* Candidate) const;
+    void ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush* Candidate) const;
 
     FReply HandleChoice(int32 ChoiceIndex);
     FReply HandleRouteNode(FName NodeId);
@@ -56,6 +56,7 @@ private:
     TSharedPtr<STextBlock> BodyText;
     TSharedPtr<SVerticalBox> ChoiceBox;
     TArray<TSharedPtr<SButton>> FocusableButtons;
+    UPROPERTY(Transient)
     TObjectPtr<UTamerPresentationStyle> PresentationStyle;
     FButtonStyle ReachableNodeButtonStyle;
     FButtonStyle LockedNodeButtonStyle;
