@@ -551,9 +551,10 @@ systemization pass after the assigned Anim Blueprint still produced no motion.
 1. The A02 runtime may use an event-driven `AnimationSingleNode` fallback while
    the available Unreal graph-authoring API cannot persist AnimGraph nodes.
 2. The fallback owns only presentation: it binds the engine's Character
-   movement-update delegate for Idle/Move, consumes the existing explicit
-   command/skill/hit/death calls, uses no component Tick or raw input/health/
-   world scan, and never owns capsule movement or root motion.
+   movement-update delegate for Idle/Move, binds movement-mode and landed
+   delegates for Jump/fall/landing, consumes the existing explicit command/
+   skill/hit/death calls, uses no component Tick or raw input/health/world
+   scan, and never owns capsule movement or root motion.
 3. Existing gameplay callsites remain authoritative. Q/E/R call Command only
    after `IssueCommand`; rejected cooldown inputs do not animate; nonlethal
    damage calls Hit; Defeat calls Death and retains the existing 1.5-second

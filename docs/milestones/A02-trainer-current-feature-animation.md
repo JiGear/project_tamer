@@ -96,6 +96,41 @@ Evidence candidate: `ccb23f1329166c924dadb82fc4782906a1e4f76b`.
 | `UnrealEditor-Cmd.exe ... -run=TamerAnimationAudit -Root=/Game/Tamer/Characters/Trainer/Animations -CharacterClass=/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer_C -NoAssetRegistryCache` | `0`, `Audited=8 Failed=0`, exact Trainer mesh and AnimBP matched | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\animation.log` |
 | `UnrealEditor-Cmd.exe ... -run=CompileAllBlueprints -ShowResultsOnly -unattended -nullrhi -nop4 -NoAssetRegistryCache` | `0 errors`, `0 warnings`, `0 failed loads` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\compile-all-blueprints.log` |
 
+### 2026-08-07 — T-pose root cause and Jump runtime repair
+
+- Rejected the earlier structural-only pass after the owner still saw a
+  T-pose. Direct rig inspection found the source Retarget Root unset and five
+  accumulated default-op stacks (25 ops). The saved foundation is now source
+  `pelvis` → target `Hip` with exactly one five-op stack: `Pelvis Motion`,
+  `FK Chains`, `Run IK Rig`, `Root Motion`, `Remap Curves`.
+- The idempotent retarget script normalizes that foundation, binds the exact
+  source/target rigs and meshes, and overwrites all eight canonical outputs,
+  including Jump. Commit `d62ff5f` records the repaired rig, retargeter, and
+  eight regenerated sequences.
+- Runtime commit `9176ffe` loads Jump and binds movement-mode/landed delegates;
+  `01175f8` closes the already-falling initialization and airborne locomotion
+  race. Falling plays Jump once, landing resumes Idle/Move, and Death remains
+  terminal.
+- Hardened audit compares sequence transforms to the target Skeleton's actual
+  reference local transforms. Cache-disabled result: eight target sequences,
+  41 tracks each, zero unresolved tracks, reference-different transforms,
+  `Audited=8 Failed=0`, exact one SCS driver and exact profile.
+- Independent pose evaluation at each clip midpoint found 21–23 rotated bones
+  relative to reference pose: Idle 22, Jump 23, Death 23. This closes the old
+  empty/reference-only evidence hole without claiming the still-deferred human
+  visual gate.
+
+| Command | Exit/result | Log |
+|---|---|---|
+| hidden `A02_retarget_anims.py` commandlet | `0`; foundation normalized and all eight outputs overwritten | `C:\Users\user\AppData\Local\Temp\tamer-a02-retarget-final.log` |
+| cache-disabled `TamerAnimationAudit` | `0`; `Audited=8 Failed=0` | `C:\Users\user\AppData\Local\Temp\tamer-a02-hardened-audit.log` |
+| midpoint pose/foundation evaluation | `0`; `pelvis`, `Hip`, 5 ops; Idle/Jump/Death 22/23/23 rotated bones | `Unreal/Saved/Logs/Unreal.log` at 18:50 KST |
+| cold `Build.bat UnrealEditor ... -MaxParallelActions=2` | `0`; `Result: Succeeded` | `C:\Users\user\AppData\Local\Temp\tamer-a02-final-build.log` |
+| cache-disabled `CompileAllBlueprints` | `0`; 0 errors, 0 warnings, 0 failed loads | `C:\Users\user\AppData\Local\Temp\tamer-a02-final-compile-bp.log` |
+
+Final read-only review: `APPROVE - no findings`. Human Editor preview and PIE
+remain open under D-0030 and are not inferred from these automatic gates.
+
 ### 2026-08-07 — Native source 정합화, C++ compile은 아직 미증명
 
 - `Unreal/Source/TamerRuntime`의 `TamerAnimationDriverComponent`(Public/Private)와
@@ -187,8 +222,8 @@ owned `TamerRuntime` native animation driver for this milestone.
    `powershell -NoProfile -Command "$p='Unreal/Content/Tamer/Characters/Trainer/Rigs'; $need=@('IKR_Mannequin.uasset','IKR_Trainer160.uasset','RTG_Mannequin_To_Trainer160.uasset'); foreach($n in $need){if(-not (Test-Path (Join-Path $p $n))){Write-Error \"Missing $n\";exit 1}}; exit 0"`
    Expected: exit `0`; all three exact retarget-foundation assets are saved.
 2. Command:
-   `powershell -NoProfile -Command "$p='Unreal/Content/Tamer/Characters/Trainer/Animations'; $need=@('AS_Trainer160_Idle.uasset','AS_Trainer160_Move.uasset','AS_Trainer160_Command.uasset','AS_Trainer160_Skill1.uasset','AS_Trainer160_Skill2.uasset','AS_Trainer160_Hit.uasset','AS_Trainer160_Death.uasset','ABP_Trainer160.uasset'); foreach($n in $need){if(-not (Test-Path (Join-Path $p $n))){Write-Error \"Missing $n\";exit 1}}; exit 0"`
-   Expected: exit `0`; all seven target sequences and the Animation Blueprint
+   `powershell -NoProfile -Command "$p='Unreal/Content/Tamer/Characters/Trainer/Animations'; $need=@('AS_Trainer160_Idle.uasset','AS_Trainer160_Move.uasset','AS_Trainer160_Jump.uasset','AS_Trainer160_Command.uasset','AS_Trainer160_Skill1.uasset','AS_Trainer160_Skill2.uasset','AS_Trainer160_Hit.uasset','AS_Trainer160_Death.uasset','ABP_Trainer160.uasset'); foreach($n in $need){if(-not (Test-Path (Join-Path $p $n))){Write-Error \"Missing $n\";exit 1}}; exit 0"`
+   Expected: exit `0`; all eight target sequences and the Animation Blueprint
    are saved.
 3. Command:
    `powershell -NoProfile -Command "$dirty=git status --short -- 'Unreal/Content/Characters/Mannequins'; if($dirty){$dirty;exit 1}; exit 0"`
@@ -238,6 +273,6 @@ from A02 changes.
 
 ## Non-Goals
 
-- New skill effects, animation notifies for impact timing, jump/fall, weapon
+- New skill effects, animation notifies for impact timing, weapon
   combat, facial animation, bespoke Q/E/R clips, or external animation packs.
 - Replacing or editing the existing mannequin source assets or `ABP_Unarmed`.

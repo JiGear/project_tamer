@@ -383,6 +383,19 @@
 
 ## Verification Snapshot
 
+- 2026-08-07 A02 visible-pose repair regenerated/audited all eight Trainer
+  clips after correcting source Retarget Root `None` → `pelvis` and collapsing
+  25 duplicated retarget ops to one five-op stack. Each clip has 41
+  target-skeleton tracks, zero unresolved tracks, and a reference-different
+  pose; cache-disabled `TamerAnimationAudit` exited `0`
+  (`Audited=8 Failed=0`). `BP_Trainer` has exactly one SCS animation driver
+  with the exact profile assignment.
+- Jump is now a real runtime path: Falling plays the Jump sequence once,
+  airborne locomotion is suppressed, and Landed resumes Idle/Move. Death is
+  terminal. Independent cold UBT succeeded and whole-project Blueprint compile
+  finished with zero errors/warnings/failed loads. The remaining gate is the
+  deferred human visual preview/PIE confirmation after reopening the Editor.
+
 - Read-only check: `Unreal/Unreal.uproject` exists.
 - Read-only check: `Unreal/Source` does not exist; this is acceptable under
   D-0009.
