@@ -5,6 +5,9 @@
 #include "Animation/Skeleton.h"
 #include "AssetRegistry/AssetRegistryModule.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Engine/Blueprint.h"
+#include "Engine/SCS_Node.h"
+#include "Engine/SimpleConstructionScript.h"
 #include "GameFramework/Actor.h"
 #include "Modules/ModuleManager.h"
 #include "TamerAnimationDriverComponent.h"
@@ -186,17 +189,39 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                     *CharacterClassPath);
             }
 
-            const UTamerAnimationDriverComponent* Driver =
-                CharacterCDO->FindComponentByClass<UTamerAnimationDriverComponent>();
+            TArray<const UTamerAnimationDriverComponent*> Drivers;
+            if (const UTamerAnimationDriverComponent* CdoDriver =
+                CharacterCDO->FindComponentByClass<UTamerAnimationDriverComponent>())
+            {
+                Drivers.Add(CdoDriver);
+            }
+            if (Drivers.IsEmpty())
+            {
+                if (const UBlueprint* Blueprint = Cast<UBlueprint>(CharacterClass->ClassGeneratedBy))
+                {
+                    if (const USimpleConstructionScript* SCS = Blueprint->SimpleConstructionScript)
+                    {
+                        for (const USCS_Node* Node : SCS->GetAllNodes())
+                        {
+                            if (const UTamerAnimationDriverComponent* Template =
+                                Cast<UTamerAnimationDriverComponent>(Node ? Node->ComponentTemplate : nullptr))
+                            {
+                                Drivers.Add(Template);
+                            }
+                        }
+                    }
+                }
+            }
+            const UTamerAnimationDriverComponent* Driver = Drivers.Num() == 1 ? Drivers[0] : nullptr;
             const UTamerAnimationProfile* Profile = Driver ? Driver->GetAnimationProfile() : nullptr;
             UE_LOG(LogTemp, Display,
-                TEXT("TAMER_ANIM_WIRING_DRIVER Class=%s Driver=%s Profile=%s"),
-                *CharacterClassPath, *GetNameSafe(Driver),
+                TEXT("TAMER_ANIM_WIRING_DRIVER Class=%s Count=%d Driver=%s Profile=%s"),
+                *CharacterClassPath, Drivers.Num(), *GetNameSafe(Driver),
                 *GetPathNameSafe(Profile));
 
             const FString ExpectedProfilePath =
                 TEXT("/Game/Tamer/Characters/Trainer/Animations/DA_TrainerAnimationProfile.DA_TrainerAnimationProfile");
-            if (!Driver || !Profile || GetPathNameSafe(Profile) != ExpectedProfilePath)
+            if (Drivers.Num() != 1 || !Driver || !Profile || GetPathNameSafe(Profile) != ExpectedProfilePath)
             {
                 ++FailedCount;
                 UE_LOG(LogTemp, Error,

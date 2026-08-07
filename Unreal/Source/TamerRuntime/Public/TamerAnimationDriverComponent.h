@@ -5,8 +5,11 @@
 #include "TamerAnimationDriverComponent.generated.h"
 
 class UAnimSequenceBase;
+class ACharacter;
 class USkeletalMeshComponent;
 class UTamerAnimationProfile;
+struct FHitResult;
+enum EMovementMode;
 
 UCLASS(ClassGroup=(Tamer), BlueprintType, Blueprintable, meta=(BlueprintSpawnableComponent))
 class TAMERRUNTIME_API UTamerAnimationDriverComponent final : public UActorComponent
@@ -59,6 +62,9 @@ private:
     TObjectPtr<UAnimSequenceBase> MoveAnimation;
 
     UPROPERTY(Transient)
+    TObjectPtr<UAnimSequenceBase> JumpAnimation;
+
+    UPROPERTY(Transient)
     TObjectPtr<UAnimSequenceBase> Skill1Animation;
 
     UPROPERTY(Transient)
@@ -72,16 +78,23 @@ private:
 
     bool bDefeated = false;
     bool bPlayingMove = false;
+    bool bAirborne = false;
 
     FTimerHandle OneShotTimerHandle;
 
     bool ResolveDrivenMesh();
     void LoadAnimations();
     void BindMovementUpdated();
+    void BindMovementEvents();
     void PlayLocomotion(bool bShouldMove);
+    void PlayJump();
     void ResumeLocomotion();
     UFUNCTION()
     void HandleMovementUpdated(float DeltaSeconds, FVector OldLocation, FVector OldVelocity);
+    UFUNCTION()
+    void HandleMovementModeChanged(ACharacter* Character, EMovementMode PreviousMovementMode, uint8 PreviousCustomMode);
+    UFUNCTION()
+    void HandleLanded(const FHitResult& Hit);
     UFUNCTION()
     void HandleOneShotFinished();
     bool PlayOneShot(UAnimSequenceBase* Animation, bool bTerminal = false);

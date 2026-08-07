@@ -5,6 +5,7 @@
 #include "Animation/AnimSequenceBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/Character.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "TamerAnimationProfile.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTamerAnimationDriver, Log, All);
@@ -20,6 +21,7 @@ void UTamerAnimationDriverComponent::BeginPlay()
     ResolveDrivenMesh();
     LoadAnimations();
     BindMovementUpdated();
+    BindMovementEvents();
     ResumeLocomotion();
 }
 
@@ -29,6 +31,7 @@ bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile*
     bDefeated = false;
     LoadAnimations();
     BindMovementUpdated();
+    BindMovementEvents();
     ResumeLocomotion();
     return AnimationProfile != nullptr;
 }
@@ -55,11 +58,23 @@ void UTamerAnimationDriverComponent::LoadAnimations()
 {
     IdleAnimation = AnimationProfile ? AnimationProfile->Idle.LoadSynchronous() : nullptr;
     MoveAnimation = AnimationProfile ? AnimationProfile->Move.LoadSynchronous() : nullptr;
+    JumpAnimation = AnimationProfile ? AnimationProfile->Jump.LoadSynchronous() : nullptr;
     CommandAnimation = AnimationProfile ? AnimationProfile->Command.LoadSynchronous() : nullptr;
     Skill1Animation = AnimationProfile ? AnimationProfile->Skill1.LoadSynchronous() : nullptr;
     Skill2Animation = AnimationProfile ? AnimationProfile->Skill2.LoadSynchronous() : nullptr;
     HitAnimation = AnimationProfile ? AnimationProfile->Hit.LoadSynchronous() : nullptr;
     DeathAnimation = AnimationProfile ? AnimationProfile->Death.LoadSynchronous() : nullptr;
+}
+
+void UTamerAnimationDriverComponent::BindMovementEvents()
+{
+    if (ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    {
+        Character->MovementModeChangedDelegate.RemoveDynamic(this, &UTamerAnimationDriverComponent::HandleMovementModeChanged);
+        Character->MovementModeChangedDelegate.AddDynamic(this, &UTamerAnimationDriverComponent::HandleMovementModeChanged);
+        Character->LandedDelegate.RemoveDynamic(this, &UTamerAnimationDriverComponent::HandleLanded);
+        Character->LandedDelegate.AddDynamic(this, &UTamerAnimationDriverComponent::HandleLanded);
+    }
 }
 
 void UTamerAnimationDriverComponent::BindMovementUpdated()
@@ -73,7 +88,7 @@ void UTamerAnimationDriverComponent::BindMovementUpdated()
 
 void UTamerAnimationDriverComponent::PlayLocomotion(bool bShouldMove)
 {
-    if (bDefeated || !ResolveDrivenMesh())
+    if (bDefeated || bAirborne || !ResolveDrivenMesh())
     {
         return;
     }
@@ -89,10 +104,33 @@ void UTamerAnimationDriverComponent::PlayLocomotion(bool bShouldMove)
     DrivenMesh->PlayAnimation(Locomotion, true);
 }
 
+void UTamerAnimationDriverComponent::PlayJump()
+{
+    if (bDefeated || !JumpAnimation || !ResolveDrivenMesh())
+    {
+        return;
+    }
+    bAirborne = true;
+    if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().ClearTimer(OneShotTimerHandle);
+    }
+    DrivenMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    DrivenMesh->PlayAnimation(JumpAnimation, false);
+    UE_LOG(LogTamerAnimationDriver, Verbose,
+        TEXT("TAMER_ANIMATION_JUMP Owner=%s Animation=%s"),
+        *GetNameSafe(GetOwner()), *GetNameSafe(JumpAnimation));
+}
+
 void UTamerAnimationDriverComponent::ResumeLocomotion()
 {
     if (const ACharacter* Character = Cast<ACharacter>(GetOwner()))
     {
+        if (const UCharacterMovementComponent* Movement = Character->GetCharacterMovement(); Movement && Movement->IsFalling())
+        {
+            return;
+        }
+        bAirborne = false;
         PlayLocomotion(Character->GetVelocity().SizeSquared2D() > 1.0f);
     }
     else
@@ -104,7 +142,7 @@ void UTamerAnimationDriverComponent::ResumeLocomotion()
 void UTamerAnimationDriverComponent::HandleMovementUpdated(
     float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
 {
-    if (bDefeated || !GetWorld() || GetWorld()->GetTimerManager().IsTimerActive(OneShotTimerHandle))
+    if (bDefeated || bAirborne || !GetWorld() || GetWorld()->GetTimerManager().IsTimerActive(OneShotTimerHandle))
     {
         return;
     }
@@ -117,6 +155,33 @@ void UTamerAnimationDriverComponent::HandleMovementUpdated(
         {
             PlayLocomotion(bShouldMove);
         }
+    }
+}
+
+void UTamerAnimationDriverComponent::HandleMovementModeChanged(
+    ACharacter* Character, EMovementMode PreviousMovementMode, uint8 PreviousCustomMode)
+{
+    if (!Character || Character != GetOwner() || bDefeated)
+    {
+        return;
+    }
+    const UCharacterMovementComponent* Movement = Character->GetCharacterMovement();
+    if (Movement && Movement->IsFalling())
+    {
+        PlayJump();
+    }
+    else
+    {
+        ResumeLocomotion();
+    }
+}
+
+void UTamerAnimationDriverComponent::HandleLanded(const FHitResult& Hit)
+{
+    if (!bDefeated)
+    {
+        bAirborne = false;
+        ResumeLocomotion();
     }
 }
 
