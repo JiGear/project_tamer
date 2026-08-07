@@ -76,8 +76,46 @@ bool HasCookReferences()
     UObject* MutableDefault = const_cast<UTamerEnvironmentSubsystem*>(Default);
     Meshes->ExportTextItem_Direct(MeshText, Meshes->ContainerPtrToValuePtr<void>(Default), nullptr, MutableDefault, PPF_None);
     Luts->ExportTextItem_Direct(LutText, Luts->ContainerPtrToValuePtr<void>(Default), nullptr, MutableDefault, PPF_None);
-    return MeshText.Contains(TEXT("/Game/VRS_LowPolyNatureEssentials/"))
-        && LutText.Contains(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/"));
+    struct FExpectedReference { const TCHAR* Key; const TCHAR* Path; };
+    const FExpectedReference MeshReferences[] = {
+        {TEXT("Mountain"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/BackgroundMountains/SM_BackgroundMountainA.SM_BackgroundMountainA")},
+        {TEXT("Oak"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Oak/SM_OakAdultD.SM_OakAdultD")},
+        {TEXT("TreeB"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeB.SM_GenericTreeB")},
+        {TEXT("TreeD"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeD.SM_GenericTreeD")},
+        {TEXT("Fern"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Plants/Ferns/SM_FernDClusterVariantB.SM_FernDClusterVariantB")},
+        {TEXT("RockBig"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockBigC.SM_RockBigC")},
+        {TEXT("RockSmall"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockSmallE.SM_RockSmallE")},
+        {TEXT("GrassMoundA"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundA.SM_GrassMoundA")},
+        {TEXT("GrassMoundD"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundD.SM_GrassMoundD")},
+        {TEXT("DirtMound"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_DirtMoundD.SM_DirtMoundD")},
+        {TEXT("Willow"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/WeepingWillow/SM_WillowTreeAdultA.SM_WillowTreeAdultA")},
+        {TEXT("Rubble"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallRubbleA.SM_RuinedWallRubbleA")},
+        {TEXT("Wall"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallA.SM_RuinedWallA")},
+        {TEXT("Campfire"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Props/Campfire/SM_CampfireASmall.SM_CampfireASmall")},
+        {TEXT("Birch"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Birch/SM_BirchTreeYoungCSimple.SM_BirchTreeYoungCSimple")},
+        {TEXT("Bush"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Bushes/SM_BushA.SM_BushA")},
+        {TEXT("MixedGrass"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_MixedGrassLumpLargeB.SM_MixedGrassLumpLargeB")},
+        {TEXT("TallGrass"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_GrassLumpLargeFTall.SM_GrassLumpLargeFTall")},
+        {TEXT("Root"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeRoots/SM_TreeRootB.SM_TreeRootB")},
+        {TEXT("Stump"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeStumps/SM_TreeStumpNormalC.SM_TreeStumpNormalC")},
+    };
+    const FExpectedReference LutReferences[] = {
+        {TEXT("Landscape"), TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Landscape-.Landscape-")},
+        {TEXT("Adventure"), TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure")},
+        {TEXT("Afternoon"), TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon")},
+    };
+    auto Validate = [](const FString& ExportedMap, const FExpectedReference* References, int32 Count)
+    {
+        bool bValid = true;
+        for (int32 Index = 0; Index < Count; ++Index)
+        {
+            bValid &= ExportedMap.Contains(References[Index].Key) && ExportedMap.Contains(References[Index].Path)
+                && LoadsObjectAt(References[Index].Path);
+        }
+        return bValid;
+    };
+    return Validate(MeshText, MeshReferences, UE_ARRAY_COUNT(MeshReferences))
+        && Validate(LutText, LutReferences, UE_ARRAY_COUNT(LutReferences));
 }
 
 bool HasNoVendorBlueprintDependencies(const TCHAR* BlueprintPackage)
@@ -132,7 +170,9 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && IsBoxAt(Style->NestedPanelBrush, TEXT("/Game/Tamer/UI/PNG/Default/Transparent_center/panel-transparent-center-000.panel-transparent-center-000"))
         && IsBoxAt(Style->AccentBrush, TEXT("/Game/Tamer/UI/PNG/Double/Border/panel-border-000.panel-border-000"))
         && IsBoxAt(Style->DividerBrush, TEXT("/Game/Tamer/UI/PNG/Default/Divider/divider-000.divider-000"))
-        && Style->ReachableNodeBrush.GetResourceObject() && Style->LockedNodeBrush.GetResourceObject() && Style->ResolvedNodeBrush.GetResourceObject()
+        && IsBoxAt(Style->ReachableNodeBrush, TEXT("/Game/Tamer/UI/PNG/Double/Border/panel-border-000.panel-border-000"))
+        && IsBoxAt(Style->LockedNodeBrush, TEXT("/Game/Tamer/UI/PNG/Default/Transparent_center/panel-transparent-center-000.panel-transparent-center-000"))
+        && IsBoxAt(Style->ResolvedNodeBrush, TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"))
         && SoundAt(Style->HoverSound, TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"))
         && SoundAt(Style->ConfirmSound, TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"))
         && SoundAt(Style->AcceptedRouteSound, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"));
@@ -140,11 +180,11 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && ValidateComponent(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI_C"));
     const bool bEnvironmentContract = UTamerEnvironmentSubsystem::StaticClass() != nullptr && HasCookReferences();
     const bool bNoTick = !UTamerAudioComponent::StaticClass()->GetDefaultObject<UTamerAudioComponent>()->PrimaryComponentTick.bCanEverTick;
-    const bool bFootstepCadence = bNoTick && Profile && Profile->FootstepDistance > 0.0f
+    const bool bFootstepConfig = bNoTick && Profile && Profile->FootstepDistance > 0.0f
         && Profile->MinimumFootstepSpeed > 0.0f && Profile->MinimumFootstepInterval > 0.0f;
     const bool bVendorGameplayRefs = HasNoVendorBlueprintDependencies(TEXT("/Game/Tamer/AI/Characters/BP_Trainer"))
         && HasNoVendorBlueprintDependencies(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI"));
-    const bool bRouteFallback = UTamerRunScreen::StaticClass() != nullptr
+    const bool bRouteStylePath = UTamerRunScreen::StaticClass() != nullptr
         && UTamerRunSubsystem::GetDefaultPresentationStylePath().ToString()
             == TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle");
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Wood_Move_2-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1"));
@@ -157,7 +197,7 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1"));
     bool bValid = Check(bAudio, TEXT("AudioProfile")); bValid &= Check(bComponents, TEXT("FeedbackComponents"));
-    bValid &= Check(bTheme, TEXT("Theme")); bValid &= Check(bEnvironmentContract, TEXT("EnvironmentSubsystem")); bValid &= Check(bFootstepCadence, TEXT("FootstepCadence")); bValid &= Check(bVendorGameplayRefs, TEXT("VendorGameplayRefs")); bValid &= Check(bRouteFallback, TEXT("RouteFallback"));
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s FootstepCadence=%s EnvironmentSubsystem=%s Theme=%s RouteFallback=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bFootstepCadence ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteFallback ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));
+    bValid &= Check(bTheme, TEXT("Theme")); bValid &= Check(bEnvironmentContract, TEXT("EnvironmentSubsystem")); bValid &= Check(bFootstepConfig, TEXT("FootstepConfig")); bValid &= Check(bVendorGameplayRefs, TEXT("VendorGameplayRefs")); bValid &= Check(bRouteStylePath, TEXT("RouteStylePath"));
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s FootstepConfig=%s EnvironmentSubsystem=%s Theme=%s RouteStylePath=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bFootstepConfig ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteStylePath ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }

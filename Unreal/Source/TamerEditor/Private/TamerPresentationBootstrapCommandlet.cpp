@@ -129,9 +129,9 @@ bool ConfigureBlueprint(const TCHAR* BlueprintPath)
     return Blueprint->Status != BS_Error;
 }
 
-bool PrevalidateInputs()
+bool PrevalidateInputs(bool& bAudioInputs, bool& bUiInputs, bool& bBlueprintInputs)
 {
-    const TCHAR* RequiredAssets[] = {
+    const TCHAR* AudioAssets[] = {
         TEXT("/Game/Free_Sounds_Pack/cue/Wood_Move_2-1_Cue.Wood_Move_2-1_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Rock_Impact_11_Cue.Rock_Impact_11_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"),
@@ -150,21 +150,32 @@ bool PrevalidateInputs()
         TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1.Hit_Generic_2-1"),
         TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21.Creature_1-21"),
         TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1.Magical_Interface_5-1"),
+    };
+    const TCHAR* UiAssets[] = {
         TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"),
         TEXT("/Game/Tamer/UI/PNG/Default/Transparent_center/panel-transparent-center-000.panel-transparent-center-000"),
         TEXT("/Game/Tamer/UI/PNG/Double/Border/panel-border-000.panel-border-000"),
         TEXT("/Game/Tamer/UI/PNG/Default/Divider/divider-000.divider-000"),
+    };
+    const TCHAR* BlueprintAssets[] = {
         TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"),
         TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"),
     };
-    bool bValid = true;
-    for (const TCHAR* Path : RequiredAssets)
+    auto Validate = [](const TCHAR* const* Paths, int32 Count)
     {
-        const bool bLoaded = LoadObject<UObject>(nullptr, Path) != nullptr;
-        bValid &= bLoaded;
-        if (!bLoaded) UE_LOG(LogTemp, Error, TEXT("TAMER_PRESENTATION_BOOTSTRAP_PREVALIDATE_FAILED Path=%s"), Path);
-    }
-    return bValid;
+        bool bValid = true;
+        for (int32 Index = 0; Index < Count; ++Index)
+        {
+            const bool bLoaded = LoadObject<UObject>(nullptr, Paths[Index]) != nullptr;
+            bValid &= bLoaded;
+            if (!bLoaded) UE_LOG(LogTemp, Error, TEXT("TAMER_PRESENTATION_BOOTSTRAP_PREVALIDATE_FAILED Path=%s"), Paths[Index]);
+        }
+        return bValid;
+    };
+    bAudioInputs = Validate(AudioAssets, UE_ARRAY_COUNT(AudioAssets));
+    bUiInputs = Validate(UiAssets, UE_ARRAY_COUNT(UiAssets));
+    bBlueprintInputs = Validate(BlueprintAssets, UE_ARRAY_COUNT(BlueprintAssets));
+    return bAudioInputs && bUiInputs && bBlueprintInputs;
 }
 }
 
@@ -176,17 +187,20 @@ UTamerPresentationBootstrapCommandlet::UTamerPresentationBootstrapCommandlet()
 int32 UTamerPresentationBootstrapCommandlet::Main(const FString& Params)
 {
     using namespace TamerPresentationBootstrap;
-    const bool bPrevalidated = PrevalidateInputs();
+    bool bAudioInputs = false, bUiInputs = false, bBlueprintInputs = false;
+    const bool bPrevalidated = PrevalidateInputs(bAudioInputs, bUiInputs, bBlueprintInputs);
     const bool bProfile = bPrevalidated && ConfigureProfile();
     const bool bStyle = bProfile && ConfigureStyle();
     const bool bTrainer = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"));
     const bool bLearningAI = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"));
     UTamerAudioProfile* Profile = bLearningAI ? LoadObject<UTamerAudioProfile>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile")) : nullptr;
     UTamerPresentationStyle* Style = bLearningAI ? LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")) : nullptr;
-    const bool bSaved = bLearningAI && SaveObjectAsset(Profile) && SaveObjectAsset(Style)
+    const bool bReadyToSave = bAudioInputs && bUiInputs && bBlueprintInputs && bPrevalidated
+        && bProfile && bStyle && bTrainer && bLearningAI && Profile && Style;
+    const bool bSaved = bReadyToSave && SaveObjectAsset(Profile) && SaveObjectAsset(Style)
         && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")))
         && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI")));
     const bool bValid = bPrevalidated && bProfile && bStyle && bTrainer && bLearningAI && bSaved;
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s Saved=%s Valid=%s"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioInputs=%s UiInputs=%s BlueprintInputs=%s Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s Saved=%s Valid=%s"), bAudioInputs ? TEXT("true") : TEXT("false"), bUiInputs ? TEXT("true") : TEXT("false"), bBlueprintInputs ? TEXT("true") : TEXT("false"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }
