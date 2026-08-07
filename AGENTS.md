@@ -285,6 +285,12 @@ Blackboard, map, widget, input asset, or other Unreal Editor asset.
 - Give literal UI navigation and graph construction: source node and pin,
   drag direction, search text, the exact result to select, destination pin,
   and required Details values.
+- Blueprint graph layout is a hard readability rule: never create or place a
+  node on top of another node, never leave overlapping node bounds, and never
+  use node overlap as a temporary construction shortcut. Before save/compile,
+  leave visible spacing around every node and keep execution flow readable
+  from left to right; use Functions, Collapsed Graphs, Comment Boxes, and
+  Reroute Nodes when density would otherwise force overlap or wire crossings.
 - If search results have duplicate display names, identify the correct node by
   owner/type/category, icon or context, pin signature, and explicitly name
   common wrong alternatives.

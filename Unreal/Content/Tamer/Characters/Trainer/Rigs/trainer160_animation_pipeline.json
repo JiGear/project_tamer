@@ -22,6 +22,7 @@
   "animations": [
     ["/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle", "AS_Trainer160_Idle"],
     ["/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd", "AS_Trainer160_Move"],
+    ["/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Jump", "AS_Trainer160_Jump"],
     ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01", "AS_Trainer160_Command"],
     ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_02", "AS_Trainer160_Skill1"],
     ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_ChargedAttack", "AS_Trainer160_Skill2"],

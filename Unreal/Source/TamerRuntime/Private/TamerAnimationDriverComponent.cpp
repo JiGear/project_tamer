@@ -5,17 +5,9 @@
 #include "Animation/AnimSequenceBase.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/Character.h"
+#include "TamerAnimationProfile.h"
 
-namespace
-{
-const FName DefaultSlotName(TEXT("DefaultSlot"));
-
-template <typename T>
-T* LoadAnimation(const TCHAR* ObjectPath)
-{
-    return LoadObject<T>(nullptr, ObjectPath);
-}
-}
+DEFINE_LOG_CATEGORY_STATIC(LogTamerAnimationDriver, Log, All);
 
 UTamerAnimationDriverComponent::UTamerAnimationDriverComponent()
 {
@@ -27,6 +19,14 @@ void UTamerAnimationDriverComponent::BeginPlay()
     Super::BeginPlay();
     ResolveDrivenMesh();
     LoadAnimations();
+}
+
+bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile* InProfile)
+{
+    AnimationProfile = InProfile;
+    bDefeated = false;
+    LoadAnimations();
+    return AnimationProfile != nullptr;
 }
 
 bool UTamerAnimationDriverComponent::ResolveDrivenMesh()
@@ -49,11 +49,11 @@ bool UTamerAnimationDriverComponent::ResolveDrivenMesh()
 
 void UTamerAnimationDriverComponent::LoadAnimations()
 {
-    CommandAnimation = LoadAnimation<UAnimSequenceBase>(TEXT("/Game/Tamer/Characters/Trainer/Animations/AS_Trainer160_Command.AS_Trainer160_Command"));
-    Skill1Animation = LoadAnimation<UAnimSequenceBase>(TEXT("/Game/Tamer/Characters/Trainer/Animations/AS_Trainer160_Skill1.AS_Trainer160_Skill1"));
-    Skill2Animation = LoadAnimation<UAnimSequenceBase>(TEXT("/Game/Tamer/Characters/Trainer/Animations/AS_Trainer160_Skill2.AS_Trainer160_Skill2"));
-    HitAnimation = LoadAnimation<UAnimSequenceBase>(TEXT("/Game/Tamer/Characters/Trainer/Animations/AS_Trainer160_Hit.AS_Trainer160_Hit"));
-    DeathAnimation = LoadAnimation<UAnimSequenceBase>(TEXT("/Game/Tamer/Characters/Trainer/Animations/AS_Trainer160_Death.AS_Trainer160_Death"));
+    CommandAnimation = AnimationProfile ? AnimationProfile->Command.LoadSynchronous() : nullptr;
+    Skill1Animation = AnimationProfile ? AnimationProfile->Skill1.LoadSynchronous() : nullptr;
+    Skill2Animation = AnimationProfile ? AnimationProfile->Skill2.LoadSynchronous() : nullptr;
+    HitAnimation = AnimationProfile ? AnimationProfile->Hit.LoadSynchronous() : nullptr;
+    DeathAnimation = AnimationProfile ? AnimationProfile->Death.LoadSynchronous() : nullptr;
 }
 
 bool UTamerAnimationDriverComponent::PlayOneShot(UAnimSequenceBase* Animation, bool bTerminal)
@@ -64,16 +64,16 @@ bool UTamerAnimationDriverComponent::PlayOneShot(UAnimSequenceBase* Animation, b
     }
 
     UAnimInstance* AnimInstance = DrivenMesh->GetAnimInstance();
-    if (!AnimInstance)
+    if (!AnimInstance || !AnimationProfile)
     {
         return false;
     }
 
     UAnimMontage* DynamicMontage = AnimInstance->PlaySlotAnimationAsDynamicMontage(
         Animation,
-        DefaultSlotName,
-        0.10f,
-        0.15f,
+        AnimationProfile->SlotName,
+        AnimationProfile->BlendInTime,
+        AnimationProfile->BlendOutTime,
         1.0f,
         1,
         -1.0f,
@@ -92,6 +92,10 @@ bool UTamerAnimationDriverComponent::PlayOneShot(UAnimSequenceBase* Animation, b
         }
         bDefeated = true;
     }
+    UE_LOG(LogTamerAnimationDriver, Verbose,
+        TEXT("TAMER_ANIMATION_PLAY Owner=%s Profile=%s Animation=%s Terminal=%s"),
+        *GetNameSafe(GetOwner()), *GetNameSafe(AnimationProfile),
+        *GetNameSafe(Animation), bTerminal ? TEXT("true") : TEXT("false"));
     return true;
 }
 

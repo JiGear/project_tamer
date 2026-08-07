@@ -5,6 +5,7 @@
 
 class AActor;
 class UTamerAnimationDriverComponent;
+class UTamerAnimationProfile;
 
 UCLASS(BlueprintType)
 class TAMERRUNTIME_API UTamerAnimationBootstrapSubsystem final : public UWorldSubsystem
@@ -13,5 +14,7 @@ class TAMERRUNTIME_API UTamerAnimationBootstrapSubsystem final : public UWorldSu
 
 public:
     UFUNCTION(BlueprintCallable, Category="Tamer|Animation")
-    UTamerAnimationDriverComponent* EnsureAnimationDriver(AActor* OwnerActor);
+    UTamerAnimationDriverComponent* EnsureAnimationDriver(
+        AActor* OwnerActor,
+        UTamerAnimationProfile* AnimationProfile = nullptr);
 };

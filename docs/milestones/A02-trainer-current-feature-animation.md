@@ -41,10 +41,39 @@ gameplay execution order.
 - Blueprint 배선, Blueprint compile, `[사람·Editor preview]`, `[사람·PIE]` 중
   어느 것도 아직 수행되지 않았다. A02는 여전히 `IN PROGRESS`이며 milestone 완료를
   주장하지 않는다.
-- 다음 게이트: SDK/툴체인 복구 → clean compile 재시도 → 얇은 BP event-call
-  배선(위 helper 함수 호출) 및 Blueprint compile → owner preview/PIE. C05는 A02
-  이후이며 사람이 저장해야 하는 canonical Enum/Struct schema asset 부재로 여전히
-  막혀 있다.
+- 다음 게이트(이 시점 기준, 아래 재시도로 대체됨): SDK/툴체인 복구 → clean
+  compile 재시도 → 얇은 BP event-call 배선(위 helper 함수 호출) 및 Blueprint
+  compile → owner preview/PIE. C05는 A02 이후이며 사람이 저장해야 하는
+  canonical Enum/Struct schema asset 부재로 여전히 막혀 있다.
+
+### 2026-08-07 (재시도) — UBT clean compile 성공, module load/BP는 아직 미증명
+
+- 위 실패 시도(exit `6`, SDK `10.0.19041.0` 못 찾음)를 대체하지 않고 그 뒤에
+  재시도한 hidden `Build.bat UnrealEditor Win64 Development
+  -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex`는
+  exit `0`으로 성공했다. stdout은
+  `C:\Users\user\AppData\Local\Temp\tamer-a02-ubt-20260807.out.log`에
+  기록되었고 stderr는 비어 있었다.
+- 로그는 `TamerRuntime.cpp`, `TamerAnimationBootstrapSubsystem.cpp`,
+  `TamerAnimationDriverComponent.cpp`, `Module.TamerRuntime.gen.cpp` compile과
+  `UnrealEditor-TamerRuntime.lib`/`.dll` link, `WriteMetadata`를 모두
+  기록했으며 `Result: Succeeded`, `Total execution time: 81.05 seconds`다.
+  툴체인은 MSVC `14.44.35228`, Windows SDK `10.0.26100.0`이다 — 이전 시도가
+  찾지 못했던 `10.0.19041.0`이 아니라 다른 유효 SDK로 해결됐다.
+- GPT read-only review가 산출물
+  `C:\develop\project_tamer\Unreal\Binaries\Win64\UnrealEditor-TamerRuntime.dll`과
+  lib/PDB/module 메타데이터를 확인했고 컴파일 관련 findings는 0건이었다.
+  로그의 `[Upgrade]` 메시지는 `BuildSettingsVersion` 호환성 안내이며 컴파일
+  에러가 아니다. Source review도 findings 0건을 유지한다.
+- **C++ 컴파일 자체는 이제 증명됐다.** 그러나 module load, reflected Blueprint
+  노드 노출, ABP/BP 배선, Blueprint compile/save, `[사람·Editor preview]`,
+  `[사람·PIE]`는 아직 어느 것도 증명되지 않았다. A02는 여전히 `IN PROGRESS`이며
+  milestone 완료를 주장하지 않는다.
+- 다음 게이트: Unreal Editor를 열어 `TamerRuntime` 모듈 로드와 native
+  `BlueprintCallable` 노드 노출을 확인(검증 크기 owner 작업, 아래 QA 문서 참고)
+  → 얇은 BP event-call 배선 → Blueprint compile/save → owner Editor preview
+  → owner PIE. C05는 A02 이후이며 사람이 저장해야 하는 canonical Enum/Struct
+  schema asset 부재로 여전히 막혀 있다.
 
 ## Owned Paths
 

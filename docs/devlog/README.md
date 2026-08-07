@@ -22,7 +22,7 @@ driver, or blue-screen troubleshooting.
 | [Day 11](day-11-2026-08-02.md) | 2026-08-02 | M5 QA reconciled; BossPhase HUD execution/lifecycle repaired | Re-PIE boss items 3/4/14, then five-row paging and selective lock-on commands |
 | [Day 12](day-12-2026-08-05.md) | 2026-08-05 | Recent combat order reconciled with Notion; C05 implementation order fixed | Close M5/D-0022 PIE, then author the canonical command event |
 | [Day 13](day-13-2026-08-06.md) | 2026-08-06 | M5/D-0022 recipient and selection-preservation baseline owner-PIE passed | Create C05 canonical command Enums, then `S_TamerCommandEvent` |
-| [Day 14](day-14-2026-08-07.md) | 2026-08-07 | A02 native `TamerRuntime` source reconciled to event-driven `BlueprintCallable` APIs and read-only reviewed; UBT compile not proven (SDK `10.0.19041.0` missing) | Restore SDK/toolchain, rerun clean UBT, then thin BP event-call wiring and Blueprint compile |
+| [Day 14](day-14-2026-08-07.md) | 2026-08-07 | A02/S01 runtime demo code replaced by a data-driven profile and explicit events; editor-only root audit passed 8/8; UnrealEditor UBT compile-clean | Create/assign one profile, compile affected Blueprints, then preview and PIE |
 
 ## Entry Contract
 

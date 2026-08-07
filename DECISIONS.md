@@ -398,3 +398,34 @@ Permanent owner authorization for implementation and asset-pipeline work.
 4. New native code must compile cleanly before its Blueprint integration is
    treated as usable, and the final runtime behavior still requires the normal
    owner PIE check.
+
+2026-08-07 — TD-009 retired at the end of its parallelism trial cycle; conflict-free parallel dispatch completed without file collisions, and scheduling reverted to the recorded dependency-driven policy.
+
+## D-0028 (2026-08-07) — Blueprint nodes must never overlap
+
+Permanent owner rule for every Blueprint, AnimGraph, Behavior Tree, and other
+node graph authored or modified in this project.
+
+1. Never create or place a node on top of another node, and never leave node
+   bounds overlapping at save or handoff time.
+2. Node overlap is not allowed even as a temporary construction shortcut.
+3. Preserve visible spacing and left-to-right execution flow. When a graph is
+   too dense, split behavior into Functions or Collapsed Graphs, group it with
+   Comment Boxes, and use Reroute Nodes for the remaining long connections.
+4. A graph that compiles but violates this layout rule is not complete.
+
+## D-0029 (2026-08-07) — Systemize repeated demo paths and ask only material decisions
+
+Permanent owner workflow and architecture policy.
+
+1. When a one-off demonstration path would be duplicated for multiple
+   resources or planned content, replace it with a reusable data/configuration
+   boundary rather than extending the special case.
+2. The orchestrator proceeds autonomously on source-faithful internal design,
+   implementation, validation, and documentation. It asks the owner only when
+   a choice changes gameplay meaning, a public/data contract, ownership, the
+   Definition of Done, or another material boundary.
+3. Do not manufacture approval sections for implementation details that can be
+   safely derived from evidence.
+4. If a bounded evidence pass cannot resolve an ambiguity, ask immediately
+   instead of spending a long cycle speculating or repeatedly polling.

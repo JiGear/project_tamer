@@ -2,8 +2,11 @@
 
 #include "GameFramework/Actor.h"
 #include "TamerAnimationDriverComponent.h"
+#include "TamerAnimationProfile.h"
 
-UTamerAnimationDriverComponent* UTamerAnimationBootstrapSubsystem::EnsureAnimationDriver(AActor* OwnerActor)
+UTamerAnimationDriverComponent* UTamerAnimationBootstrapSubsystem::EnsureAnimationDriver(
+    AActor* OwnerActor,
+    UTamerAnimationProfile* AnimationProfile)
 {
     if (!IsValid(OwnerActor) || OwnerActor->GetWorld() != GetWorld())
     {
@@ -12,6 +15,10 @@ UTamerAnimationDriverComponent* UTamerAnimationBootstrapSubsystem::EnsureAnimati
 
     if (UTamerAnimationDriverComponent* Existing = OwnerActor->FindComponentByClass<UTamerAnimationDriverComponent>())
     {
+        if (AnimationProfile)
+        {
+            Existing->SetAnimationProfile(AnimationProfile);
+        }
         return Existing;
     }
 
@@ -25,6 +32,10 @@ UTamerAnimationDriverComponent* UTamerAnimationBootstrapSubsystem::EnsureAnimati
     }
 
     OwnerActor->AddInstanceComponent(Driver);
+    if (AnimationProfile)
+    {
+        Driver->SetAnimationProfile(AnimationProfile);
+    }
     Driver->RegisterComponent();
     return Driver;
 }

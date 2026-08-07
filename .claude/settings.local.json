@@ -3,7 +3,8 @@
     "allow": [
       "PowerShell(\\(Get-Command claude -ErrorAction SilentlyContinue\\).Source; Write-Output \"---\"; claude --version 2>&1; Write-Output \"---plugin help---\"; claude plugin --help 2>&1 | Select-Object -First 40)",
       "Bash(xargs -I{} ls -la {})",
-      "Bash(orca orchestration *)"
+      "Bash(orca orchestration *)",
+      "Read(//c/Users/user/AppData/Local/Temp/**)"
     ]
   },
   "enabledMcpjsonServers": [

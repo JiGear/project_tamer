@@ -5,6 +5,7 @@
 
 class UAnimSequenceBase;
 class USkeletalMeshComponent;
+class UTamerAnimationProfile;
 
 UCLASS(ClassGroup=(Tamer), BlueprintType, Blueprintable, meta=(BlueprintSpawnableComponent))
 class TAMERRUNTIME_API UTamerAnimationDriverComponent final : public UActorComponent
@@ -13,6 +14,12 @@ class TAMERRUNTIME_API UTamerAnimationDriverComponent final : public UActorCompo
 
 public:
     UTamerAnimationDriverComponent();
+
+    UFUNCTION(BlueprintCallable, Category="Tamer|Animation")
+    bool SetAnimationProfile(UTamerAnimationProfile* InProfile);
+
+    UFUNCTION(BlueprintPure, Category="Tamer|Animation")
+    UTamerAnimationProfile* GetAnimationProfile() const { return AnimationProfile; }
 
     UFUNCTION(BlueprintCallable, Category="Tamer|Animation")
     bool PlayCommand();
@@ -35,6 +42,9 @@ public:
     virtual void BeginPlay() override;
 
 private:
+    UPROPERTY(EditAnywhere, Category="Tamer|Animation", meta=(AllowPrivateAccess="true"))
+    TObjectPtr<UTamerAnimationProfile> AnimationProfile;
+
     UPROPERTY(Transient)
     TObjectPtr<USkeletalMeshComponent> DrivenMesh;
 
