@@ -542,3 +542,26 @@ Permanent owner workflow and product-quality rule.
 4. Compatibility work does not freeze internal implementation. Internal
    refactors may proceed autonomously when public/data meaning and owner gates
    are unchanged; material contract changes still require an owner decision.
+
+## D-0036 (2026-08-07) — Working animation output precedes AnimGraph systemization
+
+Owner explicitly prioritized visible working animation over another animation
+systemization pass after the assigned Anim Blueprint still produced no motion.
+
+1. The A02 runtime may use an event-driven `AnimationSingleNode` fallback while
+   the available Unreal graph-authoring API cannot persist AnimGraph nodes.
+2. The fallback owns only presentation: it binds the engine's Character
+   movement-update delegate for Idle/Move, consumes the existing explicit
+   command/skill/hit/death calls, uses no component Tick or raw input/health/
+   world scan, and never owns capsule movement or root motion.
+3. Existing gameplay callsites remain authoritative. Q/E/R call Command only
+   after `IssueCommand`; rejected cooldown inputs do not animate; nonlethal
+   damage calls Hit; Defeat calls Death and retains the existing 1.5-second
+   hide chain.
+4. A future persistent AnimGraph may replace the fallback only after it proves
+   the same visible behavior and compatibility gates. Until then, an empty
+   AnimGraph or a merely assigned `AnimClass` is not an implementation pass.
+
+- TD-007 retired at its 2026-08-07 18:00 KST cycle-boundary check; the A02
+  animation repair begun at 17:50 KST finished as its permitted in-flight unit,
+  and the recorded M5 → R1 dependency order is restored for new work.

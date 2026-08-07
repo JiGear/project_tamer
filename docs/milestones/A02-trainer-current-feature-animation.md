@@ -22,6 +22,47 @@ gameplay execution order.
 
 ## Progress Log
 
+### 2026-08-07 — actual visible playback path implemented (compile gate open)
+
+- Live graph inspection disproved the earlier implementation assumption:
+  `ABP_Trainer160.AnimGraph` contained only an unconnected Output Pose,
+  `EventGraph` contained two unconnected nodes, and the Blueprint had no
+  variables. Assigning its `AnimClass` could therefore compile while producing
+  no locomotion.
+- Unreal MCP-created Sequence Player and DefaultSlot nodes were transient and
+  disappeared after compile/save. D-0036 therefore replaces the unavailable
+  graph path with a functionality-first event-driven SingleNode contract.
+- Added `DA_TrainerAnimationProfile` with all eight exact Trainer animations
+  and exactly one configured `TamerAnimationDriver` component on `BP_Trainer`.
+  The driver has Tick disabled, binds `ACharacter::OnCharacterMovementUpdated`
+  for Idle/Move, resumes locomotion after timed nonterminal one-shots, and
+  holds terminal Death.
+- Persisted Blueprint wiring preserves the existing gameplay branches:
+  Q/E/R `IssueCommand → PlayCommand`; cooldown-ready Skill1/2 only; nonlethal
+  `PlayHit`; and `EnterTrainerDefeat → PlayDeath` before the existing movement,
+  collision, feedback, 1.5-second delay, and hide chain.
+- `ABP_Trainer160` and `BP_Trainer` warnings-as-errors compilation returned
+  success; targeted asset save returned `true`; exact pin reinspection and
+  `git diff --check` pass. Final fix-only review: `APPROVE - no findings`.
+- External UBT attempted after the source change exited `1` before product
+  compilation: `Unable to build while Live Coding is active`. The running
+  editor must perform a Live Coding compile or exit before UBT can supply the
+  required clean native gate. No compile-clean or PIE claim is made yet.
+
+Implementation commits: `4c2e79f`, `201ffa0`, `712a77d`, `b2f5717`.
+
+Compatibility closure (D-0035):
+
+| Contract | Closure |
+|---|---|
+| Existing gameplay | Q/E/R enum/target and `IssueCommand` stay first; skill cooldown False paths remain empty; lethal and nonlethal damage remain exclusive |
+| Movement/root motion | CharacterMovement remains authoritative; the driver reads velocity only from its movement-update event and enables no root motion |
+| Blueprint/native API | Existing `Play*` reflected signatures are unchanged; one component and one profile are configured on the Trainer CDO |
+| Runtime lifecycle | No Tick/input/health/world scan; replacing the same timer prevents overlapping nonterminal resumes; Death blocks further playback |
+| Data growth | All animation choices live in one Profile asset; missing Profile references are automatic audit failures |
+| Editor layout | New call nodes are placed after existing accepted branches and exact persisted pins were re-inspected; no prior gameplay node was moved onto another node |
+| Human visibility | Idle/Move/action/death appearance and retarget quality remain explicitly open under D-0030 |
+
 ### 2026-08-07 — runtime Anim Blueprint wiring restored
 
 - A cache-disabled wiring audit proved the eight Animation Sequences were

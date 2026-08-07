@@ -8,6 +8,22 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **A02 visible-animation recovery (`b2f5717`):** the prior assigned
+  `ABP_Trainer160` was an empty prepared shell, not a locomotion graph. Because
+  MCP AnimGraph nodes did not survive compile/save, D-0036 authorizes a
+  functionality-first, event-driven SingleNode fallback. One data-driven
+  profile and one Trainer driver now loop Idle/Move from Character movement
+  updates and play Command, Skill1, Skill2, Hit, and terminal Death from the
+  existing accepted gameplay branches. Blueprint warnings-as-errors compile,
+  targeted save, exact pin inspection, whitespace check, and final review
+  pass. External UBT is currently blocked before product compilation by the
+  open Editor's active Live Coding session, so A02 remains `IN PROGRESS` until
+  the native compile gate and deferred visible PIE close.
+
+- **Directive boundary:** TD-007 expired at 18:00 KST after the above
+  17:50-started in-flight unit. New work follows the recorded M5 → R1 order;
+  TD-001/003/004/008 remain active.
+
 - **R1-Q1 compatibility closure:** dynamic route layout, deterministic enabled
   focus, and conservative world/widget/pause/input lifecycle cleanup are
   implemented. Candidate `4f3cefe` passes UBT, synthetic new-ID/sparse-depth

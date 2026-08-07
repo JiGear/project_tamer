@@ -2,6 +2,26 @@
 
 ## Current State
 
+- A02 working-animation recovery is implemented at `b2f5717` under D-0036.
+  The assigned `ABP_Trainer160` was not a locomotion implementation: its
+  AnimGraph had only an unconnected Output Pose, its event nodes were
+  unconnected, and it had no variables. Unreal MCP-created AnimGraph nodes were
+  transient and disappeared after compile/save, so the working path now uses
+  the reusable Profile/Driver through event-driven `AnimationSingleNode`
+  playback. Idle/Move switch from `ACharacter::OnCharacterMovementUpdated`;
+  Q/E/R, accepted Skill1/2, nonlethal Hit, and terminal Death are persistently
+  wired to `Play*` calls without changing gameplay branches. Both affected
+  Blueprints compile warnings-as-errors and targeted save succeeds; final
+  read-only review is `APPROVE - no findings`. The new native source UBT is
+  still open because the running editor has Live Coding active and external
+  UBT exits before compilation with `Unable to build while Live Coding is
+  active`; compile-clean and human PIE are not claimed yet.
+
+- TD-007 expired at 2026-08-07 18:00 KST. The animation repair started at
+  17:50 and completed as its permitted in-flight unit; new work returns to the
+  recorded M5 → R1 dependency order. Active directives are now TD-001,
+  TD-003, TD-004, and TD-008.
+
 - R1-Q1 route presentation compatibility is integrated at candidate `4f3cefe`:
   NodeId coordinate special cases are gone; depth/ID-sorted layout grows for
   new IDs and sparse depths with shared line/button geometry. Reachable/event
