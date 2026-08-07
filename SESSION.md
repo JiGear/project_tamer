@@ -2,6 +2,17 @@
 
 ## Current State
 
+- 2026-08-07 route-map/animation repair: R1's native choice list is now a
+  temporary 9-node/11-edge bottom-to-top expedition map with deterministic
+  ordering, dotted locked/reachable/completed connections, non-overlapping
+  node hit boxes, and 16:9 scale-to-fit presentation. The animation packages
+  were not damaged; cache-disabled evidence isolated `BP_Trainer.Mesh` having
+  `AnimClass=None`. `ABP_Trainer160_C` is assigned again. UBT, route shape and
+  all route/event smokes, the 8-sequence/wiring audit, targeted Blueprint
+  compiles, and whole-project Blueprint compilation pass. Visual map/input and
+  actual runtime animation observation remain in the D-0030 consolidated PIE
+  queue.
+
 - D-0034 expands the approximately ten-minute arena into a short expedition
   while retaining the existing three combat waves: Grass start → selectable
   Fire/Water route → Shrine/Treasure/Rest/Augment → Toto lore → Toto boss.

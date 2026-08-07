@@ -110,6 +110,19 @@ TArray<FTamerRunMapNode> UTamerRunSubsystem::GetReachableNodes() const
     return Result;
 }
 
+TArray<FTamerRunMapNode> UTamerRunSubsystem::GetAllMapNodes() const
+{
+    TArray<FTamerRunMapNode> Result;
+    Nodes.GenerateValueArray(Result);
+    Result.Sort([](const FTamerRunMapNode& Left, const FTamerRunMapNode& Right)
+    {
+        return Left.Depth == Right.Depth
+            ? Left.NodeId.LexicalLess(Right.NodeId)
+            : Left.Depth < Right.Depth;
+    });
+    return Result;
+}
+
 bool UTamerRunSubsystem::GetNode(FName NodeId, FTamerRunMapNode& OutNode) const
 {
     if (const FTamerRunMapNode* Node = Nodes.Find(NodeId))

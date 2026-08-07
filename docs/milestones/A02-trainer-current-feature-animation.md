@@ -22,6 +22,21 @@ gameplay execution order.
 
 ## Progress Log
 
+### 2026-08-07 — runtime Anim Blueprint wiring restored
+
+- A cache-disabled wiring audit proved the eight Animation Sequences were
+  playable but `BP_Trainer.CharacterMesh0` had `AnimClass=None`; the sequences
+  and `ABP_Trainer160` were still byte-identical to known-good `931f97d`.
+- Set `AnimationMode=AnimationBlueprint` and
+  `AnimClass=/Game/Tamer/Characters/Trainer/Animations/ABP_Trainer160.ABP_Trainer160_C`,
+  compiled `ABP_Trainer160` and `BP_Trainer` with warnings as errors, and saved
+  only `BP_Trainer` for this repair.
+- Extended `TamerAnimationAudit` with optional `-CharacterClass`. Final hidden,
+  cache-disabled audit: `Audited=8 Failed=0`, mesh
+  `SK_Trainer160_Visual`, `AnimClass=ABP_Trainer160_C`, exit `0`.
+- Whole-project Blueprint compile completed with 0 errors, 0 warnings, and 0
+  failed loads. Owner visual/PIE confirmation remains deferred under D-0030.
+
 ### 2026-08-07 — Native source 정합화, C++ compile은 아직 미증명
 
 - `Unreal/Source/TamerRuntime`의 `TamerAnimationDriverComponent`(Public/Private)와

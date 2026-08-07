@@ -1,5 +1,28 @@
 # R1 — Run Loop, Branching Map, Zone, and Capture
 
+## 2026-08-07 route-map presentation evidence
+
+Writer allowlist was rebound for this source-faithful presentation slice to:
+`Unreal/Source/TamerRuntime/{Public,Private}/TamerRun{Screen,Subsystem}.*`,
+`Unreal/Source/TamerEditor/Private/TamerRunPrototypeAuditCommandlet.cpp`, and
+`docs/design/R1-route-map-ui.md`, plus this milestone/session/roadmap/devlog
+evidence. This changes no route meaning, public data meaning, owner gate, or
+remote/destructive authority.
+
+- Replaced the native reachable-button list with a full 9-node, 11-edge
+  vertical expedition map. Locked, reachable, and resolved nodes/edges have
+  distinct presentation; connector paint is behind non-overlapping hit boxes.
+- `GetAllMapNodes()` provides deterministic `Depth, NodeId` ordering. The
+  route audit now asserts `RouteMapShape=true` before exercising every
+  pre-existing Water/Treasure, Fire/Shrine, Rest, Augment, Lore, and Boss path.
+- UBT: exit `0`, `Result: Succeeded`.
+- `TamerRunPrototypeAudit`: exit `0`, `RouteMapShape=true`, final
+  `TAMER_RUN_PROTOTYPE_SUMMARY Valid=true`.
+- Whole-project `CompileAllBlueprints`: completed with `0 errors`, `0 warnings`,
+  and `0 blueprints that failed to load`. Optional profiler DLL load messages
+  are engine startup diagnostics, not Blueprint failures.
+- Human map appearance/input verification remains deferred under D-0030.
+
 ## Objective
 
 Build the first deterministic R1 vertical slice: Base → Expedition → preselected

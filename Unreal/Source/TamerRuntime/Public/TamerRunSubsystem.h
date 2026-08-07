@@ -27,6 +27,9 @@ public:
     TArray<FTamerRunMapNode> GetReachableNodes() const;
 
     UFUNCTION(BlueprintPure, Category="Tamer|Run")
+    TArray<FTamerRunMapNode> GetAllMapNodes() const;
+
+    UFUNCTION(BlueprintPure, Category="Tamer|Run")
     bool GetNode(FName NodeId, FTamerRunMapNode& OutNode) const;
 
     UFUNCTION(BlueprintPure, Category="Tamer|Run")

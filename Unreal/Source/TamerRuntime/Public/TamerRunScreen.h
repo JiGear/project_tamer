@@ -26,6 +26,7 @@ private:
     void HandleRunStateChanged(const FTamerRunState& State);
 
     FReply HandleChoice(int32 ChoiceIndex);
+    FReply HandleRouteNode(FName NodeId);
 
     TSharedPtr<SBorder> RootBorder;
     TSharedPtr<STextBlock> TitleText;

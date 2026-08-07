@@ -3,7 +3,11 @@
 #include "Animation/AnimData/IAnimationDataModel.h"
 #include "Animation/AnimSequence.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Actor.h"
 #include "Modules/ModuleManager.h"
+#include "TamerAnimationDriverComponent.h"
+#include "TamerAnimationProfile.h"
 
 UTamerAnimationAuditCommandlet::UTamerAnimationAuditCommandlet()
 {
@@ -100,6 +104,68 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
     }
 
     UE_LOG(LogTemp, Display, TEXT("TAMER_ANIM_AUDIT_SUMMARY Root=%s Audited=%d Failed=%d"),
+        *RootPath, AuditedCount, FailedCount);
+
+    FString CharacterClassPath;
+    if (FParse::Value(*Params, TEXT("CharacterClass="), CharacterClassPath)
+        && !CharacterClassPath.IsEmpty())
+    {
+        UClass* CharacterClass = StaticLoadClass(AActor::StaticClass(), nullptr, *CharacterClassPath);
+        AActor* CharacterCDO = CharacterClass ? CharacterClass->GetDefaultObject<AActor>() : nullptr;
+        if (!CharacterCDO)
+        {
+            ++FailedCount;
+            UE_LOG(LogTemp, Error, TEXT("TAMER_ANIM_WIRING_CLASS_MISSING Class=%s"),
+                *CharacterClassPath);
+        }
+        else
+        {
+            TArray<USkeletalMeshComponent*> Meshes;
+            CharacterCDO->GetComponents(Meshes);
+            if (Meshes.IsEmpty())
+            {
+                ++FailedCount;
+                UE_LOG(LogTemp, Error, TEXT("TAMER_ANIM_WIRING_MESH_MISSING Class=%s"),
+                    *CharacterClassPath);
+            }
+
+            bool bHasExpectedTrainerWiring = false;
+            for (USkeletalMeshComponent* Mesh : Meshes)
+            {
+                const UClass* AnimClass = Mesh ? Mesh->GetAnimClass() : nullptr;
+                bHasExpectedTrainerWiring |= Mesh
+                    && Mesh->GetName() == TEXT("CharacterMesh0")
+                    && GetPathNameSafe(Mesh->GetSkeletalMeshAsset())
+                        == TEXT("/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual.SK_Trainer160_Visual")
+                    && Mesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint
+                    && GetPathNameSafe(AnimClass)
+                        == TEXT("/Game/Tamer/Characters/Trainer/Animations/ABP_Trainer160.ABP_Trainer160_C");
+                UE_LOG(LogTemp, Display,
+                    TEXT("TAMER_ANIM_WIRING_MESH Class=%s Component=%s Mesh=%s AnimationMode=%d AnimClass=%s"),
+                    *CharacterClassPath, *GetNameSafe(Mesh),
+                    *GetNameSafe(Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr),
+                    Mesh ? static_cast<int32>(Mesh->GetAnimationMode()) : -1,
+                    *GetPathNameSafe(AnimClass));
+            }
+            if (!bHasExpectedTrainerWiring)
+            {
+                ++FailedCount;
+                UE_LOG(LogTemp, Error,
+                    TEXT("TAMER_ANIM_WIRING_EXPECTED_TRAINER_SETUP_MISSING Class=%s"),
+                    *CharacterClassPath);
+            }
+
+            const UTamerAnimationDriverComponent* Driver =
+                CharacterCDO->FindComponentByClass<UTamerAnimationDriverComponent>();
+            UE_LOG(LogTemp, Display,
+                TEXT("TAMER_ANIM_WIRING_DRIVER Class=%s Driver=%s Profile=%s"),
+                *CharacterClassPath, *GetNameSafe(Driver),
+                *GetPathNameSafe(Driver ? Driver->GetAnimationProfile() : nullptr));
+        }
+    }
+
+    UE_LOG(LogTemp, Display,
+        TEXT("TAMER_ANIM_AUDIT_FINAL Root=%s Audited=%d Failed=%d"),
         *RootPath, AuditedCount, FailedCount);
     return AuditedCount > 0 && FailedCount == 0 ? 0 : 1;
 }

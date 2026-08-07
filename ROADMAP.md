@@ -8,6 +8,15 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **2026-08-07 route-map and animation repair:** R1 now presents its complete
+  9-node/11-edge graph as a temporary vertical map instead of a reachable-only
+  button list. `GetAllMapNodes()` is deterministic and the route audit reports
+  `RouteMapShape=true` plus `Valid=true`. Animation sequences remained intact;
+  the runtime failure was `BP_Trainer.CharacterMesh0.AnimClass=None`, now
+  restored to `ABP_Trainer160_C`. UBT and whole-project Blueprint compilation
+  are clean. D-0030 keeps visual/PIE confirmation open, so neither A02 nor R1
+  is marked complete from automatic evidence alone.
+
 - **Ten-minute arena prototype automatic baseline (D-0033):** the existing
   Entry → Main Menu → three-wave arena → result/restart path is the first
   8–12 minute target. C05 now reaches runtime callsites: party registration

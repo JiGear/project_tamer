@@ -48,7 +48,25 @@ int32 UTamerRunPrototypeAuditCommandlet::Main(const FString& Params)
     UTamerRunSubsystem* Run = NewObject<UTamerRunSubsystem>(GameInstance);
     Run->StartPrototypeRun(2468);
 
+    const TArray<FTamerRunMapNode> InitialMap = Run->GetAllMapNodes();
+    int32 EdgeCount = 0;
+    bool bDeterministicOrder = InitialMap.Num() == 9;
+    for (int32 Index = 0; Index < InitialMap.Num(); ++Index)
+    {
+        EdgeCount += InitialMap[Index].OutgoingNodeIds.Num();
+        if (Index > 0)
+        {
+            const FTamerRunMapNode& Previous = InitialMap[Index - 1];
+            const FTamerRunMapNode& Current = InitialMap[Index];
+            bDeterministicOrder &= Previous.Depth < Current.Depth
+                || (Previous.Depth == Current.Depth && Previous.NodeId.LexicalLess(Current.NodeId));
+        }
+    }
+
     bool bValid = Expect(
+        InitialMap.Num() == 9 && EdgeCount == 11 && bDeterministicOrder,
+        TEXT("RouteMapShape"));
+    bValid &= Expect(
         Run->GetRunState().CurrentNodeId == TEXT("R1_D1_START")
         && Run->GetRunState().Phase == ETamerRunPhase::Combat
         && Run->GetRunState().PendingEncounterMonsterIds.Num() == 3,
