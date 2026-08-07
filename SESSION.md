@@ -19,7 +19,10 @@
   `UTamerCommandArtComponent`. It owns Wolf A/B art lists and WindRush
   condition/range/cooldown/payload calculation without Tick, input, movement,
   damage, Scale, or HUD side effects. UBT and the slot initialization smoke
-  pass. Remaining C05 work is thin Blueprint effect wiring and deferred QA.
+  pass. `BP_LearningAI` has the component plus a compact
+  `ReceiveCommandEvent` adapter that applies launch and one damage-interface
+  message only after native success. Remaining C05 work is party-slot
+  initialization, command dispatch, Scale/HUD presentation, and deferred QA.
 
 - 2026-08-07 animation recovery: after the owner reported blank previews, the
   eight pre-Jump Trainer animation/AnimBlueprint packages were restored exactly

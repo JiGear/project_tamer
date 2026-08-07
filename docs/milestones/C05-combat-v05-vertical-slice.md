@@ -178,5 +178,12 @@ evidence does not pre-approve Step 2 or later PIE results.
 - Cache-disabled smoke exited `0` with
   `TAMER_COMMAND_ART_COMPONENT_OK Slot0=true Slot1=true Other=true`; the overall
   schema summary remained `Valid=true`.
-- Thin Blueprint effect wiring and behavioral checks remain in the D-0030
-  consolidated owner QA queue.
+- `BP_LearningAI` now owns a `TamerCommandArtComponent` and a compact
+  `ReceiveCommandEvent(FTamerCommandEvent)` adapter. Its left-to-right graph
+  evaluates the native result, branches on `WasWindRushTriggered`, then calls
+  `LaunchCharacter` and the existing damage interface exactly once. Nodes are
+  spaced at 280-unit intervals; no nodes overlap.
+- Unreal MCP compile with warnings-as-errors and targeted asset save passed.
+  Party-slot initialization, command dispatch into this adapter, Scale/HUD
+  presentation, and behavioral checks remain in the D-0030 consolidated QA
+  queue.

@@ -24,8 +24,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **C05 Step 2 native command-art core (D-0032):** deterministic Wolf A/B
   command-art ownership and WindRush eligibility/range/cooldown/payload logic
   now compile in `UTamerCommandArtComponent`. Headless smoke passes slot
-  `0/1/other` initialization. Blueprint still owns launch, damage-interface,
-  Scale pulse, and HUD effects; that thin wiring and PIE remain queued.
+  `0/1/other` initialization. `BP_LearningAI` now carries the native component
+  and a compact `ReceiveCommandEvent` effect adapter: native success gates
+  `LaunchCharacter` and one damage-interface message. Party-slot initialization,
+  command dispatch, Scale/HUD presentation, and PIE remain queued.
 
 - **S01 systemization source pass (2026-08-07):** A02's temporary runtime
   world scan, raw input polling, reflected Blueprint-property reads, collision

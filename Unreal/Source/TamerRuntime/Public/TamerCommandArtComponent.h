@@ -67,6 +67,9 @@ public:
         bool bIsDown);
 
     UFUNCTION(BlueprintPure, Category="Tamer|Command Art")
+    static bool WasWindRushTriggered(const FTamerWindRushExecution& Execution);
+
+    UFUNCTION(BlueprintPure, Category="Tamer|Command Art")
     float GetWindRushCooldownRemaining() const;
 
     UFUNCTION(BlueprintCallable, Category="Tamer|Command Art")

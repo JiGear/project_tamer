@@ -90,6 +90,12 @@ FTamerWindRushExecution UTamerCommandArtComponent::TryBeginWindRush(
     return Execution;
 }
 
+bool UTamerCommandArtComponent::WasWindRushTriggered(
+    const FTamerWindRushExecution& Execution)
+{
+    return Execution.Result == ETamerWindRushAttemptResult::Triggered;
+}
+
 float UTamerCommandArtComponent::GetWindRushCooldownRemaining() const
 {
     const UWorld* World = GetWorld();
