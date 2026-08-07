@@ -133,13 +133,17 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
             for (USkeletalMeshComponent* Mesh : Meshes)
             {
                 const UClass* AnimClass = Mesh ? Mesh->GetAnimClass() : nullptr;
+                const bool bHasAnimBlueprintWiring = Mesh
+                    && Mesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint
+                    && GetPathNameSafe(AnimClass)
+                        == TEXT("/Game/Tamer/Characters/Trainer/Animations/ABP_Trainer160.ABP_Trainer160_C");
+                const bool bHasDriverFallbackWiring = Mesh
+                    && Mesh->GetAnimationMode() == EAnimationMode::AnimationSingleNode;
                 bHasExpectedTrainerWiring |= Mesh
                     && Mesh->GetName() == TEXT("CharacterMesh0")
                     && GetPathNameSafe(Mesh->GetSkeletalMeshAsset())
                         == TEXT("/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual.SK_Trainer160_Visual")
-                    && Mesh->GetAnimationMode() == EAnimationMode::AnimationBlueprint
-                    && GetPathNameSafe(AnimClass)
-                        == TEXT("/Game/Tamer/Characters/Trainer/Animations/ABP_Trainer160.ABP_Trainer160_C");
+                    && (bHasAnimBlueprintWiring || bHasDriverFallbackWiring);
                 UE_LOG(LogTemp, Display,
                     TEXT("TAMER_ANIM_WIRING_MESH Class=%s Component=%s Mesh=%s AnimationMode=%d AnimClass=%s"),
                     *CharacterClassPath, *GetNameSafe(Mesh),
@@ -157,10 +161,55 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
 
             const UTamerAnimationDriverComponent* Driver =
                 CharacterCDO->FindComponentByClass<UTamerAnimationDriverComponent>();
+            const UTamerAnimationProfile* Profile = Driver ? Driver->GetAnimationProfile() : nullptr;
             UE_LOG(LogTemp, Display,
                 TEXT("TAMER_ANIM_WIRING_DRIVER Class=%s Driver=%s Profile=%s"),
                 *CharacterClassPath, *GetNameSafe(Driver),
-                *GetPathNameSafe(Driver ? Driver->GetAnimationProfile() : nullptr));
+                *GetPathNameSafe(Profile));
+
+            const FString ExpectedProfilePath =
+                TEXT("/Game/Tamer/Characters/Trainer/Animations/DA_TrainerAnimationProfile.DA_TrainerAnimationProfile");
+            if (!Driver || !Profile || GetPathNameSafe(Profile) != ExpectedProfilePath)
+            {
+                ++FailedCount;
+                UE_LOG(LogTemp, Error,
+                    TEXT("TAMER_ANIM_WIRING_DRIVER_PROFILE_MISSING Class=%s Expected=%s"),
+                    *CharacterClassPath, *ExpectedProfilePath);
+            }
+            else
+            {
+                struct FRequiredProfileRef
+                {
+                    const TCHAR* Name;
+                    const TSoftObjectPtr<UAnimSequenceBase>* Value;
+                };
+                const FRequiredProfileRef RequiredRefs[] = {
+                    { TEXT("Idle"), &Profile->Idle }, { TEXT("Move"), &Profile->Move },
+                    { TEXT("Jump"), &Profile->Jump }, { TEXT("Command"), &Profile->Command },
+                    { TEXT("Skill1"), &Profile->Skill1 }, { TEXT("Skill2"), &Profile->Skill2 },
+                    { TEXT("Hit"), &Profile->Hit }, { TEXT("Death"), &Profile->Death },
+                };
+                for (const FRequiredProfileRef& RequiredRef : RequiredRefs)
+                {
+                    if (RequiredRef.Value->IsNull())
+                    {
+                        ++FailedCount;
+                        UE_LOG(LogTemp, Error,
+                            TEXT("TAMER_ANIM_WIRING_PROFILE_REFERENCE_MISSING Profile=%s Reference=%s"),
+                            *GetPathNameSafe(Profile), RequiredRef.Name);
+                    }
+                }
+                if (Profile->SlotName != TEXT("DefaultSlot")
+                    || !FMath::IsNearlyEqual(Profile->BlendInTime, 0.10f)
+                    || !FMath::IsNearlyEqual(Profile->BlendOutTime, 0.15f))
+                {
+                    ++FailedCount;
+                    UE_LOG(LogTemp, Error,
+                        TEXT("TAMER_ANIM_WIRING_PROFILE_PLAYBACK_INVALID Profile=%s Slot=%s BlendIn=%.3f BlendOut=%.3f"),
+                        *GetPathNameSafe(Profile), *Profile->SlotName.ToString(),
+                        Profile->BlendInTime, Profile->BlendOutTime);
+                }
+            }
         }
     }
 

@@ -4,6 +4,7 @@
 #include "Animation/AnimMontage.h"
 #include "Animation/AnimSequenceBase.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 #include "GameFramework/Character.h"
 #include "TamerAnimationProfile.h"
 
@@ -19,6 +20,8 @@ void UTamerAnimationDriverComponent::BeginPlay()
     Super::BeginPlay();
     ResolveDrivenMesh();
     LoadAnimations();
+    BindMovementUpdated();
+    ResumeLocomotion();
 }
 
 bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile* InProfile)
@@ -26,6 +29,8 @@ bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile*
     AnimationProfile = InProfile;
     bDefeated = false;
     LoadAnimations();
+    BindMovementUpdated();
+    ResumeLocomotion();
     return AnimationProfile != nullptr;
 }
 
@@ -49,11 +54,79 @@ bool UTamerAnimationDriverComponent::ResolveDrivenMesh()
 
 void UTamerAnimationDriverComponent::LoadAnimations()
 {
+    IdleAnimation = AnimationProfile ? AnimationProfile->Idle.LoadSynchronous() : nullptr;
+    MoveAnimation = AnimationProfile ? AnimationProfile->Move.LoadSynchronous() : nullptr;
     CommandAnimation = AnimationProfile ? AnimationProfile->Command.LoadSynchronous() : nullptr;
     Skill1Animation = AnimationProfile ? AnimationProfile->Skill1.LoadSynchronous() : nullptr;
     Skill2Animation = AnimationProfile ? AnimationProfile->Skill2.LoadSynchronous() : nullptr;
     HitAnimation = AnimationProfile ? AnimationProfile->Hit.LoadSynchronous() : nullptr;
     DeathAnimation = AnimationProfile ? AnimationProfile->Death.LoadSynchronous() : nullptr;
+}
+
+void UTamerAnimationDriverComponent::BindMovementUpdated()
+{
+    if (const ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    {
+        if (UCharacterMovementComponent* Movement = Character->GetCharacterMovement())
+        {
+            Movement->OnMovementUpdated.RemoveDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
+            Movement->OnMovementUpdated.AddDynamic(this, &UTamerAnimationDriverComponent::HandleMovementUpdated);
+        }
+    }
+}
+
+void UTamerAnimationDriverComponent::PlayLocomotion(bool bShouldMove)
+{
+    if (bDefeated || !ResolveDrivenMesh())
+    {
+        return;
+    }
+
+    UAnimSequenceBase* Locomotion = bShouldMove && MoveAnimation ? MoveAnimation : IdleAnimation;
+    if (!Locomotion)
+    {
+        return;
+    }
+
+    bPlayingMove = bShouldMove && MoveAnimation != nullptr;
+    DrivenMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    DrivenMesh->PlayAnimation(Locomotion, true);
+}
+
+void UTamerAnimationDriverComponent::ResumeLocomotion()
+{
+    if (const ACharacter* Character = Cast<ACharacter>(GetOwner()))
+    {
+        PlayLocomotion(Character->GetVelocity().SizeSquared2D() > 1.0f);
+    }
+    else
+    {
+        PlayLocomotion(false);
+    }
+}
+
+void UTamerAnimationDriverComponent::HandleMovementUpdated(
+    float DeltaSeconds, FVector OldLocation, FVector OldVelocity)
+{
+    if (bDefeated || !GetWorld() || GetWorld()->GetTimerManager().IsTimerActive(OneShotTimerHandle))
+    {
+        return;
+    }
+
+    const ACharacter* Character = Cast<ACharacter>(GetOwner());
+    if (Character)
+    {
+        const bool bShouldMove = Character->GetVelocity().SizeSquared2D() > 1.0f;
+        if (bShouldMove != bPlayingMove)
+        {
+            PlayLocomotion(bShouldMove);
+        }
+    }
+}
+
+void UTamerAnimationDriverComponent::HandleOneShotFinished()
+{
+    ResumeLocomotion();
 }
 
 bool UTamerAnimationDriverComponent::PlayOneShot(UAnimSequenceBase* Animation, bool bTerminal)
@@ -63,34 +136,22 @@ bool UTamerAnimationDriverComponent::PlayOneShot(UAnimSequenceBase* Animation, b
         return false;
     }
 
-    UAnimInstance* AnimInstance = DrivenMesh->GetAnimInstance();
-    if (!AnimInstance || !AnimationProfile)
+    if (!AnimationProfile)
     {
         return false;
     }
 
-    UAnimMontage* DynamicMontage = AnimInstance->PlaySlotAnimationAsDynamicMontage(
-        Animation,
-        AnimationProfile->SlotName,
-        AnimationProfile->BlendInTime,
-        AnimationProfile->BlendOutTime,
-        1.0f,
-        1,
-        -1.0f,
-        0.0f);
-    if (!DynamicMontage)
-    {
-        return false;
-    }
-
+    DrivenMesh->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+    DrivenMesh->PlayAnimation(Animation, false);
     if (bTerminal)
     {
-        DynamicMontage->bEnableAutoBlendOut = false;
-        if (FAnimMontageInstance* MontageInstance = AnimInstance->GetActiveInstanceForMontage(DynamicMontage))
-        {
-            MontageInstance->bEnableAutoBlendOut = false;
-        }
         bDefeated = true;
+    }
+    else if (UWorld* World = GetWorld())
+    {
+        World->GetTimerManager().SetTimer(
+            OneShotTimerHandle, this, &UTamerAnimationDriverComponent::HandleOneShotFinished,
+            FMath::Max(Animation->GetPlayLength(), KINDA_SMALL_NUMBER), false);
     }
     UE_LOG(LogTamerAnimationDriver, Verbose,
         TEXT("TAMER_ANIMATION_PLAY Owner=%s Profile=%s Animation=%s Terminal=%s"),

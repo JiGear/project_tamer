@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Components/ActorComponent.h"
+#include "TimerManager.h"
 #include "TamerAnimationDriverComponent.generated.h"
 
 class UAnimSequenceBase;
@@ -52,6 +53,12 @@ private:
     TObjectPtr<UAnimSequenceBase> CommandAnimation;
 
     UPROPERTY(Transient)
+    TObjectPtr<UAnimSequenceBase> IdleAnimation;
+
+    UPROPERTY(Transient)
+    TObjectPtr<UAnimSequenceBase> MoveAnimation;
+
+    UPROPERTY(Transient)
     TObjectPtr<UAnimSequenceBase> Skill1Animation;
 
     UPROPERTY(Transient)
@@ -64,8 +71,18 @@ private:
     TObjectPtr<UAnimSequenceBase> DeathAnimation;
 
     bool bDefeated = false;
+    bool bPlayingMove = false;
+
+    FTimerHandle OneShotTimerHandle;
 
     bool ResolveDrivenMesh();
     void LoadAnimations();
+    void BindMovementUpdated();
+    void PlayLocomotion(bool bShouldMove);
+    void ResumeLocomotion();
+    UFUNCTION()
+    void HandleMovementUpdated(float DeltaSeconds, FVector OldLocation, FVector OldVelocity);
+    UFUNCTION()
+    void HandleOneShotFinished();
     bool PlayOneShot(UAnimSequenceBase* Animation, bool bTerminal = false);
 };
