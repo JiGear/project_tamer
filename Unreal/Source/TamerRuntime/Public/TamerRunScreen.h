@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Blueprint/UserWidget.h"
+#include "Styling/SlateTypes.h"
 #include "TamerRunTypes.h"
 #include "TamerRunScreen.generated.h"
 
@@ -8,6 +9,15 @@ class SBorder;
 class STextBlock;
 class SVerticalBox;
 class SButton;
+class UTamerPresentationStyle;
+struct FSlateBrush;
+
+enum class ETamerUIFeedback : uint8
+{
+    Hover,
+    Confirm,
+    AcceptedRoute
+};
 
 struct FTamerRouteLayout
 {
@@ -23,6 +33,9 @@ class TAMERRUNTIME_API UTamerRunScreen final : public UUserWidget
     GENERATED_BODY()
 
 public:
+    void SetPresentationStyle(const UTamerPresentationStyle* InStyle);
+    void ApplyPresentationStyle();
+    void PlayUIFeedback(ETamerUIFeedback Cue);
     void RefreshFromRunState();
 
 protected:
@@ -32,6 +45,8 @@ protected:
 
 private:
     void FocusFirstEnabledButton();
+    const FSlateBrush* ResolveBrush(const FSlateBrush& Candidate) const;
+    void ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush& Candidate) const;
 
     FReply HandleChoice(int32 ChoiceIndex);
     FReply HandleRouteNode(FName NodeId);
@@ -41,4 +56,8 @@ private:
     TSharedPtr<STextBlock> BodyText;
     TSharedPtr<SVerticalBox> ChoiceBox;
     TArray<TSharedPtr<SButton>> FocusableButtons;
+    TObjectPtr<UTamerPresentationStyle> PresentationStyle;
+    FButtonStyle ReachableNodeButtonStyle;
+    FButtonStyle LockedNodeButtonStyle;
+    FButtonStyle ResolvedNodeButtonStyle;
 };

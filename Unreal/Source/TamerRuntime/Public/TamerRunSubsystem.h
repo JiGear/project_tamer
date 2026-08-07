@@ -5,6 +5,7 @@
 #include "TamerRunSubsystem.generated.h"
 
 class UWorld;
+class UTamerPresentationStyle;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTamerRunStateChanged, const FTamerRunState&, State);
 
@@ -90,6 +91,8 @@ private:
     FDelegateHandle WorldCleanupHandle;
     FDelegateHandle PostLoadMapHandle;
     TWeakObjectPtr<class APlayerController> InputOwner;
+    UPROPERTY(EditDefaultsOnly, Category="Tamer|Presentation")
+    TSoftObjectPtr<UTamerPresentationStyle> PresentationStyleAsset;
     bool bOwnedPause = false;
     bool bOwnedCursor = false;
 };

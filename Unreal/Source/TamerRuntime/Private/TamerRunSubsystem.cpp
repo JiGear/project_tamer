@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TamerRunScreen.h"
+#include "TamerPresentationStyle.h"
 #include "UObject/UObjectGlobals.h"
 
 namespace TamerRun
@@ -70,6 +71,11 @@ FTamerRunEventChoice MakeChoice(const TCHAR* Id, const TCHAR* Label, const TCHAR
 void UTamerRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    if (PresentationStyleAsset.IsNull())
+    {
+        PresentationStyleAsset = TSoftObjectPtr<UTamerPresentationStyle>(
+            FSoftObjectPath(TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")));
+    }
     WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(this, &UTamerRunSubsystem::HandleWorldCleanup);
     PostLoadMapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UTamerRunSubsystem::HandlePostLoadMap);
     BuildPrototypeCatalog();
@@ -506,6 +512,7 @@ void UTamerRunSubsystem::RefreshRunScreen()
             RunScreen = CreateWidget<UTamerRunScreen>(PlayerController, UTamerRunScreen::StaticClass());
             if (RunScreen)
             {
+                RunScreen->SetPresentationStyle(PresentationStyleAsset.LoadSynchronous());
                 RunScreen->AddToViewport(100);
                 bCreatedThisCall = true;
             }

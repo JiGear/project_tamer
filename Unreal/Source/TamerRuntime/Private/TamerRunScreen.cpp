@@ -4,7 +4,9 @@
 #include "Engine/GameInstance.h"
 #include "Framework/Application/SlateApplication.h"
 #include "TamerRunSubsystem.h"
+#include "TamerPresentationStyle.h"
 #include "Styling/CoreStyle.h"
+#include "Styling/SlateTypes.h"
 #include "Rendering/DrawElements.h"
 #include "Widgets/SLeafWidget.h"
 #include "Widgets/Input/SButton.h"
@@ -71,6 +73,9 @@ public:
         SLATE_ARGUMENT(TArray<FTamerRunMapNode>, Nodes)
         SLATE_ARGUMENT(FTamerRunState, State)
         SLATE_ARGUMENT(FTamerRouteLayout, Layout)
+        SLATE_ARGUMENT(FLinearColor, ResolvedColor)
+        SLATE_ARGUMENT(FLinearColor, ReachableColor)
+        SLATE_ARGUMENT(FLinearColor, LockedColor)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& InArgs)
@@ -78,6 +83,9 @@ public:
         Nodes = InArgs._Nodes;
         State = InArgs._State;
         Layout = InArgs._Layout;
+        ResolvedColor = InArgs._ResolvedColor;
+        ReachableColor = InArgs._ReachableColor;
+        LockedColor = InArgs._LockedColor;
     }
 
     virtual FVector2D ComputeDesiredSize(float) const override
@@ -120,10 +128,10 @@ public:
                 const bool bCompleted = From.bResolved && To.bResolved;
                 const bool bReachable = From.bResolved && State.ReachableNodeIds.Contains(To.NodeId);
                 const FLinearColor Color = bCompleted
-                    ? FLinearColor(0.95f, 0.76f, 0.10f, 1.0f)
+                    ? ResolvedColor
                     : bReachable
-                        ? FLinearColor(1.0f, 0.90f, 0.28f, 0.95f)
-                        : FLinearColor(0.25f, 0.21f, 0.16f, 0.42f);
+                        ? ReachableColor
+                        : LockedColor;
                 const float Thickness = bCompleted ? 4.0f : (bReachable ? 3.0f : 2.0f);
                 for (float Distance = 0.0f; Distance < Length; Distance += 18.0f)
                 {
@@ -145,6 +153,9 @@ private:
     TArray<FTamerRunMapNode> Nodes;
     FTamerRunState State;
     FTamerRouteLayout Layout;
+    FLinearColor ResolvedColor;
+    FLinearColor ReachableColor;
+    FLinearColor LockedColor;
 };
 }
 
@@ -196,7 +207,8 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
 {
     return SAssignNew(RootBorder, SBorder)
         .Padding(FMargin(36.0f))
-        .BorderBackgroundColor(FLinearColor(0.015f, 0.025f, 0.04f, 0.96f))
+        .BorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->PanelBrush : FSlateBrush()))
+        .BorderBackgroundColor(PresentationStyle ? PresentationStyle->PanelTint : FLinearColor(0.015f, 0.025f, 0.04f, 0.96f))
         .HAlign(HAlign_Center)
         .VAlign(VAlign_Fill)
         [
@@ -209,16 +221,16 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
                 .Padding(0.0f, 0.0f, 0.0f, 14.0f)
                 [
                     SAssignNew(TitleText, STextBlock)
-                    .Font(RunFont(30))
-                    .ColorAndOpacity(FLinearColor(0.78f, 0.94f, 1.0f, 1.0f))
+                    .Font(RunFont(PresentationStyle ? PresentationStyle->TitleFontSize : 30))
+                    .ColorAndOpacity(PresentationStyle ? PresentationStyle->TitleColor : FLinearColor(0.78f, 0.94f, 1.0f, 1.0f))
                 ]
                 + SVerticalBox::Slot()
                 .AutoHeight()
                 .Padding(0.0f, 0.0f, 0.0f, 22.0f)
                 [
                     SAssignNew(BodyText, STextBlock)
-                    .Font(RunFont(18))
-                    .ColorAndOpacity(FLinearColor::White)
+                    .Font(RunFont(PresentationStyle ? PresentationStyle->BodyFontSize : 18))
+                    .ColorAndOpacity(PresentationStyle ? PresentationStyle->BodyColor : FLinearColor::White)
                     .AutoWrapText(true)
                 ]
                 + SVerticalBox::Slot()
@@ -228,6 +240,51 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
                 ]
             ]
         ];
+}
+
+void UTamerRunScreen::SetPresentationStyle(const UTamerPresentationStyle* InStyle)
+{
+    PresentationStyle = const_cast<UTamerPresentationStyle*>(InStyle);
+    ApplyPresentationStyle();
+}
+
+const FSlateBrush* UTamerRunScreen::ResolveBrush(const FSlateBrush& Candidate) const
+{
+    return Candidate.DrawAs != ESlateBrushDrawType::NoDrawType
+        ? &Candidate
+        : FCoreStyle::Get().GetBrush(TEXT("GenericWhiteBox"));
+}
+
+void UTamerRunScreen::ConfigureNodeButtonStyle(FButtonStyle& OutStyle, const FSlateBrush& Candidate) const
+{
+    OutStyle = FCoreStyle::Get().GetWidgetStyle<FButtonStyle>(TEXT("Button"));
+    const FSlateBrush* Brush = ResolveBrush(Candidate);
+    OutStyle.SetNormal(*Brush).SetHovered(*Brush).SetPressed(*Brush).SetDisabled(*Brush);
+}
+
+void UTamerRunScreen::ApplyPresentationStyle()
+{
+    if (RootBorder.IsValid())
+    {
+        RootBorder->SetBorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->PanelBrush : FSlateBrush()));
+        RootBorder->SetBorderBackgroundColor(PresentationStyle ? PresentationStyle->PanelTint : FLinearColor(0.015f, 0.025f, 0.04f, 0.96f));
+        RefreshFromRunState();
+    }
+}
+
+void UTamerRunScreen::PlayUIFeedback(ETamerUIFeedback Cue)
+{
+    if (!PresentationStyle || !FSlateApplication::IsInitialized())
+    {
+        return;
+    }
+
+    switch (Cue)
+    {
+    case ETamerUIFeedback::Hover: FSlateApplication::Get().PlaySound(PresentationStyle->HoverSound); break;
+    case ETamerUIFeedback::Confirm: FSlateApplication::Get().PlaySound(PresentationStyle->ConfirmSound); break;
+    case ETamerUIFeedback::AcceptedRoute: FSlateApplication::Get().PlaySound(PresentationStyle->AcceptedRouteSound); break;
+    }
 }
 
 void UTamerRunScreen::NativeConstruct()
@@ -255,6 +312,12 @@ void UTamerRunScreen::RefreshFromRunState()
     }
 
     const FTamerRunState State = Run->GetRunState();
+    const FLinearColor ResolvedColor = PresentationStyle ? PresentationStyle->ResolvedColor : FLinearColor(0.10f, 0.085f, 0.065f, 0.98f);
+    const FLinearColor ReachableColor = PresentationStyle ? PresentationStyle->ReachableColor : FLinearColor(0.94f, 0.84f, 0.62f, 1.0f);
+    const FLinearColor LockedColor = PresentationStyle ? PresentationStyle->LockedColor : FLinearColor(0.24f, 0.21f, 0.17f, 0.58f);
+    ConfigureNodeButtonStyle(ReachableNodeButtonStyle, PresentationStyle ? PresentationStyle->ReachableNodeBrush : FSlateBrush());
+    ConfigureNodeButtonStyle(LockedNodeButtonStyle, PresentationStyle ? PresentationStyle->LockedNodeBrush : FSlateBrush());
+    ConfigureNodeButtonStyle(ResolvedNodeButtonStyle, PresentationStyle ? PresentationStyle->ResolvedNodeBrush : FSlateBrush());
     ChoiceBox->ClearChildren();
     FocusableButtons.Reset();
     if (State.Phase == ETamerRunPhase::Map)
@@ -274,10 +337,10 @@ void UTamerRunScreen::RefreshFromRunState()
             const FVector2f Position = Layout.Centers.FindChecked(Node.NodeId);
             const FLinearColor ElementColor = RouteElementColor(Node.Element);
             const FLinearColor TileColor = Node.bResolved
-                ? FLinearColor(0.10f, 0.085f, 0.065f, 0.98f)
+                ? ResolvedColor
                 : bReachable
-                    ? FLinearColor(0.94f, 0.84f, 0.62f, 1.0f)
-                    : FLinearColor(0.24f, 0.21f, 0.17f, 0.58f);
+                    ? ReachableColor
+                    : LockedColor;
             const FLinearColor TextColor = Node.bResolved
                 ? FLinearColor(0.95f, 0.76f, 0.10f, 1.0f)
                 : bReachable ? FLinearColor(0.08f, 0.07f, 0.05f, 1.0f)
@@ -290,6 +353,7 @@ void UTamerRunScreen::RefreshFromRunState()
                 [
                     SAssignNew(NodeButton, SButton)
                     .IsEnabled(bReachable)
+                    .ButtonStyle(Node.bResolved ? &ResolvedNodeButtonStyle : bReachable ? &ReachableNodeButtonStyle : &LockedNodeButtonStyle)
                     .ButtonColorAndOpacity(TileColor)
                     .ForegroundColor(TextColor)
                     .ContentPadding(FMargin(8.0f, 5.0f))
@@ -336,6 +400,7 @@ void UTamerRunScreen::RefreshFromRunState()
                         SNew(SBorder)
                         .Padding(0.0f)
                         .BorderBackgroundColor(FLinearColor(0.48f, 0.38f, 0.25f, 0.98f))
+                        .BorderImage(ResolveBrush(PresentationStyle ? PresentationStyle->NestedPanelBrush : FSlateBrush()))
                         [
                             SNew(SOverlay)
                             + SOverlay::Slot()
@@ -344,6 +409,9 @@ void UTamerRunScreen::RefreshFromRunState()
                                 .Nodes(AllNodes)
                                 .State(State)
                                 .Layout(Layout)
+                                .ResolvedColor(ResolvedColor)
+                                .ReachableColor(ReachableColor)
+                                .LockedColor(LockedColor)
                             ]
                             + SOverlay::Slot()
                             [
@@ -421,7 +489,10 @@ FReply UTamerRunScreen::HandleChoice(int32 ChoiceIndex)
         const TArray<FTamerRunMapNode> Reachable = Run->GetReachableNodes();
         if (Reachable.IsValidIndex(ChoiceIndex))
         {
-            Run->SelectReachableNode(Reachable[ChoiceIndex].NodeId);
+            if (Run->SelectReachableNode(Reachable[ChoiceIndex].NodeId).bSucceeded)
+            {
+                PlayUIFeedback(ETamerUIFeedback::Confirm);
+            }
         }
     }
     else if (State.Phase == ETamerRunPhase::Event)
@@ -429,7 +500,10 @@ FReply UTamerRunScreen::HandleChoice(int32 ChoiceIndex)
         FTamerRunEventDefinition Event;
         if (Run->GetCurrentEvent(Event) && Event.Choices.IsValidIndex(ChoiceIndex))
         {
-            Run->ResolveCurrentEvent(Event.Choices[ChoiceIndex].ChoiceId);
+            if (Run->ResolveCurrentEvent(Event.Choices[ChoiceIndex].ChoiceId).bSucceeded)
+            {
+                PlayUIFeedback(ETamerUIFeedback::Confirm);
+            }
         }
     }
     return FReply::Handled();
@@ -441,7 +515,10 @@ FReply UTamerRunScreen::HandleRouteNode(FName NodeId)
     UTamerRunSubsystem* Run = GameInstance ? GameInstance->GetSubsystem<UTamerRunSubsystem>() : nullptr;
     if (Run)
     {
-        Run->SelectReachableNode(NodeId);
+        if (Run->SelectReachableNode(NodeId).bSucceeded)
+        {
+            PlayUIFeedback(ETamerUIFeedback::AcceptedRoute);
+        }
     }
     return FReply::Handled();
 }
