@@ -4,7 +4,8 @@
 
 - 실행 전 `M5/D-0022` 3인 기준선 PIE가 먼저 통과해야 한다. 미완료이면 TD-001에
   따라 C05의 의존 경로만 멈추고 문서·검사 같은 독립 작업만 계속한다.
-- Blueprint-first로 구현한다. 기존 `E_TamerCommand`, Q/E/R 입력,
+- D-0031에 따라 canonical schema는 native reflected type으로 구현하고,
+  Blueprint는 얇은 통합 레이어로 유지한다. 기존 `E_TamerCommand`, Q/E/R 입력,
   `BB_LearningAI.CommandState`/`CommandTarget`, `BT_LearningAI`의
   `AttackTarget`/`Follow`/`FreeHunt` 계약은 교체하지 않는다.
 - C05는 공용 이벤트 경계를 추가하고 `WindRush` 한 개만 세로 검증한다. Link(F),
@@ -16,9 +17,9 @@
 
 ### Step 1 — 공용 명령 이벤트
 
-Notion 정본의 의미를 다음 Blueprint 스키마로 고정한다.
+Notion 정본의 의미를 다음 native reflected 스키마로 고정한다.
 
-| 에셋/필드 | 타입 또는 값 |
+| 타입/필드 | 타입 또는 값 |
 |---|---|
 | `E_TamerCommandType` | `Attack`, `Defend`, `Follow`, `Move` |
 | `E_TamerRecipientScope` | `Single`, `Team` |
@@ -97,16 +98,11 @@ TD-004 임시 밸런스값은 노드 리터럴로 흩뜨리지 않고 `BP_Learni
 
 신규:
 
-- `/Game/Tamer/Data/Enums/E_TamerCommandType`
-  → `Unreal/Content/Tamer/Data/Enums/E_TamerCommandType.uasset`
-- `/Game/Tamer/Data/Enums/E_TamerRecipientScope`
-  → `Unreal/Content/Tamer/Data/Enums/E_TamerRecipientScope.uasset`
-- `/Game/Tamer/Data/Enums/E_TamerCommandTargetType`
-  → `Unreal/Content/Tamer/Data/Enums/E_TamerCommandTargetType.uasset`
-- `/Game/Tamer/Data/Enums/E_TamerCommandArt`
-  → `Unreal/Content/Tamer/Data/Enums/E_TamerCommandArt.uasset`
-- `/Game/Tamer/Data/Structs/S_TamerCommandEvent`
-  → `Unreal/Content/Tamer/Data/Structs/S_TamerCommandEvent.uasset`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandTypes.h`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandEventLibrary.h`
+- `Unreal/Source/TamerRuntime/Private/TamerCommandEventLibrary.cpp`
+- `Unreal/Source/TamerEditor/Public/TamerCommandSchemaAuditCommandlet.h`
+- `Unreal/Source/TamerEditor/Private/TamerCommandSchemaAuditCommandlet.cpp`
 
 수정:
 
@@ -121,17 +117,13 @@ TD-004 임시 밸런스값은 노드 리터럴로 흩뜨리지 않고 `BP_Learni
 `E_TamerCommand`, `BB_LearningAI`, `BT_LearningAI`, `BTS_FindPlayer`,
 `BTT_AttackTarget`, `BP_Trainer`, `WBP_TamerHUD`, `L_TamerLab`은 수정하지 않는다.
 
-## MCP 한계와 오너 선행 작업
+## Native schema boundary
 
-2026-08-05 확인한 Unreal MCP는 Blueprint 변수·함수·그래프·컴파일/저장은 지원하지만
-User Defined Enum의 항목 또는 User Defined Struct의 필드를 생성·편집하는 도구를
-노출하지 않는다. `.uasset` 직접 편집은 금지한다.
-
-따라서 Step 1 의존 작업 전에 오너가 위 네 Enum과 Struct를 Unreal Editor에서 생성해
-저장해야 한다. D-0012에 따라 한 번에 다음 검증 크기 하나만 안내한다: 먼저 네 Enum
-생성·저장과 항목 스크린샷을 확인하고, 그 다음 응답에서 Struct 7필드 생성·저장과
-스크린샷을 안내한다. 저장 전에는 이를 참조하는 Blueprint 배선을 시작하지 않는다.
-이 경계에 걸리면 TD-001에 따라 C05 의존 경로만 정지한다.
+D-0031 supersedes the former User Defined Enum/Struct prerequisite. UHT owns
+the reflected types, `UTamerCommandEventLibrary` owns Attack/Follow event
+construction and invariant validation, and a headless editor commandlet checks
+the exact enumerators and seven reflected fields. No schema `.uasset` or manual
+owner authoring is required before Blueprint integration.
 
 ## 테스트 계획
 

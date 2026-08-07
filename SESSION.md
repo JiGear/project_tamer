@@ -2,6 +2,19 @@
 
 ## Current State
 
+- D-0030 permanently batches human Editor/PIE QA for later consolidated owner
+  review. Automated implementation/compile/evidence continues without stopping
+  at each human check, but deferred checks remain open and cannot complete a
+  milestone or unlock a semantically dependent path by assumption.
+
+- C05 Step 1 is no longer blocked on manual schema assets. D-0031 makes the
+  four canonical enums and seven-field command event native reflected types.
+  `UTamerCommandEventLibrary` supplies Attack/Follow builders and invariant
+  validation. Hidden UBT and the reflection commandlet pass; exact summary is
+  `TAMER_COMMAND_SCHEMA_SUMMARY Valid=true`. Next is deciding whether Step 2
+  WindRush execution also moves into a reusable native component or remains
+  Blueprint-owned with only the schema native.
+
 - 2026-08-07 animation recovery: after the owner reported blank previews, the
   eight pre-Jump Trainer animation/AnimBlueprint packages were restored exactly
   from known-good `931f97d`; Jump, BP_Trainer, and systemization source remain.

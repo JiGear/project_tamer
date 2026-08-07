@@ -20,11 +20,12 @@
 - `Unreal/Content/Tamer/Party/BPC_Command.uasset`
 - `Unreal/Content/Tamer/Party/BPC_Party.uasset`
 - `Unreal/Content/Tamer/AI/Characters/BP_LearningAI.uasset`
-- `Unreal/Content/Tamer/Data/Enums/E_TamerCommandType.uasset`
-- `Unreal/Content/Tamer/Data/Enums/E_TamerRecipientScope.uasset`
-- `Unreal/Content/Tamer/Data/Enums/E_TamerCommandTargetType.uasset`
-- `Unreal/Content/Tamer/Data/Enums/E_TamerCommandArt.uasset`
-- `Unreal/Content/Tamer/Data/Structs/S_TamerCommandEvent.uasset`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandTypes.h`
+- `Unreal/Source/TamerRuntime/Public/TamerCommandEventLibrary.h`
+- `Unreal/Source/TamerRuntime/Private/TamerCommandEventLibrary.cpp`
+- `Unreal/Source/TamerRuntime/TamerRuntime.Build.cs`
+- `Unreal/Source/TamerEditor/Public/TamerCommandSchemaAuditCommandlet.h`
+- `Unreal/Source/TamerEditor/Private/TamerCommandSchemaAuditCommandlet.cpp`
 - `docs/design/C05-combat-v05-vertical-slice.md`
 - `docs/milestones/C05-combat-v05-vertical-slice.md`
 - `docs/devlog/**`
@@ -50,7 +51,7 @@
 
 ### 1. Canonical command event
 
-1. Blueprint User Defined Enum/Struct 설계를 확정한다.
+1. D-0031 native `UENUM/USTRUCT` 설계를 구현한다.
 2. 공용 이벤트 필드는 `CommandType`, `RecipientScope`, `Recipients`,
    `CommandTargetType`, `CommandTargetActor`, `CommandTargetPosition`,
    `ContextTags`로 고정한다.
@@ -69,21 +70,20 @@
 5. 기존 에셋만으로 HUD 문구와 명확한 임시 시각 피드백 두 채널을 제공한다.
 6. 기본 공격, Follow, FreeHunt, 선택/전체 명령 회귀를 확인한다.
 
-## Owner/editor prerequisites
+## Schema prerequisite
 
-MCP로 User Defined Enum/Struct의 열거 항목과 필드를 안전하게 생성할 수 없으면,
-D-0012 형식으로 오너에게 정확히 한 검증 크기의 Unreal Editor 작업만 안내한다.
-해당 에셋이 저장되기 전에는 이를 참조하는 Blueprint 배선으로 진행하지 않는다.
+D-0031 removes the manual User Defined Enum/Struct prerequisite. Native UHT
+types must pass compile and the reflection commandlet before Blueprint wiring.
 
 ## Definition of Done
 
 ### Automated/editor gates
 
-1. PowerShell exact schema-file existence check:
-   `powershell -NoProfile -Command "$need=@('Unreal/Content/Tamer/Data/Enums/E_TamerCommandType.uasset','Unreal/Content/Tamer/Data/Enums/E_TamerRecipientScope.uasset','Unreal/Content/Tamer/Data/Enums/E_TamerCommandTargetType.uasset','Unreal/Content/Tamer/Data/Enums/E_TamerCommandArt.uasset','Unreal/Content/Tamer/Data/Structs/S_TamerCommandEvent.uasset'); foreach($p in $need){if(-not (Test-Path $p)){Write-Error \"Missing $p\";exit 1}}; exit 0"`
-   - Expected: exit code 0; 신규 schema 에셋 5개가 모두 저장됨
-2. Unreal Editor에서 Enum 항목과 Struct 7필드의 이름·타입을 design과 대조
-   - Expected: 항목·필드·타입이 정확히 일치
+1. Hidden UBT `UnrealEditor Win64 Development` compile
+   - Expected: exit code 0, UHT and both Tamer modules link successfully
+2. Headless `-run=TamerCommandSchemaAudit -NoAssetRegistryCache`
+   - Expected: exit code 0, four `ENUM_OK`, one `STRUCT_OK Fields=7`,
+     `TAMER_COMMAND_SCHEMA_SUMMARY Valid=true`
 3. 모든 변경 Blueprint에 `compile_blueprint(warnings_as_errors=true)` 실행
    - Expected: 모든 에셋 `success=true`, error/warning 0
 4. 변경 에셋에 targeted save 실행
@@ -133,3 +133,26 @@ edits the Q/E/R callsites after this evidence, so selected/all-party recipient
 checks must run again after A02 and before C05 product wiring. A post-C05
 restart/duplicate/error regression remains required by the final DoD; this
 evidence does not pre-approve Step 2 or later PIE results.
+
+## Step 1 native schema evidence — 2026-08-07
+
+- D-0031 replaced the blocked User Defined Enum/Struct assets with reflected
+  native types while preserving every confirmed enumerator and canonical field.
+- Added `UTamerCommandEventLibrary` so Blueprint integration constructs only
+  canonical Attack/Enemy and Follow/Trainer events from the already-resolved
+  recipient array. FreeHunt has no native builder and therefore cannot emit a
+  fake Move event through this API.
+- The library rejects empty/invalid/duplicate recipients, enforces exactly one
+  recipient for Single scope, and validates Actor/None target consistency.
+- UBT attempt 1 completed UHT and linked `TamerRuntime`, then failed linking
+  the editor audit because `TamerEditor` lacked its direct `GameplayTags`
+  dependency. The machine was also near the UBA memory threshold.
+- Added the missing editor-only dependency and limited the retry with
+  `-MaxParallelActions=2`. UBT retry exited `0`, `Result: Succeeded`.
+- Cache-disabled headless schema audit exited `0`: enum entry counts are
+  `4/2/6/2`, `FTamerCommandEvent` has exactly seven fields of the expected
+  reflected types, builder mappings are `Attack→Enemy` and `Follow→Trainer`,
+  an empty-recipient event is rejected, and
+  `TAMER_COMMAND_SCHEMA_SUMMARY Valid=true`.
+- Step 1 native schema is automatic-gate complete. Blueprint exposure and all
+  runtime behavior remain in the D-0030 consolidated owner QA queue.

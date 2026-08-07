@@ -8,6 +8,19 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **QA scheduling (D-0030):** human Editor-preview and PIE checks are now
+  accumulated for one later consolidated owner pass. Automatic work continues
+  on independent paths; deferred QA is never counted as passed. Required
+  editor-authored schemas remain authoring dependencies rather than QA waivers.
+
+- **C05 Step 1 native schema (D-0031):** the four canonical command enums and
+  seven-field event are now reflected C++ types in `TamerRuntime`; Attack and
+  Follow builders plus invariant validation are compiled. Hidden UBT and the
+  reflection commandlet pass (`Valid=true`). The former manual Enum/Struct
+  asset prerequisite is removed. Next C05 work is the WindRush ownership
+  boundary and thin Blueprint integration; its Editor/PIE checks accumulate
+  under D-0030.
+
 - **S01 systemization source pass (2026-08-07):** A02's temporary runtime
   world scan, raw input polling, reflected Blueprint-property reads, collision
   death inference, and Trainer-only animation paths are removed. A reusable
@@ -172,7 +185,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart and D-0022 recipient/selection baseline owner-PIE passed; presentation/tuning residuals remain) |
 | A01 | Trainer 160 cm rigged visual preview import | M1 | simple | DONE (owner PIE: corrected character visible, scale/ground placement acceptable, movement works; animation hookup deferred) |
 | A02 | Trainer current-feature animation integration | A01/D-0025 | complex | IN PROGRESS (retarget assets authored; native `TamerRuntime` source reconciled and read-only reviewed; UBT clean compile now proven — exit 0, `Result: Succeeded` — after an earlier SDK-missing failure; module load, BP wiring, Blueprint compile, preview, and PIE still pending) |
-| C05 | Combat v0.5 vertical slice — command event and WindRush | M5/D-0022 baseline | complex | IN PROGRESS (Step 0 recipient baseline passed; Step 1 Enum/Struct schema prerequisite next) |
+| C05 | Combat v0.5 vertical slice — command event and WindRush | M5/D-0022 baseline | complex | IN PROGRESS (Step 1 native schema compile/reflection-clean; Step 2 ownership/integration next) |
 | R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | PLANNED |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |

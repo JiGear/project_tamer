@@ -11,6 +11,7 @@ public class TamerEditor : ModuleRules
             "CoreUObject",
             "Engine",
             "AssetRegistry",
+            "GameplayTags",
             "TamerRuntime"
         });
     }

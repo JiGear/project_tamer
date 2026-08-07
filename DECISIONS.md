@@ -431,3 +431,35 @@ Permanent owner workflow and architecture policy.
    instead of spending a long cycle speculating or repeatedly polling.
 
 2026-08-07 — TD-010 retired at the end of the animation recovery verification cycle; restored packages passed cache-disabled load/playability checks, and execution returned to the normal owner Editor/PIE handoff boundary.
+
+## D-0030 (2026-08-07) — Batch human Editor/PIE QA permanently
+
+Permanent owner workflow policy for Tamer development.
+
+1. Do not stop automatic implementation, compile, static inspection, or
+   evidence work at every human Editor-preview or PIE checkpoint.
+2. Accumulate those human checks into a consolidated QA checklist and hand
+   them to the owner in a later batch.
+3. A deferred check remains open: never infer a pass, mark a milestone done,
+   or advance a semantically dependent path as though the owner signed it off.
+4. Independent implementation may continue while deferred QA accumulates.
+   Required editor-authored schema/configuration is an authoring dependency,
+   not QA, and still blocks only the path that consumes it.
+
+## D-0031 (2026-08-07) — C05 canonical command schema is native
+
+Owner-approved ownership change for the C05 canonical command contract.
+
+1. `ETamerCommandType`, `ETamerRecipientScope`,
+   `ETamerCommandTargetType`, `ETamerCommandArt`, and
+   `FTamerCommandEvent` are native reflected types in `TamerRuntime`, not User
+   Defined Enum/Struct assets under `/Game`.
+2. The previously confirmed enumerators and seven canonical fields remain
+   unchanged. `Issuer` and `CommandSequence` remain outside the canonical
+   event, and C05 still emits an empty `ContextTags` container.
+3. Blueprint remains the thin integration layer for the existing Q/E/R and
+   Blackboard callsites. Native schema ownership does not replace
+   `E_TamerCommand`, change existing public Blueprint signatures, or authorize
+   a competing FreeHunt/Move event.
+4. UHT/UBT and a reflection-based commandlet are the automatic schema gate;
+   later consolidated Editor/PIE QA verifies Blueprint exposure and behavior.
