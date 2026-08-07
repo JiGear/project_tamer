@@ -18,7 +18,7 @@ constexpr float Edge = 1080.0f;
 struct FDecorationSpec
 {
     const TCHAR* Name;
-    const TCHAR* MeshPath;
+    FName MeshKey;
     FVector Location;
     FRotator Rotation = FRotator::ZeroRotator;
     FVector Scale = FVector::OneVector;
@@ -28,16 +28,51 @@ void AddPreset(UTamerEnvironmentSubsystem& Subsystem, const TArray<FDecorationSp
 {
     for (const FDecorationSpec& Spec : Specs)
     {
-        Subsystem.AddDecoration(Spec.Name, Spec.MeshPath, FTransform(Spec.Rotation, Spec.Location, Spec.Scale));
+        Subsystem.AddDecoration(Spec.Name, Spec.MeshKey, FTransform(Spec.Rotation, Spec.Location, Spec.Scale));
     }
 }
+}
+
+UTamerEnvironmentSubsystem::UTamerEnvironmentSubsystem()
+{
+    MeshAssets = {
+        {TEXT("Mountain"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/BackgroundMountains/SM_BackgroundMountainA.SM_BackgroundMountainA")))},
+        {TEXT("Oak"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Oak/SM_OakAdultD.SM_OakAdultD")))},
+        {TEXT("TreeB"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeB.SM_GenericTreeB")))},
+        {TEXT("TreeD"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeD.SM_GenericTreeD")))},
+        {TEXT("Fern"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Plants/Ferns/SM_FernDClusterVariantB.SM_FernDClusterVariantB")))},
+        {TEXT("RockBig"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockBigC.SM_RockBigC")))},
+        {TEXT("RockSmall"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockSmallE.SM_RockSmallE")))},
+        {TEXT("GrassMoundA"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundA.SM_GrassMoundA")))},
+        {TEXT("GrassMoundD"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundD.SM_GrassMoundD")))},
+        {TEXT("DirtMound"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_DirtMoundD.SM_DirtMoundD")))},
+        {TEXT("Willow"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/WeepingWillow/SM_WillowTreeAdultA.SM_WillowTreeAdultA")))},
+        {TEXT("Rubble"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallRubbleA.SM_RuinedWallRubbleA")))},
+        {TEXT("Wall"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallA.SM_RuinedWallA")))},
+        {TEXT("Campfire"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Props/Campfire/SM_CampfireASmall.SM_CampfireASmall")))},
+        {TEXT("Birch"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Birch/SM_BirchTreeYoungCSimple.SM_BirchTreeYoungCSimple")))},
+        {TEXT("Bush"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Bushes/SM_BushA.SM_BushA")))},
+        {TEXT("MixedGrass"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_MixedGrassLumpLargeB.SM_MixedGrassLumpLargeB")))},
+        {TEXT("TallGrass"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_GrassLumpLargeFTall.SM_GrassLumpLargeFTall")))},
+        {TEXT("Root"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeRoots/SM_TreeRootB.SM_TreeRootB")))},
+        {TEXT("Stump"), TSoftObjectPtr<UStaticMesh>(FSoftObjectPath(TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeStumps/SM_TreeStumpNormalC.SM_TreeStumpNormalC")))},
+    };
+    LutAssets = {
+        {TEXT("Landscape"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Landscape-.Landscape-")))},
+        {TEXT("Adventure"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure")))},
+        {TEXT("Afternoon"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon")))},
+    };
 }
 
 void UTamerEnvironmentSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+}
 
-    if (!IsTamerLabWorld())
+void UTamerEnvironmentSubsystem::OnWorldBeginPlay(UWorld& InWorld)
+{
+    Super::OnWorldBeginPlay(InWorld);
+    if (&InWorld != GetWorld() || !IsTamerLabWorld())
     {
         return;
     }
@@ -174,64 +209,46 @@ void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
     Root->RegisterComponent();
 
     using namespace TamerEnvironment;
-    const TCHAR* LutPath = nullptr;
+    FName LutKey = NAME_None;
     switch (Theme)
     {
     case ETheme::Grass:
         AddPreset(*this, {
-            {TEXT("GrassMountain"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/BackgroundMountains/SM_BackgroundMountainA.SM_BackgroundMountainA"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.2f)},
-            {TEXT("GrassOak"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Oak/SM_OakAdultD.SM_OakAdultD"), FVector(-Perimeter, -600, 0), FRotator(0, 25, 0)},
-            {TEXT("GrassTree"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeB.SM_GenericTreeB"), FVector(Perimeter, 380, 0), FRotator(0, -30, 0)},
-            {TEXT("GrassFern"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Plants/Ferns/SM_FernDClusterVariantB.SM_FernDClusterVariantB"), FVector(-Edge, 760, 0), FRotator(0, 80, 0), FVector(1.4f)},
-            {TEXT("GrassRock"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockBigC.SM_RockBigC"), FVector(Edge, -780, 0), FRotator(0, -70, 0)},
-            {TEXT("GrassMound"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundA.SM_GrassMoundA"), FVector(-720, Perimeter, 0), FRotator(0, 10, 0), FVector(1.6f)}
+            {TEXT("GrassMountain"), TEXT("Mountain"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.2f)}, {TEXT("GrassOak"), TEXT("Oak"), FVector(-Perimeter, -600, 0), FRotator(0, 25, 0)}, {TEXT("GrassTree"), TEXT("TreeB"), FVector(Perimeter, 380, 0), FRotator(0, -30, 0)}, {TEXT("GrassFern"), TEXT("Fern"), FVector(-Edge, 760, 0), FRotator(0, 80, 0), FVector(1.4f)}, {TEXT("GrassRock"), TEXT("RockBig"), FVector(Edge, -780, 0), FRotator(0, -70, 0)}, {TEXT("GrassMound"), TEXT("GrassMoundA"), FVector(-720, Perimeter, 0), FRotator(0, 10, 0), FVector(1.6f)}
         });
-        LutPath = TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Landscape-.Landscape-");
+        LutKey = TEXT("Landscape");
         break;
     case ETheme::Fire:
         AddPreset(*this, {
-            {TEXT("FireTree"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/GenericTrees/SM_GenericTreeD.SM_GenericTreeD"), FVector(-Perimeter, 520, 0), FRotator(0, 65, 0)},
-            {TEXT("FireWillow"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/WeepingWillow/SM_WillowTreeAdultA.SM_WillowTreeAdultA"), FVector(Perimeter, -520, 0), FRotator(0, -45, 0)},
-            {TEXT("FireDirt"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_DirtMoundD.SM_DirtMoundD"), FVector(-760, Perimeter, 0), FRotator(0, 20, 0), FVector(1.5f)},
-            {TEXT("FireRubble"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallRubbleA.SM_RuinedWallRubbleA"), FVector(780, Perimeter, 0), FRotator(0, 180, 0)},
-            {TEXT("FireRock"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockSmallE.SM_RockSmallE"), FVector(-Edge, -800, 0), FRotator(0, 120, 0), FVector(1.5f)},
-            {TEXT("FireCamp"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Props/Campfire/SM_CampfireASmall.SM_CampfireASmall"), FVector(Edge, 820, 0), FRotator(0, -90, 0)}
+            {TEXT("FireTree"), TEXT("TreeD"), FVector(-Perimeter, 520, 0), FRotator(0, 65, 0)}, {TEXT("FireWillow"), TEXT("Willow"), FVector(Perimeter, -520, 0), FRotator(0, -45, 0)}, {TEXT("FireDirt"), TEXT("DirtMound"), FVector(-1450, 1450, 0), FRotator(0, 20, 0), FVector(0.75f)}, {TEXT("FireRubble"), TEXT("Rubble"), FVector(780, Perimeter, 0), FRotator(0, 180, 0)}, {TEXT("FireRock"), TEXT("RockSmall"), FVector(-Edge, -800, 0), FRotator(0, 120, 0), FVector(1.5f)}, {TEXT("FireCamp"), TEXT("Campfire"), FVector(Edge, 820, 0), FRotator(0, -90, 0)}
         });
-        LutPath = TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure");
+        LutKey = TEXT("Adventure");
         break;
     case ETheme::Water:
         AddPreset(*this, {
-            {TEXT("WaterBirch"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/Birch/SM_BirchTreeYoungCSimple.SM_BirchTreeYoungCSimple"), FVector(-Perimeter, -480, 0), FRotator(0, 20, 0), FVector(1.3f)},
-            {TEXT("WaterWillow"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/WeepingWillow/SM_WillowTreeAdultA.SM_WillowTreeAdultA"), FVector(Perimeter, 560, 0), FRotator(0, 150, 0)},
-            {TEXT("WaterBush"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Bushes/SM_BushA.SM_BushA"), FVector(-Edge, 760, 0), FRotator(0, -15, 0), FVector(1.6f)},
-            {TEXT("WaterGrass"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_MixedGrassLumpLargeB.SM_MixedGrassLumpLargeB"), FVector(Edge, -760, 0), FRotator(0, 90, 0), FVector(1.6f)},
-            {TEXT("WaterRoot"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeRoots/SM_TreeRootB.SM_TreeRootB"), FVector(760, Perimeter, 0), FRotator(0, 180, 0)},
-            {TEXT("WaterMound"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/Mounds/SM_GrassMoundD.SM_GrassMoundD"), FVector(-800, Perimeter, 0), FRotator(0, 15, 0), FVector(1.5f)}
+            {TEXT("WaterBirch"), TEXT("Birch"), FVector(-Perimeter, -480, 0), FRotator(0, 20, 0), FVector(1.3f)}, {TEXT("WaterWillow"), TEXT("Willow"), FVector(Perimeter, 560, 0), FRotator(0, 150, 0)}, {TEXT("WaterBush"), TEXT("Bush"), FVector(-Edge, 760, 0), FRotator(0, -15, 0), FVector(1.6f)}, {TEXT("WaterGrass"), TEXT("MixedGrass"), FVector(Edge, -760, 0), FRotator(0, 90, 0), FVector(1.6f)}, {TEXT("WaterRoot"), TEXT("Root"), FVector(760, Perimeter, 0), FRotator(0, 180, 0)}, {TEXT("WaterMound"), TEXT("GrassMoundD"), FVector(-800, Perimeter, 0), FRotator(0, 15, 0), FVector(1.5f)}
         });
-        LutPath = TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon");
+        LutKey = TEXT("Afternoon");
         break;
     case ETheme::Boss:
         AddPreset(*this, {
-            {TEXT("BossMountain"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Ground/BackgroundMountains/SM_BackgroundMountainA.SM_BackgroundMountainA"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.5f)},
-            {TEXT("BossWallLeft"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallA.SM_RuinedWallA"), FVector(-Perimeter, 220, 0), FRotator(0, 90, 0)},
-            {TEXT("BossWallRight"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Arch/RuinedWalls/SM_RuinedWallA.SM_RuinedWallA"), FVector(Perimeter, -220, 0), FRotator(0, -90, 0)},
-            {TEXT("BossStump"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Trees/TreeStumps/SM_TreeStumpNormalC.SM_TreeStumpNormalC"), FVector(-Edge, -760, 0), FRotator(0, 50, 0), FVector(1.7f)},
-            {TEXT("BossRock"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/Rocks/SM_RockBigC.SM_RockBigC"), FVector(Edge, 760, 0), FRotator(0, -40, 0), FVector(1.4f)},
-            {TEXT("BossGrass"), TEXT("/Game/VRS_LowPolyNatureEssentials/Meshes/Env/GrassLumps/SM_GrassLumpLargeFTall.SM_GrassLumpLargeFTall"), FVector(-700, Perimeter, 0), FRotator(0, 0, 0), FVector(1.6f)}
+            {TEXT("BossMountain"), TEXT("Mountain"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.5f)}, {TEXT("BossWallLeft"), TEXT("Wall"), FVector(-Perimeter, 220, 0), FRotator(0, 90, 0)}, {TEXT("BossWallRight"), TEXT("Wall"), FVector(Perimeter, -220, 0), FRotator(0, -90, 0)}, {TEXT("BossStump"), TEXT("Stump"), FVector(-Edge, -760, 0), FRotator(0, 50, 0), FVector(1.7f)}, {TEXT("BossRock"), TEXT("RockBig"), FVector(Edge, 760, 0), FRotator(0, -40, 0), FVector(1.4f)}, {TEXT("BossGrass"), TEXT("TallGrass"), FVector(-700, Perimeter, 0), FRotator(0, 0, 0), FVector(1.6f)}
         });
-        LutPath = TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure");
+        LutKey = TEXT("Adventure");
         break;
     default:
         return;
     }
 
-    if (LutPath)
+    if (const TSoftObjectPtr<UTexture>* LutReference = LutAssets.Find(LutKey))
     {
-        if (UTexture* Lut = LoadObject<UTexture>(nullptr, LutPath))
+        if (UTexture* Lut = LutReference->LoadSynchronous())
         {
             ColorGrade = NewObject<UPostProcessComponent>(DressingOwner, TEXT("EnvironmentColorGrade"));
             DressingOwner->AddInstanceComponent(ColorGrade);
             ColorGrade->bUnbound = true;
+            ColorGrade->Settings.bOverride_ColorGradingLUT = true;
+            ColorGrade->Settings.bOverride_ColorGradingIntensity = true;
             ColorGrade->Settings.ColorGradingLUT = Lut;
             ColorGrade->Settings.ColorGradingIntensity = 0.12f;
             ColorGrade->RegisterComponent();
@@ -252,7 +269,7 @@ void UTamerEnvironmentSubsystem::ClearDressing()
 
 UStaticMeshComponent* UTamerEnvironmentSubsystem::AddDecoration(
     const TCHAR* ComponentName,
-    const TCHAR* MeshPath,
+    FName MeshKey,
     const FTransform& Transform)
 {
     if (!IsValid(DressingOwner))
@@ -260,7 +277,8 @@ UStaticMeshComponent* UTamerEnvironmentSubsystem::AddDecoration(
         return nullptr;
     }
 
-    UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, MeshPath);
+    const TSoftObjectPtr<UStaticMesh>* MeshReference = MeshAssets.Find(MeshKey);
+    UStaticMesh* Mesh = MeshReference ? MeshReference->LoadSynchronous() : nullptr;
     if (!Mesh)
     {
         return nullptr;

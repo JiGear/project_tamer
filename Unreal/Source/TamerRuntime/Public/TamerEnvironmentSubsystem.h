@@ -7,7 +7,9 @@
 class AActor;
 class UPostProcessComponent;
 class UStaticMeshComponent;
+class UStaticMesh;
 class UTamerRunSubsystem;
+class UTexture;
 
 /** Native-only, runtime dressing for the Episode 1 lab. It never changes the map package. */
 UCLASS()
@@ -16,7 +18,10 @@ class TAMERRUNTIME_API UTamerEnvironmentSubsystem final : public UWorldSubsystem
     GENERATED_BODY()
 
 public:
+    UTamerEnvironmentSubsystem();
+
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    virtual void OnWorldBeginPlay(UWorld& InWorld) override;
     virtual void Deinitialize() override;
 
     UFUNCTION(BlueprintPure, Category="Tamer|Environment")
@@ -32,7 +37,7 @@ public:
     int32 GetDressingMeshCount() const;
 
     // Kept native-only so the fixed presets cannot become gameplay-authored state.
-    UStaticMeshComponent* AddDecoration(const TCHAR* ComponentName, const TCHAR* MeshPath, const FTransform& Transform);
+    UStaticMeshComponent* AddDecoration(const TCHAR* ComponentName, FName MeshKey, const FTransform& Transform);
 
 private:
     enum class ETheme : uint8
@@ -64,6 +69,13 @@ private:
 
     UPROPERTY(Transient)
     TObjectPtr<UPostProcessComponent> ColorGrade;
+
+    // Serialized CDO references make every cook dependency explicit, while runtime loads remain optional.
+    UPROPERTY()
+    TMap<FName, TSoftObjectPtr<UStaticMesh>> MeshAssets;
+
+    UPROPERTY()
+    TMap<FName, TSoftObjectPtr<UTexture>> LutAssets;
 
     FName CachedNodeId = NAME_None;
     ETheme CachedTheme = ETheme::None;
