@@ -8,6 +8,13 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **R1-Q1 compatibility closure:** dynamic route layout, deterministic enabled
+  focus, and conservative world/widget/pause/input lifecycle cleanup are
+  implemented. Candidate `4f3cefe` passes UBT, synthetic new-ID/sparse-depth
+  bounds and overlap checks, every existing route/event check, whole-project
+  Blueprint compilation, and final review. Human 1280x720/1920x1080 input and
+  travel observation remains deferred under D-0030.
+
 - **D-0035 quality compatibility rule:** each quality slice now closes its
   relevant Blueprint/native API, input, layout, runtime-state, and data-growth
   compatibility in the same unit. The next bounded R1 quality slice is route

@@ -2,6 +2,15 @@
 
 ## Current State
 
+- R1-Q1 route presentation compatibility is integrated at candidate `4f3cefe`:
+  NodeId coordinate special cases are gone; depth/ID-sorted layout grows for
+  new IDs and sparse depths with shared line/button geometry. Reachable/event
+  actions receive deterministic Slate focus, and GameInstance/world cleanup
+  no longer leaves stale widgets or overwrites foreign input modes. UBT,
+  dynamic/no-overlap/sparse-depth route audits, all existing route flows, full
+  Blueprint compile, and final read-only review pass. D-0030 keeps the two
+  16:9/input/travel PIE observations open.
+
 - D-0035 is the permanent quality-cycle rule: every quality slice now includes
   compatibility closure for existing Blueprint/native contracts, input,
   supported layouts, saved/runtime state, and data-driven content growth, with

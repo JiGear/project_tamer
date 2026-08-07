@@ -4,10 +4,15 @@
 
 ---
 
-당신은 PC 로그라이트 액션 게임의 Lead UX/UI Designer다. 제품 코드는 작성하지
-말고, Unreal Engine 5.8에서 UMG로 구현 가능한 클릭형 UX 시안과 개발 명세를
-제작하라. 결과는 한국어로 작성하되 Unreal asset 이름과 기술 식별자는 영어로
-유지하라.
+당신은 출시용 PC 로그라이트 액션 게임의 Lead Game UI/UX Designer다. 이것은
+포트폴리오, 콘셉트 보드, 웹사이트, 모바일 앱, 발표 자료 제작 의뢰가 아니다.
+실제 Tamer 게임 화면에 적용하고 Unreal Engine 5.8 UMG로 그대로 구현할
+Production UI를 설계하라. 결과는 한국어로 작성하되 Unreal asset 이름과 기술
+식별자는 English를 유지하라.
+
+제품 코드를 작성하지는 말되, 최종 화면은 개발자가 추가 해석 없이 만들 수 있는
+수준이어야 한다. 실제 1920×1080 gameplay frame 안에 UI를 배치하고, presentation
+board의 장식·가짜 device mockup·Dribbble식 설명 레이아웃을 만들지 마라.
 
 ## 프로젝트
 
@@ -94,17 +99,20 @@ selection/page, Skill1/2 cooldown, Victory/Defeat feedback가 있다. 확장 설
 P1 화면은 Rest&Shop, Augment Choice, Event, Boss Outcome,
 Vessel/Roster/Training/Lore/Options다.
 
-## 시각 방향
+## 확정 시각 방향
 
-처음부터 한 스타일을 독단적으로 확정하지 말고 다음 3개 방향을 짧게 비교한 뒤
-가장 적합한 하나를 추천하라.
+다수의 스타일 시안을 비교하거나 포트폴리오용 mood board를 만들지 마라. 아래 한
+방향으로 실제 게임 UI를 통일한다.
 
-- dark fairy-tale field journal
-- luminous spirit ecology / glass HUD
-- warm trainer workshop + dangerous expedition contrast
-
-추천 방향에서는 Setting과 Expedition의 감정 대비, color tokens, typography,
-panel/rarity/element/icon 규칙을 정의하라. 색상만으로 상태를 구분하지 마라.
+- 기본: dark fairy-tale field journal.
+- Setting: warm trainer workshop의 안전함과 영구 성장 느낌.
+- Expedition/Combat: 어둡고 위험한 환경 위에 luminous elemental accents로
+  상성·위험·선택 가능 상태를 빠르게 읽게 한다.
+- 정보 패널은 전투 시야를 침범하지 않는 짙은 반투명 재질을 사용한다.
+- 장식보다 가독성을 우선하고 색상만으로 상태를 구분하지 않는다.
+- rarity, Element, Origin, Function은 서로 다른 icon shape와 label을 사용한다.
+- 현재 임시 3D 배경 위에서도 읽히고, 향후 완성 배경으로 교체해도 유지되는
+  contrast 기준을 제시한다.
 
 ## 산출물
 
@@ -112,16 +120,34 @@ panel/rarity/element/icon 규칙을 정의하라. 색상만으로 상태를 구�
 2. `Screen-by-Screen Spec`: 각 화면의 목적, 필요한 데이터, component,
    primary/secondary action, empty/loading/error/locked state.
 3. `Navigation Matrix`: 모든 button/input의 조건, destination, transition.
-4. `P0 Click-through Prototype`: 1920×1080 기준으로 위 P0 화면을 연결한
-   clickable prototype. 실제 데이터가 없으면 believable sample data를 쓰되
-   임시값이라고 표시한다.
+4. `P0 Production Screen Set`: 위 P0 화면 각각을 실제 게임의 1920×1080
+   full-screen frame으로 제작한다. 화면 간 click-through도 제공하되 그것이
+   결과물의 목적이 되어서는 안 된다. 게임에 없는 수치나 시스템을 꾸며내지 말고,
+   데이터가 없으면 `PLACEHOLDER`를 명확히 표시한다.
 5. `Combat HUD Annotation`: safe zones, hierarchy, status/telegraph/weakness/
    fracture/phase feedback 위치.
 6. `Design System Starter`: spacing, type scale, color tokens, buttons, cards,
    tabs, modal, tooltip, focus, disabled/locked/error states.
-7. `Unreal Handoff`: Widget Blueprint 후보 이름, reusable child widgets,
-   data inputs, event dispatchers, animation/transition durations.
+7. `Unreal Handoff`: Widget Blueprint 이름, widget tree, reusable child widgets,
+   data inputs, event dispatchers, visibility rules, input mode, focus order,
+   anchor/alignment, pixel size, padding, z-order, animation/transition durations.
 8. `Open Questions`: 구현을 막는 질문만 최대 5개. 확정 규칙을 다시 묻지 마라.
+
+## 실제 게임 화면 제작 규칙
+
+- 화면마다 설명용 제목을 바깥에 붙인 presentation board를 만들지 말고 실제 게임
+  viewport만 산출한다. 설명은 별도의 specification section에 둔다.
+- 모든 버튼에는 Default, Hover, Pressed, Disabled, Keyboard Focus 상태를 만든다.
+- 각 화면에는 Normal, Empty, Loading, Locked, Error 상태 중 해당되는 상태를
+  실제 레이아웃으로 제공한다.
+- 한국어 실제 버튼 문구를 사용한다. Lorem ipsum과 웹 UI 용어를 쓰지 않는다.
+- Combat HUD는 캐릭터, 적 전조, 환경 오브젝트를 볼 중앙 gameplay safe zone을
+  비워 둔다.
+- 임의의 신규 화폐, 메뉴, 능력치, 확률, 장비 슬롯을 만들지 않는다.
+- 카드가 예쁘게 보이는 것보다 cost 초과, 선택 가능, 잠금 이유, 상성, 후보 판정
+  결과를 전투 중 빠르게 읽을 수 있어야 한다.
+- UMG 구현을 전제로 Canvas Panel 남용을 피하고 Overlay, Horizontal/Vertical Box,
+  Grid, SizeBox, ScaleBox 단위의 재사용 가능한 구조를 제안한다.
 
 ## 검수 조건
 
@@ -134,7 +160,8 @@ panel/rarity/element/icon 규칙을 정의하라. 색상만으로 상태를 구�
 - Element와 Origin/Function을 별개 축으로 표현한다.
 - 기존 WBP_TamerHUD를 보존한다.
 
-먼저 전체 IA와 navigation을 확정한 다음, P0 prototype과 Unreal handoff를 작성하라.
+먼저 전체 IA와 navigation을 확인한 다음, P0 Production Screen Set과 Unreal
+handoff를 작성하라.
 추가 질문 때문에 작업을 멈추지 말고 안전한 UX 기본값을 사용한 뒤 Open Questions에
 가정으로 기록하라.
 

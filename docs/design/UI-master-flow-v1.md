@@ -361,7 +361,7 @@ S20 Pause → S06 Combat HUD / S01 Main Menu
 
 ## 8. 우선순위와 구현 순서
 
-### P0-A — 클릭 가능한 UX 시안
+### P0-A — 실제 게임용 Production UI 시안
 
 1. Setting Hub
 2. Episode Select
@@ -384,7 +384,7 @@ S20 Pause → S06 Combat HUD / S01 Main Menu
 
 Rest/Shop, Augment, Event, Boss Outcome, Vessel/Roster/Training/Lore.
 
-## 9. Claude/Figma 시안 검수 기준
+## 9. Production UI 시안 검수 기준
 
 - 한눈에 현재 계층이 Setting/Map/Encounter/Result 중 어디인지 알 수 있다.
 - 모든 버튼의 목적지와 disabled 이유가 명확하다.
@@ -394,3 +394,9 @@ Rest/Shop, Augment, Event, Boss Outcome, Vessel/Roster/Training/Lore.
 - Retreat가 Game Over/Death로 표기되지 않는다.
 - 1920×1080에서 핵심 정보가 겹치지 않으며 80% UI scale에서도 읽힌다.
 - 기존 `WBP_TamerHUD` 기능을 삭제하거나 처음부터 재구축하지 않는다.
+- 포트폴리오 보드, 모바일 앱, 웹 대시보드, 가짜 디바이스 목업 형태로 만들지
+  않는다. 실제 플레이 화면을 가리는 설명 문구나 디자인 발표용 주석은 별도
+  handoff 문서에만 둔다.
+- 모든 시안은 게임의 실제 `1920×1080` 전체 화면으로 제공하고, UMG에서 바로
+  옮길 수 있도록 pixel size, anchor, alignment, padding, z-order, visibility,
+  focus, hover/pressed/disabled 상태를 함께 명시한다.

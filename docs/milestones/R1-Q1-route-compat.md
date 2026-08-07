@@ -59,3 +59,22 @@ reflected function/delegate signatures are excluded.
    reachable-only mouse/keyboard selection, enabled event focus, and correct
    pause/cursor/input after map↔combat/event travel. This remains open until
    the consolidated QA pass.
+
+## Evidence — 2026-08-07
+
+Candidate: `4f3cefe71908713042847eb607b06e985dfa9c95`.
+
+- UBT command from DoD 2: exit `0`, `Result: Succeeded`; log
+  `C:\Users\user\AppData\Local\Temp\tamer-evidence-4f3cefe\ubt.log`.
+- Route commandlet from DoD 3: exit `0`; `DynamicLayout=true`,
+  `NoOverlap=true`, `NewIdsAndSparseDepths=true`, and final `Valid=true`; log
+  `C:\Users\user\AppData\Local\Temp\tamer-evidence-4f3cefe\route.log`.
+- Whole-project Blueprint commandlet from DoD 4: `0 errors`, `0 warnings`,
+  `0 blueprints that failed to load`; log
+  `C:\Users\user\AppData\Local\Temp\tamer-evidence-4f3cefe\compile-all-blueprints.log`.
+- Read-only review found five ownership/bounds issues. The developer fixed
+  actual pause acquisition, foreign input-mode non-interference, exact-world
+  travel filtering, exactly-once initial refresh, and exact hit-rectangle
+  bounds. Fix re-review result: `APPROVE - no findings`.
+- Automatic DoD 1–5 pass. Human DoD 6 stays open under D-0030, so R1-Q1 is
+  compile/evidence complete but not human-PIE complete.
