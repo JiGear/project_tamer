@@ -2,6 +2,7 @@
 
 #include "Components/VerticalBox.h"
 #include "Engine/GameInstance.h"
+#include "Framework/Application/SlateApplication.h"
 #include "TamerRunSubsystem.h"
 #include "Styling/CoreStyle.h"
 #include "Rendering/DrawElements.h"
@@ -37,26 +38,6 @@ FSlateFontInfo RunFont(int32 Size)
     return FCoreStyle::GetDefaultFontStyle(TEXT("Regular"), Size);
 }
 
-FVector2f RouteNodePosition(FName NodeId)
-{
-    static const TMap<FName, FVector2f> Positions = {
-        {TEXT("R1_D1_START"), FVector2f(500.0f, 610.0f)},
-        {TEXT("R1_D2_FIRE"), FVector2f(300.0f, 470.0f)},
-        {TEXT("R1_D2_WATER"), FVector2f(700.0f, 470.0f)},
-        {TEXT("R1_D3_SHRINE"), FVector2f(120.0f, 320.0f)},
-        {TEXT("R1_D3_REST"), FVector2f(370.0f, 320.0f)},
-        {TEXT("R1_D3_TREASURE"), FVector2f(630.0f, 320.0f)},
-        {TEXT("R1_D3_AUGMENT"), FVector2f(880.0f, 320.0f)},
-        {TEXT("R1_D4_LORE"), FVector2f(500.0f, 175.0f)},
-        {TEXT("R1_D5_BOSS"), FVector2f(500.0f, 45.0f)}
-    };
-    if (const FVector2f* Position = Positions.Find(NodeId))
-    {
-        return *Position;
-    }
-    return FVector2f(500.0f, 610.0f);
-}
-
 FLinearColor RouteElementColor(ETamerElement Element)
 {
     switch (Element)
@@ -89,17 +70,19 @@ public:
     SLATE_BEGIN_ARGS(STamerRouteLines) {}
         SLATE_ARGUMENT(TArray<FTamerRunMapNode>, Nodes)
         SLATE_ARGUMENT(FTamerRunState, State)
+        SLATE_ARGUMENT(FTamerRouteLayout, Layout)
     SLATE_END_ARGS()
 
     void Construct(const FArguments& InArgs)
     {
         Nodes = InArgs._Nodes;
         State = InArgs._State;
+        Layout = InArgs._Layout;
     }
 
     virtual FVector2D ComputeDesiredSize(float) const override
     {
-        return FVector2D(1000.0f, 660.0f);
+        return FVector2D(Layout.CanvasSize.X, Layout.CanvasSize.Y);
     }
 
     virtual int32 OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeometry,
@@ -122,8 +105,14 @@ public:
                     continue;
                 }
                 const FTamerRunMapNode& To = **FoundTo;
-                FVector2f Start = RouteNodePosition(From.NodeId);
-                FVector2f End = RouteNodePosition(To.NodeId);
+                const FVector2f* StartCenter = Layout.Centers.Find(From.NodeId);
+                const FVector2f* EndCenter = Layout.Centers.Find(To.NodeId);
+                if (!StartCenter || !EndCenter)
+                {
+                    continue;
+                }
+                FVector2f Start = *StartCenter;
+                FVector2f End = *EndCenter;
                 const FVector2f Direction = (End - Start).GetSafeNormal();
                 Start += Direction * 42.0f;
                 End -= Direction * 42.0f;
@@ -155,7 +144,52 @@ public:
 private:
     TArray<FTamerRunMapNode> Nodes;
     FTamerRunState State;
+    FTamerRouteLayout Layout;
 };
+}
+
+FTamerRouteLayout BuildTamerRouteLayout(const TArray<FTamerRunMapNode>& Nodes)
+{
+    constexpr float HorizontalPitch = 160.0f;
+    constexpr float VerticalPitch = 130.0f;
+    constexpr float HorizontalMargin = 90.0f;
+    constexpr float VerticalMargin = 70.0f;
+
+    TMap<int32, TArray<const FTamerRunMapNode*>> Rows;
+    for (const FTamerRunMapNode& Node : Nodes)
+    {
+        Rows.FindOrAdd(Node.Depth).Add(&Node);
+    }
+
+    TArray<int32> Depths;
+    Rows.GetKeys(Depths);
+    Depths.Sort();
+    int32 MaxRowCount = 1;
+    for (const int32 Depth : Depths)
+    {
+        TArray<const FTamerRunMapNode*>& Row = Rows.FindChecked(Depth);
+        Row.Sort([](const FTamerRunMapNode& Left, const FTamerRunMapNode& Right)
+        {
+            return Left.NodeId.LexicalLess(Right.NodeId);
+        });
+        MaxRowCount = FMath::Max(MaxRowCount, Row.Num());
+    }
+
+    FTamerRouteLayout Layout;
+    Layout.CanvasSize.X = FMath::Max(1000.0f, HorizontalMargin * 2.0f + HorizontalPitch * FMath::Max(0, MaxRowCount - 1));
+    Layout.CanvasSize.Y = FMath::Max(660.0f, VerticalMargin * 2.0f + VerticalPitch * FMath::Max(0, Depths.Num() - 1));
+    for (int32 DepthIndex = 0; DepthIndex < Depths.Num(); ++DepthIndex)
+    {
+        const TArray<const FTamerRunMapNode*>& Row = Rows.FindChecked(Depths[DepthIndex]);
+        const float RowWidth = HorizontalPitch * FMath::Max(0, Row.Num() - 1);
+        const float StartX = (Layout.CanvasSize.X - RowWidth) * 0.5f;
+        const float Y = Layout.CanvasSize.Y - VerticalMargin - VerticalPitch * DepthIndex;
+        for (int32 NodeIndex = 0; NodeIndex < Row.Num(); ++NodeIndex)
+        {
+            Layout.Centers.Add(Row[NodeIndex]->NodeId, FVector2f(StartX + HorizontalPitch * NodeIndex, Y));
+        }
+    }
+    return Layout;
 }
 
 TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
@@ -199,31 +233,12 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
 void UTamerRunScreen::NativeConstruct()
 {
     Super::NativeConstruct();
-    if (UGameInstance* GameInstance = GetGameInstance())
-    {
-        if (UTamerRunSubsystem* Run = GameInstance->GetSubsystem<UTamerRunSubsystem>())
-        {
-            Run->OnRunStateChanged.AddUniqueDynamic(this, &UTamerRunScreen::HandleRunStateChanged);
-        }
-    }
     RefreshFromRunState();
 }
 
 void UTamerRunScreen::NativeDestruct()
 {
-    if (UGameInstance* GameInstance = GetGameInstance())
-    {
-        if (UTamerRunSubsystem* Run = GameInstance->GetSubsystem<UTamerRunSubsystem>())
-        {
-            Run->OnRunStateChanged.RemoveDynamic(this, &UTamerRunScreen::HandleRunStateChanged);
-        }
-    }
     Super::NativeDestruct();
-}
-
-void UTamerRunScreen::HandleRunStateChanged(const FTamerRunState& State)
-{
-    RefreshFromRunState();
 }
 
 void UTamerRunScreen::RefreshFromRunState()
@@ -241,6 +256,7 @@ void UTamerRunScreen::RefreshFromRunState()
 
     const FTamerRunState State = Run->GetRunState();
     ChoiceBox->ClearChildren();
+    FocusableButtons.Reset();
     if (State.Phase == ETamerRunPhase::Map)
     {
         TitleText->SetText(FText::FromString(TEXT("원정 지도  ·  다음 루트를 선택하세요")));
@@ -250,11 +266,12 @@ void UTamerRunScreen::RefreshFromRunState()
             FText::AsNumber(State.AugmentsOwned.Num())));
 
         const TArray<FTamerRunMapNode> AllNodes = Run->GetAllMapNodes();
+        const FTamerRouteLayout Layout = BuildTamerRouteLayout(AllNodes);
         TSharedRef<SConstraintCanvas> NodeCanvas = SNew(SConstraintCanvas);
         for (const FTamerRunMapNode& Node : AllNodes)
         {
             const bool bReachable = State.ReachableNodeIds.Contains(Node.NodeId);
-            const FVector2f Position = RouteNodePosition(Node.NodeId);
+            const FVector2f Position = Layout.Centers.FindChecked(Node.NodeId);
             const FLinearColor ElementColor = RouteElementColor(Node.Element);
             const FLinearColor TileColor = Node.bResolved
                 ? FLinearColor(0.10f, 0.085f, 0.065f, 0.98f)
@@ -266,11 +283,12 @@ void UTamerRunScreen::RefreshFromRunState()
                 : bReachable ? FLinearColor(0.08f, 0.07f, 0.05f, 1.0f)
                     : FLinearColor(0.50f, 0.45f, 0.37f, 1.0f);
 
+            TSharedPtr<SButton> NodeButton;
             NodeCanvas->AddSlot()
                 .Offset(FMargin(Position.X - 62.0f, Position.Y - 38.0f, 124.0f, 90.0f))
                 .Anchors(FAnchors(0.0f, 0.0f))
                 [
-                    SNew(SButton)
+                    SAssignNew(NodeButton, SButton)
                     .IsEnabled(bReachable)
                     .ButtonColorAndOpacity(TileColor)
                     .ForegroundColor(TextColor)
@@ -299,6 +317,10 @@ void UTamerRunScreen::RefreshFromRunState()
                         ]
                     ]
                 ];
+            if (bReachable)
+            {
+                FocusableButtons.Add(NodeButton);
+            }
         }
 
         ChoiceBox->AddSlot()
@@ -308,8 +330,8 @@ void UTamerRunScreen::RefreshFromRunState()
                 .Stretch(EStretch::ScaleToFit)
                 [
                     SNew(SBox)
-                    .WidthOverride(1000.0f)
-                    .HeightOverride(660.0f)
+                    .WidthOverride(Layout.CanvasSize.X)
+                    .HeightOverride(Layout.CanvasSize.Y)
                     [
                         SNew(SBorder)
                         .Padding(0.0f)
@@ -321,6 +343,7 @@ void UTamerRunScreen::RefreshFromRunState()
                                 SNew(STamerRouteLines)
                                 .Nodes(AllNodes)
                                 .State(State)
+                                .Layout(Layout)
                             ]
                             + SOverlay::Slot()
                             [
@@ -347,11 +370,12 @@ void UTamerRunScreen::RefreshFromRunState()
                 FText::FromString(TEXT("{0}\n{1}")),
                 Choice.Label,
                 Choice.Preview);
+            TSharedPtr<SButton> ChoiceButton;
             ChoiceBox->AddSlot()
                 .AutoHeight()
                 .Padding(0.0f, 6.0f)
                 [
-                    SNew(SButton)
+                    SAssignNew(ChoiceButton, SButton)
                     .ContentPadding(FMargin(20.0f, 12.0f))
                     .OnClicked_UObject(this, &UTamerRunScreen::HandleChoice, Index)
                     [
@@ -361,6 +385,24 @@ void UTamerRunScreen::RefreshFromRunState()
                         .Justification(ETextJustify::Center)
                     ]
                 ];
+            FocusableButtons.Add(ChoiceButton);
+        }
+    }
+    FocusFirstEnabledButton();
+}
+
+void UTamerRunScreen::FocusFirstEnabledButton()
+{
+    for (const TSharedPtr<SButton>& Button : FocusableButtons)
+    {
+        if (Button.IsValid() && Button->IsEnabled())
+        {
+            RootBorder->RegisterActiveTimer(0.0f, FWidgetActiveTimerDelegate::CreateLambda([Button](double, float)
+            {
+                FSlateApplication::Get().SetKeyboardFocus(Button.ToSharedRef(), EFocusCause::SetDirectly);
+                return EActiveTimerReturnType::Stop;
+            }));
+            break;
         }
     }
 }

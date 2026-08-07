@@ -1,6 +1,7 @@
 #include "TamerRunPrototypeAuditCommandlet.h"
 
 #include "Engine/GameInstance.h"
+#include "TamerRunScreen.h"
 #include "TamerRunSubsystem.h"
 
 namespace
@@ -31,6 +32,42 @@ bool SelectAndWin(UTamerRunSubsystem* Run, FName NodeId, int32 ExpectedMonsterCo
         return false;
     }
     return Run->CompleteCurrentEncounter(true).bSucceeded;
+}
+
+bool HasNoOverlappingCenters(const FTamerRouteLayout& Layout)
+{
+    constexpr float NodeWidth = 124.0f;
+    constexpr float NodeHeight = 90.0f;
+    TArray<FVector2f> Centers;
+    Layout.Centers.GenerateValueArray(Centers);
+    for (int32 Left = 0; Left < Centers.Num(); ++Left)
+    {
+        for (int32 Right = Left + 1; Right < Centers.Num(); ++Right)
+        {
+            if (FMath::Abs(Centers[Left].X - Centers[Right].X) < NodeWidth
+                && FMath::Abs(Centers[Left].Y - Centers[Right].Y) < NodeHeight)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool HasCentersWithinCanvas(const FTamerRouteLayout& Layout)
+{
+    constexpr float HalfNodeWidth = 62.0f;
+    constexpr float NodeTopOffset = 38.0f;
+    constexpr float NodeBottomOffset = 52.0f;
+    for (const TPair<FName, FVector2f>& Pair : Layout.Centers)
+    {
+        if (Pair.Value.X - HalfNodeWidth < 0.0f || Pair.Value.X + HalfNodeWidth > Layout.CanvasSize.X
+            || Pair.Value.Y - NodeTopOffset < 0.0f || Pair.Value.Y + NodeBottomOffset > Layout.CanvasSize.Y)
+        {
+            return false;
+        }
+    }
+    return true;
 }
 }
 
@@ -66,6 +103,35 @@ int32 UTamerRunPrototypeAuditCommandlet::Main(const FString& Params)
     bool bValid = Expect(
         InitialMap.Num() == 9 && EdgeCount == 11 && bDeterministicOrder,
         TEXT("RouteMapShape"));
+    const FTamerRouteLayout InitialLayout = BuildTamerRouteLayout(InitialMap);
+    bValid &= Expect(
+        InitialLayout.Centers.Num() == InitialMap.Num()
+        && HasCentersWithinCanvas(InitialLayout),
+        TEXT("DynamicLayout"));
+    bValid &= Expect(HasNoOverlappingCenters(InitialLayout), TEXT("NoOverlap"));
+
+    TArray<FTamerRunMapNode> SyntheticNodes;
+    const TArray<TPair<FName, int32>> SyntheticDefinitions = {
+        {TEXT("NEW_Z"), -10}, {TEXT("NEW_A"), 7}, {TEXT("NEW_Q"), 7}, {TEXT("NEW_M"), 1000}
+    };
+    for (const TPair<FName, int32>& Definition : SyntheticDefinitions)
+    {
+        FTamerRunMapNode Node;
+        Node.NodeId = Definition.Key;
+        Node.Depth = Definition.Value;
+        SyntheticNodes.Add(Node);
+    }
+    const FTamerRouteLayout SyntheticLayout = BuildTamerRouteLayout(SyntheticNodes);
+    const FTamerRouteLayout RepeatedSyntheticLayout = BuildTamerRouteLayout(SyntheticNodes);
+    bool bSparseLayoutStable = SyntheticLayout.Centers.Num() == SyntheticNodes.Num()
+        && HasCentersWithinCanvas(SyntheticLayout)
+        && HasNoOverlappingCenters(SyntheticLayout)
+        && SyntheticLayout.CanvasSize == RepeatedSyntheticLayout.CanvasSize;
+    for (const FTamerRunMapNode& Node : SyntheticNodes)
+    {
+        bSparseLayoutStable &= SyntheticLayout.Centers.FindRef(Node.NodeId) == RepeatedSyntheticLayout.Centers.FindRef(Node.NodeId);
+    }
+    bValid &= Expect(bSparseLayoutStable, TEXT("NewIdsAndSparseDepths"));
     bValid &= Expect(
         Run->GetRunState().CurrentNodeId == TEXT("R1_D1_START")
         && Run->GetRunState().Phase == ETamerRunPhase::Combat

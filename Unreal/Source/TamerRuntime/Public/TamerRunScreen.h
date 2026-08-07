@@ -7,6 +7,15 @@
 class SBorder;
 class STextBlock;
 class SVerticalBox;
+class SButton;
+
+struct FTamerRouteLayout
+{
+    FVector2f CanvasSize = FVector2f(1000.0f, 660.0f);
+    TMap<FName, FVector2f> Centers;
+};
+
+TAMERRUNTIME_API FTamerRouteLayout BuildTamerRouteLayout(const TArray<FTamerRunMapNode>& Nodes);
 
 UCLASS()
 class TAMERRUNTIME_API UTamerRunScreen final : public UUserWidget
@@ -22,8 +31,7 @@ protected:
     virtual void NativeDestruct() override;
 
 private:
-    UFUNCTION()
-    void HandleRunStateChanged(const FTamerRunState& State);
+    void FocusFirstEnabledButton();
 
     FReply HandleChoice(int32 ChoiceIndex);
     FReply HandleRouteNode(FName NodeId);
@@ -32,4 +40,5 @@ private:
     TSharedPtr<STextBlock> TitleText;
     TSharedPtr<STextBlock> BodyText;
     TSharedPtr<SVerticalBox> ChoiceBox;
+    TArray<TSharedPtr<SButton>> FocusableButtons;
 };

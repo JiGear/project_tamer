@@ -4,6 +4,8 @@
 #include "TamerRunTypes.h"
 #include "TamerRunSubsystem.generated.h"
 
+class UWorld;
+
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTamerRunStateChanged, const FTamerRunState&, State);
 
 UCLASS(BlueprintType)
@@ -13,6 +15,7 @@ class TAMERRUNTIME_API UTamerRunSubsystem final : public UGameInstanceSubsystem
 
 public:
     virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+    virtual void Deinitialize() override;
 
     UPROPERTY(BlueprintAssignable, Category="Tamer|Run")
     FTamerRunStateChanged OnRunStateChanged;
@@ -61,6 +64,9 @@ private:
     void BuildPrototypeEvents();
     void ResolveNodeAndAdvance();
     void BroadcastState();
+    void DismissRunScreen(bool bRestoreOwnedInput);
+    void HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources);
+    void HandlePostLoadMap(UWorld* LoadedWorld);
 
     UPROPERTY(Transient)
     TObjectPtr<class UTamerRunScreen> RunScreen;
@@ -80,4 +86,10 @@ private:
     TMap<FName, TArray<FName>> ZoneMonsterIds;
 
     int32 CurrentEncounterAssignmentIndex = 0;
+
+    FDelegateHandle WorldCleanupHandle;
+    FDelegateHandle PostLoadMapHandle;
+    TWeakObjectPtr<class APlayerController> InputOwner;
+    bool bOwnedPause = false;
+    bool bOwnedCursor = false;
 };

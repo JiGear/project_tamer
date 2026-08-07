@@ -2,9 +2,11 @@
 
 #include "Engine/GameInstance.h"
 #include "Engine/DataTable.h"
+#include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TamerRunScreen.h"
+#include "UObject/UObjectGlobals.h"
 
 namespace TamerRun
 {
@@ -68,9 +70,34 @@ FTamerRunEventChoice MakeChoice(const TCHAR* Id, const TCHAR* Label, const TCHAR
 void UTamerRunSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 {
     Super::Initialize(Collection);
+    WorldCleanupHandle = FWorldDelegates::OnWorldCleanup.AddUObject(this, &UTamerRunSubsystem::HandleWorldCleanup);
+    PostLoadMapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &UTamerRunSubsystem::HandlePostLoadMap);
     BuildPrototypeCatalog();
     BuildPrototypeEvents();
     StartPrototypeRun(1337);
+}
+
+void UTamerRunSubsystem::Deinitialize()
+{
+    DismissRunScreen(true);
+    if (WorldCleanupHandle.IsValid())
+    {
+        FWorldDelegates::OnWorldCleanup.Remove(WorldCleanupHandle);
+        WorldCleanupHandle.Reset();
+    }
+    if (PostLoadMapHandle.IsValid())
+    {
+        FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(PostLoadMapHandle);
+        PostLoadMapHandle.Reset();
+    }
+    OnRunStateChanged.Clear();
+    Nodes.Reset();
+    Monsters.Reset();
+    Events.Reset();
+    ZoneMonsterIds.Reset();
+    RunState = FTamerRunState();
+    CurrentEncounterAssignmentIndex = 0;
+    Super::Deinitialize();
 }
 
 void UTamerRunSubsystem::StartPrototypeRun(int32 RequestedSeed)
@@ -473,33 +500,75 @@ void UTamerRunSubsystem::RefreshRunScreen()
         || RunState.Phase == ETamerRunPhase::Event;
     if (bNeedsChoice)
     {
+        bool bCreatedThisCall = false;
         if (!IsValid(RunScreen))
         {
             RunScreen = CreateWidget<UTamerRunScreen>(PlayerController, UTamerRunScreen::StaticClass());
             if (RunScreen)
             {
                 RunScreen->AddToViewport(100);
+                bCreatedThisCall = true;
             }
         }
-        if (RunScreen)
+        if (RunScreen && !bCreatedThisCall)
         {
             RunScreen->RefreshFromRunState();
         }
-        PlayerController->SetPause(true);
-        PlayerController->bShowMouseCursor = true;
-        FInputModeGameAndUI InputMode;
-        InputMode.SetHideCursorDuringCapture(false);
-        PlayerController->SetInputMode(InputMode);
+        if (!InputOwner.IsValid())
+        {
+            InputOwner = PlayerController;
+            bOwnedPause = !PlayerController->IsPaused() && PlayerController->SetPause(true);
+            bOwnedCursor = !PlayerController->bShowMouseCursor;
+            if (bOwnedCursor)
+            {
+                PlayerController->bShowMouseCursor = true;
+            }
+            // UE exposes no way to query or restore the prior input mode. To avoid replacing
+            // a foreign UI mode, this screen does not claim PlayerController input-mode
+            // ownership. Its active Slate focus supplies keyboard/controller navigation.
+        }
     }
     else
     {
-        if (IsValid(RunScreen))
+        DismissRunScreen(true);
+    }
+}
+
+void UTamerRunSubsystem::DismissRunScreen(bool bRestoreOwnedInput)
+{
+    if (IsValid(RunScreen))
+    {
+        RunScreen->RemoveFromParent();
+    }
+    RunScreen = nullptr;
+    if (bRestoreOwnedInput && InputOwner.IsValid())
+    {
+        if (bOwnedPause && InputOwner->IsPaused())
         {
-            RunScreen->RemoveFromParent();
-            RunScreen = nullptr;
+            InputOwner->SetPause(false);
         }
-        PlayerController->SetPause(false);
-        PlayerController->bShowMouseCursor = false;
-        PlayerController->SetInputMode(FInputModeGameOnly());
+        if (bOwnedCursor)
+        {
+            InputOwner->bShowMouseCursor = false;
+        }
+    }
+    InputOwner.Reset();
+    bOwnedPause = false;
+    bOwnedCursor = false;
+}
+
+void UTamerRunSubsystem::HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources)
+{
+    if (World && World == GetWorld())
+    {
+        DismissRunScreen(false);
+    }
+}
+
+void UTamerRunSubsystem::HandlePostLoadMap(UWorld* LoadedWorld)
+{
+    if (LoadedWorld && LoadedWorld == GetWorld() && LoadedWorld->IsGameWorld())
+    {
+        RefreshRunScreen();
     }
 }
