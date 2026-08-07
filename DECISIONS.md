@@ -478,3 +478,21 @@ Owner-approved C05 Step 2 implementation boundary.
    `Launch Character`, the existing damage interface, Scale pulse, and HUD.
 4. Provisional C05 balance values remain editable component defaults under
    D-0030/D-004; later consolidated PIE determines tuning, not source compile.
+
+## D-0033 (2026-08-07) — The first ten-minute prototype is the arena slice
+
+Owner requested an automatically completed prototype of roughly ten minutes.
+
+1. The first duration target reuses the proven entry and arena path:
+   `L_TamerEntry` → Main Menu → `L_TamerLab` → three waves/boss →
+   Victory/Defeat → Enter restart. It does not pull the larger R1 run map,
+   capture, economy, or progression systems forward.
+2. C05 WindRush is part of this slice through the existing selected Attack
+   command. Team Attack keeps its existing basic behavior and does not trigger
+   WindRush.
+3. TD-004 provisional wave tuning targets an 8–12 minute first clear with
+   3/4/5 enemies across Waves 1/2/3 (Wave 3 includes the boss). Duration and
+   difficulty remain a single later consolidated PIE tuning item under D-0030.
+4. Automatic completion means native compile, schema smoke, Blueprint compile,
+   deterministic graph wiring, and asset save. It does not infer the deferred
+   human play-duration or game-feel result.

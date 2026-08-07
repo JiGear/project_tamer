@@ -184,6 +184,13 @@ evidence does not pre-approve Step 2 or later PIE results.
   `LaunchCharacter` and the existing damage interface exactly once. Nodes are
   spaced at 280-unit intervals; no nodes overlap.
 - Unreal MCP compile with warnings-as-errors and targeted asset save passed.
-  Party-slot initialization, command dispatch into this adapter, Scale/HUD
-  presentation, and behavioral checks remain in the D-0030 consolidated QA
-  queue.
+  `BPC_Party.RegisterMember` now sends the successful `AddUnique` index to
+  `InitializeForPartySlot`. `BPC_Command` owns a separate left-to-right
+  `DispatchAttackCommand` graph that filters the selected/all-party recipients,
+  builds the canonical event from the full party plus selection, and calls the
+  receiver only from legacy Attack's switch branch.
+- The native selection builder returns exactly one recipient for a direct
+  selection and all unique valid recipients for the `-1` team selection. The
+  commandlet verifies `Selection=1 Team=2` and the shared predicate.
+- Scale/HUD presentation and behavioral checks remain in the D-0030
+  consolidated QA queue.

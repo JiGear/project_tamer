@@ -8,6 +8,15 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **Ten-minute arena prototype automatic baseline (D-0033):** the existing
+  Entry → Main Menu → three-wave arena → result/restart path is the first
+  8–12 minute target. C05 now reaches runtime callsites: party registration
+  initializes deterministic command-art slots, and selected Attack dispatches
+  the canonical event through a compact `DispatchAttackCommand` function.
+  Provisional wave counts are 3/4/5 including the Wave 3 boss. UBT, schema
+  smoke, and project-wide Blueprint compilation pass with zero Blueprint
+  errors/warnings/load failures. Human duration/game-feel remains queued.
+
 - **QA scheduling (D-0030):** human Editor-preview and PIE checks are now
   accumulated for one later consolidated owner pass. Automatic work continues
   on independent paths; deferred QA is never counted as passed. Required
@@ -26,8 +35,10 @@ C++ is introduced only after a Blueprint implementation proves the need.
   now compile in `UTamerCommandArtComponent`. Headless smoke passes slot
   `0/1/other` initialization. `BP_LearningAI` now carries the native component
   and a compact `ReceiveCommandEvent` effect adapter: native success gates
-  `LaunchCharacter` and one damage-interface message. Party-slot initialization,
-  command dispatch, Scale/HUD presentation, and PIE remain queued.
+  `LaunchCharacter` and one damage-interface message. `BPC_Party` initializes
+  the successful registration slot, while `BPC_Command` dispatches canonical
+  Attack events through a separate compact function. Scale/HUD presentation
+  and PIE remain queued.
 
 - **S01 systemization source pass (2026-08-07):** A02's temporary runtime
   world scan, raw input polling, reflected Blueprint-property reads, collision

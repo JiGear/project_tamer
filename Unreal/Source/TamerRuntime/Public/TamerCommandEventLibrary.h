@@ -18,6 +18,17 @@ public:
         ETamerRecipientScope RecipientScope,
         AActor* CommandTargetActor);
 
+    UFUNCTION(BlueprintPure, Category="Tamer|Command", meta=(AutoCreateRefTerm="PartyMembers"))
+    static FTamerCommandEvent MakeAttackCommandEventForSelection(
+        const TArray<AActor*>& PartyMembers,
+        int32 SelectedPartyIndex,
+        AActor* CommandTargetActor);
+
+    UFUNCTION(BlueprintPure, Category="Tamer|Command")
+    static bool IsSelectedCommandRecipient(
+        int32 SelectedPartyIndex,
+        int32 CandidatePartyIndex);
+
     UFUNCTION(BlueprintPure, Category="Tamer|Command", meta=(AutoCreateRefTerm="Recipients"))
     static FTamerCommandEvent MakeFollowCommandEvent(
         const TArray<AActor*>& Recipients,

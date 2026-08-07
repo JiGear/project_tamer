@@ -36,6 +36,45 @@ FTamerCommandEvent UTamerCommandEventLibrary::MakeAttackCommandEvent(
     return Event;
 }
 
+FTamerCommandEvent UTamerCommandEventLibrary::MakeAttackCommandEventForSelection(
+    const TArray<AActor*>& PartyMembers,
+    int32 SelectedPartyIndex,
+    AActor* CommandTargetActor)
+{
+    TArray<AActor*> ResolvedRecipients;
+    ETamerRecipientScope Scope = ETamerRecipientScope::Team;
+
+    if (SelectedPartyIndex >= 0)
+    {
+        Scope = ETamerRecipientScope::Single;
+        if (PartyMembers.IsValidIndex(SelectedPartyIndex)
+            && IsValid(PartyMembers[SelectedPartyIndex]))
+        {
+            ResolvedRecipients.Add(PartyMembers[SelectedPartyIndex]);
+        }
+    }
+    else
+    {
+        ResolvedRecipients.Reserve(PartyMembers.Num());
+        for (AActor* PartyMember : PartyMembers)
+        {
+            if (IsValid(PartyMember))
+            {
+                ResolvedRecipients.AddUnique(PartyMember);
+            }
+        }
+    }
+
+    return MakeAttackCommandEvent(ResolvedRecipients, Scope, CommandTargetActor);
+}
+
+bool UTamerCommandEventLibrary::IsSelectedCommandRecipient(
+    int32 SelectedPartyIndex,
+    int32 CandidatePartyIndex)
+{
+    return SelectedPartyIndex < 0 || SelectedPartyIndex == CandidatePartyIndex;
+}
+
 FTamerCommandEvent UTamerCommandEventLibrary::MakeFollowCommandEvent(
     const TArray<AActor*>& Recipients,
     ETamerRecipientScope RecipientScope,

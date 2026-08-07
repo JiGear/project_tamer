@@ -2,6 +2,13 @@
 
 ## Current State
 
+- D-0033 defines the first approximately ten-minute prototype as the existing
+  entry/menu plus three-wave arena, boss, result, and restart path rather than
+  prematurely starting R1. The provisional encounter now contains 3/4/5
+  enemies by wave (12 total, Wave 3 includes the boss), targeting 8–12 minutes.
+  Full UBT, command-schema smoke, and project-wide Blueprint compile pass.
+  Human duration/difficulty/game-feel remains in the consolidated QA queue.
+
 - D-0030 permanently batches human Editor/PIE QA for later consolidated owner
   review. Automated implementation/compile/evidence continues without stopping
   at each human check, but deferred checks remain open and cannot complete a
@@ -21,8 +28,9 @@
   damage, Scale, or HUD side effects. UBT and the slot initialization smoke
   pass. `BP_LearningAI` has the component plus a compact
   `ReceiveCommandEvent` adapter that applies launch and one damage-interface
-  message only after native success. Remaining C05 work is party-slot
-  initialization, command dispatch, Scale/HUD presentation, and deferred QA.
+  message only after native success. Party registration now passes its actual
+  AddUnique index into the component, and legacy Attack calls an isolated
+  canonical dispatch function. Scale/HUD presentation and deferred QA remain.
 
 - 2026-08-07 animation recovery: after the owner reported blank previews, the
   eight pre-Jump Trainer animation/AnimBlueprint packages were restored exactly

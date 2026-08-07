@@ -386,3 +386,15 @@ human PIE/game-feel checks be queued while supported automatic work continued
 - Not claimed: visual inspection of the empty 6–9 page, every empty key 4–9,
   and the non-blocking NavMesh `P` view. These remain M5 residual checks rather
   than evidence-backed passes.
+
+## Ten-minute arena baseline — 2026-08-07
+
+- D-0033 keeps the first duration target on the already proven entry/menu,
+  arena, boss, result, and restart loop; R1 is not pulled into M5.
+- `DT_TamerWaves` provisional counts changed from 2/3/3 to 3/4/5 enemies:
+  Wave1 `3M`, Wave2 `2M+2R`, Wave3 `2M+2R+1B`. Spawn intervals are
+  `1.0/0.9/0.8` seconds and inter-wave delays are 3 seconds.
+- This is an 8–12 minute target, not a measured pass. D-0030 defers the one
+  full owner playthrough and any resulting numeric tuning.
+- Project-wide `CompileAllBlueprints` completed with 0 errors, 0 warnings, and
+  0 failed loads after the change.

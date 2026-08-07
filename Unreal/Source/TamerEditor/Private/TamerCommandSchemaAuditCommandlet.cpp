@@ -84,6 +84,15 @@ bool CheckLibraryMappings()
         NoRecipients, ETamerRecipientScope::Team, nullptr);
     const FTamerCommandEvent Follow = UTamerCommandEventLibrary::MakeFollowCommandEvent(
         NoRecipients, ETamerRecipientScope::Single, nullptr);
+    AActor* PartyMemberA = NewObject<AActor>();
+    AActor* PartyMemberB = NewObject<AActor>();
+    const TArray<AActor*> PartyMembers = { PartyMemberA, PartyMemberB };
+    const FTamerCommandEvent SelectedAttack =
+        UTamerCommandEventLibrary::MakeAttackCommandEventForSelection(
+            PartyMembers, 1, PartyMemberA);
+    const FTamerCommandEvent TeamAttack =
+        UTamerCommandEventLibrary::MakeAttackCommandEventForSelection(
+            PartyMembers, -1, PartyMemberA);
     FText FailureReason;
     const bool bValid = Attack.CommandType == ETamerCommandType::Attack
         && Attack.RecipientScope == ETamerRecipientScope::Team
@@ -91,12 +100,20 @@ bool CheckLibraryMappings()
         && Follow.CommandType == ETamerCommandType::Follow
         && Follow.RecipientScope == ETamerRecipientScope::Single
         && Follow.CommandTargetType == ETamerCommandTargetType::Trainer
+        && SelectedAttack.RecipientScope == ETamerRecipientScope::Single
+        && SelectedAttack.Recipients.Num() == 1
+        && SelectedAttack.Recipients[0] == PartyMemberB
+        && TeamAttack.RecipientScope == ETamerRecipientScope::Team
+        && TeamAttack.Recipients.Num() == 2
+        && UTamerCommandEventLibrary::IsSelectedCommandRecipient(-1, 0)
+        && UTamerCommandEventLibrary::IsSelectedCommandRecipient(1, 1)
+        && !UTamerCommandEventLibrary::IsSelectedCommandRecipient(1, 0)
         && !UTamerCommandEventLibrary::IsCommandEventWellFormed(Attack, FailureReason)
         && !FailureReason.IsEmpty();
     if (bValid)
     {
         UE_LOG(LogTemp, Display,
-            TEXT("TAMER_COMMAND_SCHEMA_LIBRARY_OK Attack=Enemy Follow=Trainer EmptyRejected=true"));
+            TEXT("TAMER_COMMAND_SCHEMA_LIBRARY_OK Attack=Enemy Follow=Trainer Selection=1 Team=2 EmptyRejected=true"));
     }
     else
     {

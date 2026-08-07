@@ -35,3 +35,21 @@ recipients are rejected, slot 0/1/other ownership initialization passes, and
 the summary is `Valid=true`. `BP_LearningAI` carries the native component; its
 compact `ReceiveCommandEvent` adapter is warnings-as-errors compile-clean and
 gates launch plus one damage-interface call on native success.
+
+## Ten-minute arena prototype
+
+- [ ] From `L_TamerEntry`, complete Main Menu → Wave1 → Wave2 → Wave3 boss →
+  Victory without editor shortcuts; record total time.
+- [ ] Target duration is 8–12 minutes. Report whether any wave feels empty,
+  repetitive, or disproportionately difficult before changing provisional
+  3/4/5 counts.
+- [ ] Select one party member and confirm Attack can trigger WindRush only for
+  that member; `0` Team Attack must continue basic attacks without WindRush.
+- [ ] Confirm Victory and Defeat both show the result UI and Enter starts a
+  clean Wave1 session with three registered allies and reset cooldowns.
+- [ ] Capture the Output Log region showing no Blueprint Runtime Error,
+  Accessed None, Compiler Error, or duplicate party registration symptom.
+
+Automatic baseline: UBT and schema smoke pass; project-wide Blueprint compile
+reports 0 errors, 0 warnings, and 0 failed loads. These do not substitute for
+the duration/game-feel playthrough.
