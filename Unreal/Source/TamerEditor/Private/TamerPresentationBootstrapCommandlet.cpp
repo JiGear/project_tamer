@@ -87,7 +87,7 @@ bool ConfigureProfile()
     Profile->Skill2 = const_cast<USoundBase*>(Skill2); Profile->Hit = const_cast<USoundBase*>(Hit);
     Profile->DownDeath = const_cast<USoundBase*>(Creature); Profile->Revive = const_cast<USoundBase*>(Route);
     Profile->WaveTransition = const_cast<USoundBase*>(Creature); Profile->RouteTransition = const_cast<USoundBase*>(Route);
-    return SaveObjectAsset(Profile);
+    return true;
 }
 
 bool ConfigureStyle()
@@ -105,7 +105,7 @@ bool ConfigureStyle()
     SetBoxBrush(Style->AccentBrush, Accent); SetBoxBrush(Style->DividerBrush, Divider);
     SetBoxBrush(Style->ReachableNodeBrush, Accent); SetBoxBrush(Style->LockedNodeBrush, Nested); SetBoxBrush(Style->ResolvedNodeBrush, Panel);
     Style->HoverSound.SetResourceObject(Interface); Style->ConfirmSound.SetResourceObject(Interface); Style->AcceptedRouteSound.SetResourceObject(Route);
-    return SaveObjectAsset(Style);
+    return true;
 }
 
 bool ConfigureBlueprint(const TCHAR* BlueprintPath)
@@ -126,7 +126,45 @@ bool ConfigureBlueprint(const TCHAR* BlueprintPath)
     if (!Template || !Template->SetAudioProfile(Profile)) return false;
     FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
     FKismetEditorUtilities::CompileBlueprint(Blueprint);
-    return Blueprint->Status != BS_Error && SaveObjectAsset(Blueprint);
+    return Blueprint->Status != BS_Error;
+}
+
+bool PrevalidateInputs()
+{
+    const TCHAR* RequiredAssets[] = {
+        TEXT("/Game/Free_Sounds_Pack/cue/Wood_Move_2-1_Cue.Wood_Move_2-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Rock_Impact_11_Cue.Rock_Impact_11_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Whoosh_1-1_Cue.Whoosh_1-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Whoosh_4-1_Cue.Whoosh_4-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Fire_Whoosh_2-15_Cue.Fire_Whoosh_2-15_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue.Hit_Generic_2-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1.Wood_Move_2-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Rock_Impact_11.Rock_Impact_11"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Interface_1-1.Interface_1-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Whoosh_1-1.Whoosh_1-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Whoosh_4-1.Whoosh_4-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Fire_Whoosh_2-15.Fire_Whoosh_2-15"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1.Hit_Generic_2-1"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21.Creature_1-21"),
+        TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1.Magical_Interface_5-1"),
+        TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"),
+        TEXT("/Game/Tamer/UI/PNG/Default/Transparent_center/panel-transparent-center-000.panel-transparent-center-000"),
+        TEXT("/Game/Tamer/UI/PNG/Double/Border/panel-border-000.panel-border-000"),
+        TEXT("/Game/Tamer/UI/PNG/Default/Divider/divider-000.divider-000"),
+        TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"),
+        TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"),
+    };
+    bool bValid = true;
+    for (const TCHAR* Path : RequiredAssets)
+    {
+        const bool bLoaded = LoadObject<UObject>(nullptr, Path) != nullptr;
+        bValid &= bLoaded;
+        if (!bLoaded) UE_LOG(LogTemp, Error, TEXT("TAMER_PRESENTATION_BOOTSTRAP_PREVALIDATE_FAILED Path=%s"), Path);
+    }
+    return bValid;
 }
 }
 
@@ -138,11 +176,17 @@ UTamerPresentationBootstrapCommandlet::UTamerPresentationBootstrapCommandlet()
 int32 UTamerPresentationBootstrapCommandlet::Main(const FString& Params)
 {
     using namespace TamerPresentationBootstrap;
-    const bool bProfile = ConfigureProfile();
-    const bool bStyle = ConfigureStyle();
+    const bool bPrevalidated = PrevalidateInputs();
+    const bool bProfile = bPrevalidated && ConfigureProfile();
+    const bool bStyle = bProfile && ConfigureStyle();
     const bool bTrainer = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"));
     const bool bLearningAI = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"));
-    const bool bValid = bProfile && bStyle && bTrainer && bLearningAI;
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioProfile=%s Style=%s Trainer=%s LearningAI=%s Valid=%s"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
+    UTamerAudioProfile* Profile = bLearningAI ? LoadObject<UTamerAudioProfile>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile")) : nullptr;
+    UTamerPresentationStyle* Style = bLearningAI ? LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")) : nullptr;
+    const bool bSaved = bLearningAI && SaveObjectAsset(Profile) && SaveObjectAsset(Style)
+        && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")))
+        && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI")));
+    const bool bValid = bPrevalidated && bProfile && bStyle && bTrainer && bLearningAI && bSaved;
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s Saved=%s Valid=%s"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }
