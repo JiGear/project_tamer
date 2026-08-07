@@ -7,6 +7,7 @@
 #include "GameFramework/Character.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "TamerAnimationProfile.h"
+#include "TamerAudioComponent.h"
 
 DEFINE_LOG_CATEGORY_STATIC(LogTamerAnimationDriver, Log, All);
 
@@ -246,7 +247,15 @@ bool UTamerAnimationDriverComponent::PlayCommand()
     {
         LoadAnimations();
     }
-    return PlayOneShot(CommandAnimation);
+    const bool bPlayed = PlayOneShot(CommandAnimation);
+    if (bPlayed)
+    {
+        if (UTamerAudioComponent* Audio = GetOwner() ? GetOwner()->FindComponentByClass<UTamerAudioComponent>() : nullptr)
+        {
+            Audio->PlayCommand();
+        }
+    }
+    return bPlayed;
 }
 
 bool UTamerAnimationDriverComponent::PlaySkill1()
@@ -255,7 +264,15 @@ bool UTamerAnimationDriverComponent::PlaySkill1()
     {
         LoadAnimations();
     }
-    return PlayOneShot(Skill1Animation);
+    const bool bPlayed = PlayOneShot(Skill1Animation);
+    if (bPlayed)
+    {
+        if (UTamerAudioComponent* Audio = GetOwner() ? GetOwner()->FindComponentByClass<UTamerAudioComponent>() : nullptr)
+        {
+            Audio->PlaySkill1();
+        }
+    }
+    return bPlayed;
 }
 
 bool UTamerAnimationDriverComponent::PlaySkill2()
@@ -264,7 +281,15 @@ bool UTamerAnimationDriverComponent::PlaySkill2()
     {
         LoadAnimations();
     }
-    return PlayOneShot(Skill2Animation);
+    const bool bPlayed = PlayOneShot(Skill2Animation);
+    if (bPlayed)
+    {
+        if (UTamerAudioComponent* Audio = GetOwner() ? GetOwner()->FindComponentByClass<UTamerAudioComponent>() : nullptr)
+        {
+            Audio->PlaySkill2();
+        }
+    }
+    return bPlayed;
 }
 
 bool UTamerAnimationDriverComponent::PlayHit()
@@ -273,7 +298,15 @@ bool UTamerAnimationDriverComponent::PlayHit()
     {
         LoadAnimations();
     }
-    return PlayOneShot(HitAnimation);
+    const bool bPlayed = PlayOneShot(HitAnimation);
+    if (bPlayed)
+    {
+        if (UTamerAudioComponent* Audio = GetOwner() ? GetOwner()->FindComponentByClass<UTamerAudioComponent>() : nullptr)
+        {
+            Audio->PlayHit();
+        }
+    }
+    return bPlayed;
 }
 
 bool UTamerAnimationDriverComponent::PlayDeath()
@@ -282,5 +315,13 @@ bool UTamerAnimationDriverComponent::PlayDeath()
     {
         LoadAnimations();
     }
-    return PlayOneShot(DeathAnimation, true);
+    const bool bPlayed = PlayOneShot(DeathAnimation, true);
+    if (bPlayed)
+    {
+        if (UTamerAudioComponent* Audio = GetOwner() ? GetOwner()->FindComponentByClass<UTamerAudioComponent>() : nullptr)
+        {
+            Audio->PlayDownDeath();
+        }
+    }
+    return bPlayed;
 }
