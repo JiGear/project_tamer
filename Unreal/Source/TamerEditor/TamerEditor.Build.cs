@@ -10,6 +10,10 @@ public class TamerEditor : ModuleRules
             "Core",
             "CoreUObject",
             "Engine",
+            "UnrealEd",
+            "Kismet",
+            "BlueprintGraph",
+            "SlateCore",
             "AssetRegistry",
             "GameplayTags",
             "TamerRuntime"
