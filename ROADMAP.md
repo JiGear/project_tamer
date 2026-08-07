@@ -8,6 +8,24 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **A02 native-source reconciliation (2026-08-07):** `Unreal/Source/TamerRuntime`
+  (`TamerAnimationDriverComponent`, `TamerAnimationBootstrapSubsystem`) was
+  reconciled to explicit `BlueprintCallable` event-driven APIs — raw
+  input/health/collision/reflection/world scans, `Tick`, `SetAnimationMode`, and
+  `PlayAnimation` were removed in favor of a `DefaultSlot` dynamic-montage
+  approach and a death terminal guard. A focused prohibited-pattern `rg` had
+  zero hits, `git diff --check` exited `0`, and a GPT UE5.8 header read-only
+  review had no findings, all against base/head `4a3d621` with an already-dirty
+  working tree. **Unreal compilation is not proven:** the one UBT attempt
+  (`Build.bat UnrealEditor Win64 Development -Project=...\Unreal.uproject
+  -WaitMutex`) exited `6` before product compilation because Windows SDK
+  `10.0.19041.0` was not found. No milestone completion, Blueprint wiring,
+  Blueprint compile, preview, or PIE is claimed. A02 stays `IN PROGRESS`; C05
+  runs after A02 and remains blocked on the missing human-authored canonical
+  Enum/Struct schema assets, and R1 remains blocked on its own human schema
+  gate. See `docs/milestones/A02-trainer-current-feature-animation.md` Progress
+  Log and `docs/devlog/day-14-2026-08-07.md`.
+
 - **Dispatch integration (2026-08-06):** R1 planning/design from local commit
   `922f414` is incorporated as `docs/design/R1.md` and
   `docs/milestones/R1-run-loop.md`. D-0026 records the run-loop/capture
@@ -82,7 +100,15 @@ C++ is introduced only after a Blueprint implementation proves the need.
 - **Non-blocking residual:** the older log reported no persistent
   `RecastNavMesh` instance. M3 movement PIE passed, but still confirm green
   `NavMeshBoundsVolume` coverage (`P`) as M0 hardening.
-- **Daily cursor:** Day 13 (`2026-08-06`). The owner PIE-verified D-0022's
+- **Daily cursor:** Day 14 (`2026-08-07`). A02's native `TamerRuntime` source
+  was reconciled to event-driven `BlueprintCallable` APIs and passed a
+  read-only rg/`git diff --check`/GPT header review, but the one UBT attempt
+  exited `6` before product compilation (Windows SDK `10.0.19041.0` missing),
+  so C++ compilation is not proven and A02 stays `IN PROGRESS`. The active
+  dependent path is finishing A02 (SDK/toolchain restore → clean UBT rerun →
+  thin BP event-call wiring → Blueprint compile → owner preview/PIE) before
+  C05 Step 1's Enum/Struct schema creation resumes.
+- **Day 13 (`2026-08-06`, superseded above):** The owner PIE-verified D-0022's
   selected-only and all-party Q/E/R recipient behavior, safe no-target lock-on,
   and selection preservation across `Tab` paging. C05 Step 1 is now the active
   dependent path: create and save the four canonical command Enums, then the
@@ -121,7 +147,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | M4 | Enemy variants, boss, and waves | M3 | complex | DONE (Victory/Defeat owner-PIE-verified) |
 | M5 | UI, feedback, tuning, and playable slice | M4 | complex | IN PROGRESS (result/restart and D-0022 recipient/selection baseline owner-PIE passed; presentation/tuning residuals remain) |
 | A01 | Trainer 160 cm rigged visual preview import | M1 | simple | DONE (owner PIE: corrected character visible, scale/ground placement acceptable, movement works; animation hookup deferred) |
-| A02 | Trainer current-feature animation integration | A01/D-0025 | complex | IN PROGRESS (retarget foundation → locomotion → command/skill/hit/defeat) |
+| A02 | Trainer current-feature animation integration | A01/D-0025 | complex | IN PROGRESS (retarget assets authored; native `TamerRuntime` source reconciled and read-only reviewed; UBT compile not proven — SDK `10.0.19041.0` missing; BP wiring/compile/PIE pending) |
 | C05 | Combat v0.5 vertical slice — command event and WindRush | M5/D-0022 baseline | complex | IN PROGRESS (Step 0 recipient baseline passed; Step 1 Enum/Struct schema prerequisite next) |
 | R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | PLANNED |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |

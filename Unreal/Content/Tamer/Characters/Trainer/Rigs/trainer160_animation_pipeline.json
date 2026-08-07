@@ -1,0 +1,31 @@
+{
+  "character_id": "Trainer160",
+  "target_mesh": "/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual",
+  "target_skeleton": "/Game/Tamer/Characters/Trainer/SK_Trainer160_Visual_Skeleton",
+  "rig_folder": "/Game/Tamer/Characters/Trainer/Rigs",
+  "animation_folder": "/Game/Tamer/Characters/Trainer/Animations",
+  "source_rig": "/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin",
+  "target_rig_name": "IKR_Trainer160",
+  "retargeter_name": "RTG_Mannequin_To_Trainer160",
+  "anim_blueprint_name": "ABP_Trainer160",
+  "retarget_root": "Hip",
+  "replace_existing_animations": false,
+  "chains": [
+    ["Root", "Hip", "Hip"],
+    ["Spine", "Waist", "Spine02"],
+    ["Neck", "NeckTwist01", "Head"],
+    ["LeftArm", "L_Clavicle", "L_Hand"],
+    ["RightArm", "R_Clavicle", "R_Hand"],
+    ["LeftLeg", "L_Thigh", "L_ToeBase"],
+    ["RightLeg", "R_Thigh", "R_ToeBase"]
+  ],
+  "animations": [
+    ["/Game/Characters/Mannequins/Anims/Unarmed/MM_Idle", "AS_Trainer160_Idle"],
+    ["/Game/Characters/Mannequins/Anims/Unarmed/Jog/MF_Unarmed_Jog_Fwd", "AS_Trainer160_Move"],
+    ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01", "AS_Trainer160_Command"],
+    ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_02", "AS_Trainer160_Skill1"],
+    ["/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_ChargedAttack", "AS_Trainer160_Skill2"],
+    ["/Game/Characters/Mannequins/Anims/Rifle/HitReact/MM_HitReact_Front_Lgt_01", "AS_Trainer160_Hit"],
+    ["/Game/Characters/Mannequins/Anims/Death/MM_Death_Front_01", "AS_Trainer160_Death"]
+  ]
+}

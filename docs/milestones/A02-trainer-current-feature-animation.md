@@ -20,6 +20,32 @@ gameplay execution order.
 - The two generic Tripo source clips remain unmodified and unused at runtime.
 - CharacterMovement remains the sole movement authority; root motion is off.
 
+## Progress Log
+
+### 2026-08-07 — Native source 정합화, C++ compile은 아직 미증명
+
+- `Unreal/Source/TamerRuntime`의 `TamerAnimationDriverComponent`(Public/Private)와
+  `TamerAnimationBootstrapSubsystem`(Public/Private)을 명시적 `BlueprintCallable`
+  event-driven API(`PlayCommand`/`PlaySkill1`/`PlaySkill2`/`PlayHit`/`PlayDeath`/
+  `IsDefeated`, `EnsureAnimationDriver`)로 정합화했다. raw input/health/collision/
+  reflection/world scan, `Tick`, `SetAnimationMode`, `PlayAnimation` 호출을 모두
+  제거하고 `DefaultSlot` 기반 dynamic montage 재생과 defeat terminal guard로
+  교체했다.
+- Focused 금지-패턴 `rg` 검사 0건, `git diff --check` exit `0`, GPT UE5.8 헤더
+  read-only review findings 0건 — native source 정합성 자체는 통과했다.
+- 리뷰 시점 base/head 증거는 `4a3d621`이며 작업 트리는 이미 dirty 상태였다(A01/M5
+  잔존 변경 + 이번 A02 신규 파일이 공존).
+- UBT 실행: `Build.bat UnrealEditor Win64 Development -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex`
+  → exit `6`, Windows SDK `10.0.19041.0`을 찾지 못해 제품 컴파일 이전 단계에서
+  실패했다. **C++ 컴파일은 아직 증명되지 않았다.**
+- Blueprint 배선, Blueprint compile, `[사람·Editor preview]`, `[사람·PIE]` 중
+  어느 것도 아직 수행되지 않았다. A02는 여전히 `IN PROGRESS`이며 milestone 완료를
+  주장하지 않는다.
+- 다음 게이트: SDK/툴체인 복구 → clean compile 재시도 → 얇은 BP event-call
+  배선(위 helper 함수 호출) 및 Blueprint compile → owner preview/PIE. C05는 A02
+  이후이며 사람이 저장해야 하는 canonical Enum/Struct schema asset 부재로 여전히
+  막혀 있다.
+
 ## Owned Paths
 
 - `docs/design/A02-trainer-current-feature-animation.md`
@@ -27,10 +53,13 @@ gameplay execution order.
 - `Unreal/Content/Tamer/Characters/Trainer/Rigs/**`
 - `Unreal/Content/Tamer/Characters/Trainer/Animations/**`
 - `Unreal/Content/Tamer/AI/Characters/BP_Trainer.uasset`
+- `Unreal/Unreal.uproject`
+- `Unreal/Source/TamerRuntime/**`
 
 Do not modify `/Game/Characters/Mannequins/**`, the two imported generic source
 Animation Sequences, `BPC_Command`, `BPC_Health`, `BP_WaveManager`, input
-assets, `L_TamerLab`, capsule/movement defaults, or C++.
+assets, `L_TamerLab`, or capsule/movement defaults. D-0027 permits the narrowly
+owned `TamerRuntime` native animation driver for this milestone.
 
 ## Steps
 

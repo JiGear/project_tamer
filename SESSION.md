@@ -2,6 +2,22 @@
 
 ## Current State
 
+- 2026-08-07 A02 native-source reconciliation (읽기 전용 문서화 pass, KST 03:xx 기준
+  TD-007은 아직 만료 전): `Unreal/Source/TamerRuntime`의
+  `TamerAnimationDriverComponent`/`TamerAnimationBootstrapSubsystem`을 명시적
+  `BlueprintCallable` event-driven API로 정리했다 — raw input/health/collision/
+  reflection/world scan, `Tick`, `SetAnimationMode`, `PlayAnimation` 제거, `DefaultSlot`
+  dynamic montage와 defeat terminal guard 채택. Focused 금지-패턴 `rg` 0건,
+  `git diff --check` exit 0, GPT UE5.8 헤더 read-only review findings 0건으로
+  native source 정합성은 통과했다. 그러나 `Build.bat UnrealEditor Win64 Development
+  -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex`는 Windows SDK
+  `10.0.19041.0`을 찾지 못해 제품 컴파일 이전 단계에서 exit `6`으로 종료했으므로
+  **C++ 컴파일은 아직 증명되지 않았다**. 리뷰 시점 base/head는 `4a3d621`이며 작업
+  트리는 이미 dirty였다. Blueprint 배선, Blueprint compile, Editor preview, PIE는
+  아직 수행되지 않았다. A02는 `IN PROGRESS`이며 milestone 완료를 주장하지 않는다.
+  상세 근거는 `docs/milestones/A02-trainer-current-feature-animation.md`의
+  Progress Log와 `docs/devlog/day-14-2026-08-07.md`에 있다.
+
 - Local dispatch commit `922f414` was reconciled into main as planning-only R1
   evidence. The retained additions are `docs/design/R1.md`,
   `docs/milestones/R1-run-loop.md`, D-0026, and TD-007/TD-008. No Unreal
@@ -10,8 +26,12 @@
   dependent product authoring until the human Enum/Struct schema gate is saved.
 
 - Development started on 2026-07-22 for all planned milestones.
-- UE 5.8 Blueprint project exists at `Unreal/Unreal.uproject`; it currently has
-  no C++ `Source/` module, by design.
+- UE 5.8 Blueprint project exists at `Unreal/Unreal.uproject`; per D-0009 it had
+  no C++ `Source/` module by design. D-0027 (2026-08-07) narrowly supersedes this
+  for one case: `Unreal/Source/TamerRuntime/**` is now permitted as A02's native
+  animation driver when Blueprint/AnimGraph automation is brittle, with Blueprint
+  kept as a thin configuration/call layer and the normal owner PIE check still
+  required. This does not reopen C++ elsewhere in the project.
 - Direction is Blueprint-first and Behavior-Tree-learning-first (D-0009).
 - Owner PIE confirmation (2026-07-23): the detect→chase→melee-attack loop runs
   in PIE, so M1 and M2 are owner-verified DONE. Development has reached the M3
@@ -95,6 +115,16 @@
   animation hookup/retargeting is intentionally deferred.
 
 ## Next Product Action
+
+- **2026-08-07 정정:** 아래 2026-08-06 항목의 "active order는 C05 Step 1"이라는
+  서술은 A02 native-source 정합화가 진행되기 전 기준이었다. A02가 여전히
+  `IN PROGRESS`이고 C++ 컴파일이 아직 증명되지 않았으므로, 실제 다음 게이트는
+  A02 완료다: SDK/툴체인 복구 → clean UBT 재시도 → 얇은 BP event-call 배선 및
+  Blueprint compile → owner Editor preview/PIE. C05는 A02 이후이며, 사람이
+  저장해야 하는 canonical Enum/Struct schema asset 부재로 여전히 막혀 있다. R1도
+  그 자체의 human schema gate에 여전히 막혀 있다. TD-007(2026-08-06 발행, R1이
+  M5 잔여 owner PIE 게이트보다 먼저 진행될 수 있도록 허용)은 2026-08-07 18:00 KST에
+  만료 예정이며 이 정정 시점(같은 날 이른 새벽)에는 아직 만료되지 않았다.
 
 - A01 side path is complete. The next separate animation cycle must first
   identify the two generic source clips, then choose source-rig AnimBP hookup

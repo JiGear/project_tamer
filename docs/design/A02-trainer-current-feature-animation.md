@@ -136,7 +136,11 @@ authoring 전용 toolset은 노출하지 않는다. 또한 현재 `BP_Trainer`�
 - `Unreal/Content/Tamer/AI/Characters/BP_Trainer.uasset`
 
 `/Game/Characters/Mannequins/**`, A01의 두 `NlaTrack` sequence, `BPC_Command`,
-`BPC_Health`, `BP_WaveManager`, input/map/C++은 수정하지 않는다.
+`BPC_Health`, `BP_WaveManager`, input/map은 수정하지 않는다. D-0027에 따라
+AnimGraph 자동화가 반복 가능한 방식으로 노출되지 않는 경우에 한해
+`Unreal/Source/TamerRuntime/**`의 공용 native animation driver와
+`Unreal/Unreal.uproject` module 등록을 허용한다. Blueprint는 기존 gameplay
+분기에서 driver를 호출하는 얇은 연결 계층으로 유지한다.
 
 ## 테스트 계획
 

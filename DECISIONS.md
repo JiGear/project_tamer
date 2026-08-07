@@ -381,3 +381,20 @@ Owner decisions for the first R1 vertical slice and its eventual capture target.
    converts to Essence, over-capacity capture blocks pending an explicit swap,
    and Toto requires a high/master mark. TD-008 temporarily replaces this only
    for the first implementation cycle with one fixed candidate at 100 percent.
+
+## D-0027 (2026-08-07) — C++ is the permanent fallback for brittle Blueprint automation
+
+Permanent owner authorization for implementation and asset-pipeline work.
+
+1. Blueprint remains appropriate for visual configuration, tuning, and proven
+   gameplay callsites, but repeated manual graph construction is not a project
+   requirement.
+2. When Blueprint or AnimGraph automation is unavailable, brittle, or would
+   require the owner to repeat mechanical editor work, Codex may introduce a
+   reusable C++ module, class, or component and keep Blueprint as a thin
+   configuration/call layer.
+3. C++ adoption must preserve current gameplay behavior, Blueprint-owned data,
+   and editor-authored assets; it does not authorize unrelated rewrites.
+4. New native code must compile cleanly before its Blueprint integration is
+   treated as usable, and the final runtime behavior still requires the normal
+   owner PIE check.
