@@ -59,8 +59,12 @@ VFX, HUD, maps, Blueprints, materials, animation graphs, or gameplay.
 | `/Game/VRS_LowPolyNatureEssentials` | full 76-file dependency-safe pack | `UTamerEnvironmentSubsystem` | exact 20 key/path/type loads; explicit AlwaysCook root | same provenance gate remains open |
 | `/Game/100_Luts_Pack_V2/LUTS/Variety` | 62-file folder | `UTamerEnvironmentSubsystem` | exact Landscape/Adventure/Afternoon typed loads; explicit AlwaysCook root | same provenance gate remains open |
 | `/Game/Tamer/UI/PNG` | 4 texture packages only | `/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle` | exact Box brush resource paths | source/provenance is unknown; distribution blocked |
+| `/Game/FreeParticle_SoftTofu` | full 54-file pack, 10,901,304 bytes | Grass-only owner-scoped `NS_leaf` | typed exact CDO path/load, explicit AlwaysCook root, adopted-scope Blueprint gate | listing/license/acquisition proof still required |
+| `/Game/Free_Sounds_Pack` ambient source | 4 Cue + 4 Wave packages, 36,547,609 bytes | four `/Game/Tamer/Presentation/Audio/SC_Q01_*Ambient` derived cues | exact one-WavePlayer graph, looping node, Cue-to-Wave dependency, byte-idempotent bootstrap | same provenance gate remains open |
 
-No vendor source package was edited. The remaining downloaded UI, VFX,
+No vendor source package was edited. Raw FreeParticle Glow/Star assets are
+present only because the small pack is adopted as one immutable unit; they are
+not referenced by the product. The remaining downloaded UI, Vefects,
 animation, sound, template, and external-actor folders are local untracked
 inputs, not Q01 product dependencies.
 

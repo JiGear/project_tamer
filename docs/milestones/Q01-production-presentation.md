@@ -130,3 +130,31 @@ those warnings are not attributed to Q01 and that pack is not committed.
 `[사람·PIE][D-0030]` remains open. Automatic gates do not prove audible mix,
 visible environment composition, animation/audio timing, or Claude-design
 visual parity.
+
+## 2026-08-08 Ambient/VFX Follow-up Evidence
+
+Candidate `fbcf2aa` added one non-spatial theme ambience and the owner-scoped
+Grass `NS_leaf`; `dcdee55` replaced misleading vendor “Loop” cues with four
+project-owned looping cues because all four vendor Waves actually reported
+`bLooping=false`. Each derived cue has exactly one looping WavePlayer and one
+exact vendor Wave. Vendor packages remain immutable.
+
+Final independent review: `APPROVE - no findings`.
+
+Root verification against `dcdee55`:
+
+| Gate | Exit | Relevant output |
+|---|---:|---|
+| UnrealEditor UBT | 0 | `Result: Succeeded` |
+| `TamerPresentationBootstrap` twice | 0 / 0 | all four ambient cues and profile `Changed=false`, `Valid=true` |
+| five-asset SHA-256 check | 0 | profile and four derived cues byte-identical after both runs |
+| `TamerPresentationAudit` | 0 | exact derived-cue graphs/Wave deps, leaf typed path/cook root, `Valid=true` |
+| `TamerRunPrototypeAudit` | 0 | `Valid=true` |
+| `TamerCommandSchemaAudit` | 0 | `Valid=true` |
+| adopted-scope `CompileAllBlueprints` | 0 | FreeParticle included; 0 errors, 0 warnings, 0 failed loads |
+
+The 54-file FreeParticle pack (10,901,304 bytes) and eight ambient source
+packages (36,547,609 bytes) are adopted. Raw Glow/Star and the Vefects pack are
+not referenced. Accepted-route sparkle remains open until a project-owned
+finite, pause-safe Niagara system exists; the current automatic closure is
+environment ambience plus ambient leaf VFX only.

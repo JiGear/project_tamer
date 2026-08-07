@@ -234,6 +234,13 @@ accepted route/widget action. No impact-frame manager/GameMode, demo Blueprint,
 camera shake, post-process takeover, or infinite test system is imported into
 gameplay. The profile may leave any unsuitable audition candidate unbound.
 
+Q01 evidence found the raw `NS_Sparkling_Glow` and `NS_Sparkling_Star` systems
+potentially infinite and pause-sensitive, so both route/reward fields remain
+unbound. The adopted VFX closure is the Grass owner-scoped `NS_leaf`, whose
+lifetime is the existing environment dressing owner. Accepted-route sparkle
+requires a later project-owned finite Niagara with pause-safe completion and
+AutoDestroy evidence; raw vendor systems are not forced into that seam.
+
 ## D-0035 compatibility matrix
 
 | Surface | Preserved contract | Closure evidence |

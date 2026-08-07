@@ -8,7 +8,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
-- **Q01 production presentation automatic closure (`9be80b0`):** the current
+- **Q01 production presentation automatic closure (`dcdee55`):** the current
   playable slice now has an idempotently assigned shared audio profile and
   no-Tick movement/action audio components on Trainer and LearningAI; a
   deterministic Grass/Fire/Water/Boss Episode 1 dressing subsystem with
@@ -19,9 +19,14 @@ C++ is introduced only after a Blueprint implementation proves the need.
   independent audio/environment/UI reviews pass. The downloaded pack contains
   no purpose-built surface footstep set, and the Claude share was inaccessible,
   so audio taste, visible composition, animation timing, and visual parity stay
-  in the D-0030 consolidated PIE queue. Q01 remains `IN PROGRESS` until that
-  human pass; next automatic work is the bounded accepted-event VFX/ambient
-  layer using only selected, provenance-recorded assets.
+  in the D-0030 consolidated PIE queue. The follow-up ambient layer owns one
+  0.18-volume loop for each theme and one exterior Grass leaf Niagara. Four
+  project-owned `SC_Q01_*Ambient` cues loop exact immutable vendor Waves; two
+  bootstrap runs leave the five ambience assets byte-identical, and the
+  FreeParticle-inclusive Blueprint gate is clean. Raw Glow/Star remain unbound
+  because finite, pause-safe completion is unproven. Q01 remains `IN PROGRESS`
+  for D-0030 PIE, Claude visual parity, and a later finite accepted-route
+  sparkle.
 
 - **A02 visible-animation recovery (`b2f5717`):** the prior assigned
   `ABP_Trainer160` was an empty prepared shell, not a locomotion graph. Because

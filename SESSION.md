@@ -2,7 +2,7 @@
 
 ## Current State
 
-- Day 15 Q01 automatic presentation integration is at `9be80b0`. A shared
+- Day 15 Q01 automatic presentation integration is at `dcdee55`. A shared
   `UTamerAudioProfile` and no-Tick `UTamerAudioComponent` are assigned exactly
   once to both Trainer and LearningAI through an idempotent headless editor
   commandlet; grounded travel drives distance cadence and existing successful
@@ -14,9 +14,14 @@
   SFX, VRS environment, LUT Variety, and four UI textures are committed and
   covered by explicit cook roots. Root verification passes UBT,
   presentation/run/command audits, and scoped Blueprint compilation with zero
-  Blueprint errors/warnings/failed loads; all three implementation reviews are
-  `APPROVE`. D-0030 keeps audible/visible PIE and inaccessible Claude-share
-  parity open, so Q01 is not marked complete.
+  Blueprint errors/warnings/failed loads; all implementation reviews are
+  `APPROVE`. The environment follow-up owns exactly one 0.18-volume ambience
+  loop for each theme and one exterior Grass `NS_leaf`. Four project-owned
+  looping cues compensate for immutable vendor Waves whose loop flags are
+  false; the FreeParticle pack is now adopted and included in the clean gate.
+  Raw Glow/Star remain unbound because finite pause-safe lifecycle is unproven.
+  D-0030 keeps audible/visible PIE and inaccessible Claude-share parity open,
+  so Q01 is not marked complete.
 
 - A02 working-animation recovery is implemented at `b2f5717` under D-0036.
   The assigned `ABP_Trainer160` was not a locomotion implementation: its

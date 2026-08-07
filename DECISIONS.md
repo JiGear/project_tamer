@@ -606,6 +606,24 @@ Editor authoring.
    visual work; the 9-node/11-edge route, focus, pause, cursor, and travel
    contracts are unchanged.
 
+## D-0039 (2026-08-08) — Q01 ambient and bounded VFX adoption
+
+1. `UTamerEnvironmentSubsystem` remains the only owner of theme ambience and
+   ambient VFX. Each active theme has one non-spatial audio component; Grass
+   additionally has one owner-scoped `NS_leaf` component. Theme replacement
+   and world teardown stop/deactivate and destroy both before the dressing
+   owner is removed.
+2. The four downloaded vendor Wave assets have `bLooping=false` despite their
+   names. Vendor files remain immutable. The project owns four looping
+   `SC_Q01_*Ambient` cues, each with exactly one looping WavePlayer bound to one
+   exact vendor Wave, and the audio profile references only those derived cues.
+3. Raw `NS_Sparkling_Glow` and `NS_Sparkling_Star` remain unbound. Their finite
+   completion and pause-safe destruction are not proven, so they cannot be used
+   for accepted-route feedback. A later project-owned finite Niagara is
+   required before route sparkle can be called complete.
+4. The 54-file `FreeParticle_SoftTofu` pack is adopted as one bounded immutable
+   dependency and explicit cook root. `Vefects` remains untracked and unused.
+
 - TD-007 retired at its 2026-08-07 18:00 KST cycle-boundary check; the A02
   animation repair begun at 17:50 KST finished as its permitted in-flight unit,
   and the recorded M5 → R1 dependency order is restored for new work.
