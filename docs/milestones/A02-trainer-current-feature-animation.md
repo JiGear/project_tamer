@@ -37,6 +37,14 @@ gameplay execution order.
 - Whole-project Blueprint compile completed with 0 errors, 0 warnings, and 0
   failed loads. Owner visual/PIE confirmation remains deferred under D-0030.
 
+Evidence candidate: `ccb23f1329166c924dadb82fc4782906a1e4f76b`.
+
+| Command | Exit/result | Log |
+|---|---|---|
+| `Build.bat UnrealEditor Win64 Development -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex -MaxParallelActions=2` | `0`, `Result: Succeeded` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\ubt.log` |
+| `UnrealEditor-Cmd.exe ... -run=TamerAnimationAudit -Root=/Game/Tamer/Characters/Trainer/Animations -CharacterClass=/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer_C -NoAssetRegistryCache` | `0`, `Audited=8 Failed=0`, exact Trainer mesh and AnimBP matched | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\animation.log` |
+| `UnrealEditor-Cmd.exe ... -run=CompileAllBlueprints -ShowResultsOnly -unattended -nullrhi -nop4 -NoAssetRegistryCache` | `0 errors`, `0 warnings`, `0 failed loads` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\compile-all-blueprints.log` |
+
 ### 2026-08-07 — Native source 정합화, C++ compile은 아직 미증명
 
 - `Unreal/Source/TamerRuntime`의 `TamerAnimationDriverComponent`(Public/Private)와

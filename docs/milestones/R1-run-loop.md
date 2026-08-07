@@ -23,6 +23,14 @@ remote/destructive authority.
   are engine startup diagnostics, not Blueprint failures.
 - Human map appearance/input verification remains deferred under D-0030.
 
+Evidence candidate: `ccb23f1329166c924dadb82fc4782906a1e4f76b`.
+
+| Command | Exit/result | Log |
+|---|---|---|
+| `Build.bat UnrealEditor Win64 Development -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex -MaxParallelActions=2` | `0`, `Result: Succeeded` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\ubt.log` |
+| `UnrealEditor-Cmd.exe ... -run=TamerRunPrototypeAudit -unattended -nullrhi -NoAssetRegistryCache` | `0`, `RouteMapShape=true`, `Valid=true` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\route.log` |
+| `UnrealEditor-Cmd.exe ... -run=CompileAllBlueprints -ShowResultsOnly -unattended -nullrhi -nop4 -NoAssetRegistryCache` | `0 errors`, `0 warnings`, `0 failed loads` | `C:\Users\user\AppData\Local\Temp\tamer-evidence-ccb23f1\compile-all-blueprints.log` |
+
 ## Objective
 
 Build the first deterministic R1 vertical slice: Base → Expedition → preselected
