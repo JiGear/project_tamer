@@ -8,6 +8,21 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **Q01 production presentation automatic closure (`9be80b0`):** the current
+  playable slice now has an idempotently assigned shared audio profile and
+  no-Tick movement/action audio components on Trainer and LearningAI; a
+  deterministic Grass/Fire/Water/Boss Episode 1 dressing subsystem with
+  collision/nav-safe perimeter composition and cooked VRS/LUT dependencies;
+  and a shared route presentation style with GC-safe Slate brushes, accepted
+  route feedback, and procedural fallback. UBT, presentation/run/command
+  audits, scoped whole-product Blueprint compilation, whitespace checks, and
+  independent audio/environment/UI reviews pass. The downloaded pack contains
+  no purpose-built surface footstep set, and the Claude share was inaccessible,
+  so audio taste, visible composition, animation timing, and visual parity stay
+  in the D-0030 consolidated PIE queue. Q01 remains `IN PROGRESS` until that
+  human pass; next automatic work is the bounded accepted-event VFX/ambient
+  layer using only selected, provenance-recorded assets.
+
 - **A02 visible-animation recovery (`b2f5717`):** the prior assigned
   `ABP_Trainer160` was an empty prepared shell, not a locomotion graph. Because
   MCP AnimGraph nodes did not survive compile/save, D-0036 authorizes a

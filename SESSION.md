@@ -2,6 +2,22 @@
 
 ## Current State
 
+- Day 15 Q01 automatic presentation integration is at `9be80b0`. A shared
+  `UTamerAudioProfile` and no-Tick `UTamerAudioComponent` are assigned exactly
+  once to both Trainer and LearningAI through an idempotent headless editor
+  commandlet; grounded travel drives distance cadence and existing successful
+  action seams drive one-shots. Episode 1 now switches deterministic
+  Grass/Fire/Water/Boss transient dressing at world BeginPlay with no collision,
+  overlaps, navigation influence, Tick, or map mutation. The route screen uses
+  a shared style DataAsset with persistent brushes, GC protection, gold
+  completed edges, accepted-route feedback, and procedural fallback. Selected
+  SFX, VRS environment, LUT Variety, and four UI textures are committed and
+  covered by explicit cook roots. Root verification passes UBT,
+  presentation/run/command audits, and scoped Blueprint compilation with zero
+  Blueprint errors/warnings/failed loads; all three implementation reviews are
+  `APPROVE`. D-0030 keeps audible/visible PIE and inaccessible Claude-share
+  parity open, so Q01 is not marked complete.
+
 - A02 working-animation recovery is implemented at `b2f5717` under D-0036.
   The assigned `ABP_Trainer160` was not a locomotion implementation: its
   AnimGraph had only an unconnected Output Pose, its event nodes were

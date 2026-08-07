@@ -563,6 +563,49 @@ systemization pass after the assigned Anim Blueprint still produced no motion.
    the same visible behavior and compatibility gates. Until then, an empty
    AnimGraph or a merely assigned `AnimClass` is not an implementation pass.
 
+## D-0037 (2026-08-08) — Presentation quality integration order
+
+Owner fixed the next presentation-quality order and authorized temporary use
+of the locally downloaded free assets.
+
+1. Integrate footsteps and combat SFX first, Episode 1 environment second, and
+   UI/VFX design as the third closure. Development may prepare disjoint slices
+   in parallel, but integration and regression evidence follow that order.
+2. Vendor packages remain immutable inputs. Project-owned profiles, components,
+   derived assets, and UI adapters provide the product-facing contract.
+3. Missing or unsuitable temporary assets must be reported and recommended
+   after the pass rather than hidden behind unrelated placeholders. Temporary
+   use does not waive provenance/license recording before distribution.
+4. The Claude Design share is a visual reference, while
+   `docs/design/UI-master-flow-v1.md` remains the accessible functional UI
+   contract. Exact visual parity stays open until the share can be captured or
+   the owner provides screenshots; implementation continues from the local
+   functional contract and imported frame assets.
+
+## D-0038 (2026-08-08) — Q01 unattended presentation seams
+
+Q01 uses the following implementation defaults for the automatic prototype
+closure. They preserve the ordered intent of D-0037 without requiring visible
+Editor authoring.
+
+1. Footsteps use no-Tick grounded horizontal-distance accumulation from the
+   existing character movement delegate. AnimNotify footsteps are not added in
+   parallel, preventing duplicate cues. One shared audio profile is assigned to
+   exactly one `UTamerAudioComponent` SCS node on each of `BP_Trainer` and
+   `BP_LearningAI` by an idempotent editor commandlet.
+2. Episode 1 dressing remains a GAME/PIE `L_TamerLab` WorldSubsystem for this
+   automatic slice. It subscribes at world BeginPlay and builds deterministic,
+   collision-free Grass/Fire/Water/Boss perimeter presets without mutating the
+   map. A later art pass may move the same preset data to a map-local actor.
+3. `/Game/VRS_LowPolyNatureEssentials`, the LUT Variety folder, and
+   `/Game/Tamer/Presentation` are explicit AlwaysCook roots. Other downloaded
+   packs remain unadopted local inputs and are excluded from product Blueprint
+   gates until selected.
+4. The current route UI receives a shared style DataAsset and a procedural
+   fallback. A full UMG route rewrite and exact Claude-share parity remain later
+   visual work; the 9-node/11-edge route, focus, pause, cursor, and travel
+   contracts are unchanged.
+
 - TD-007 retired at its 2026-08-07 18:00 KST cycle-boundary check; the A02
   animation repair begun at 17:50 KST finished as its permitted in-flight unit,
   and the recorded M5 → R1 dependency order is restored for new work.

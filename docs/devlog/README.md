@@ -23,6 +23,7 @@ driver, or blue-screen troubleshooting.
 | [Day 12](day-12-2026-08-05.md) | 2026-08-05 | Recent combat order reconciled with Notion; C05 implementation order fixed | Close M5/D-0022 PIE, then author the canonical command event |
 | [Day 13](day-13-2026-08-06.md) | 2026-08-06 | M5/D-0022 recipient and selection-preservation baseline owner-PIE passed | Create C05 canonical command Enums, then `S_TamerCommandEvent` |
 | [Day 14](day-14-2026-08-07.md) | 2026-08-07 | A02 target clips regenerated; Idle/Move/Jump and explicit action events wired; audit 8/8, UBT and all Blueprints compile-clean | Reopen Editor and visually confirm Idle/Jump/Death in the deferred consolidated PIE pass |
+| [Day 15](day-15-2026-08-08.md) | 2026-08-08 | Q01 automatic audio, Episode 1 dressing, and route presentation integrated; UBT/audits/scoped Blueprint compile clean | Add bounded accepted-event VFX/ambient layer, then consolidated PIE |
 
 ## Entry Contract
 
