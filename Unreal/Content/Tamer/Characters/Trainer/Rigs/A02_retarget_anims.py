@@ -16,6 +16,10 @@ ANIMATIONS = (
         "AS_Trainer160_Move",
     ),
     (
+        "/Game/Characters/Mannequins/Anims/Unarmed/Jump/MM_Jump",
+        "AS_Trainer160_Jump",
+    ),
+    (
         "/Game/Characters/Mannequins/Anims/Unarmed/Attack/MM_Attack_01",
         "AS_Trainer160_Command",
     ),
@@ -98,6 +102,21 @@ def retarget_one(asset_subsystem, retargeter, source_path, target_name):
 
 def main():
     retargeter = require_asset(RETARGETER_PATH)
+    source_rig = require_asset("/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin")
+    source_controller = unreal.IKRigController.get_controller(source_rig)
+    if source_controller is None or not source_controller.set_retarget_root("pelvis"):
+        raise RuntimeError("Failed to set source retarget root to pelvis")
+    if str(source_controller.get_retarget_root()) != "pelvis":
+        raise RuntimeError("Source retarget root verification failed")
+    retarget_controller = unreal.IKRetargeterController.get_controller(retargeter)
+    if retarget_controller is None:
+        raise RuntimeError("Failed to acquire IK retargeter controller")
+    retarget_controller.remove_all_ops()
+    retarget_controller.add_default_ops()
+    if not unreal.EditorAssetLibrary.save_asset("/Game/Tamer/Characters/Trainer/Rigs/IKR_Mannequin", False):
+        raise RuntimeError("Failed to save source IK rig")
+    if not unreal.EditorAssetLibrary.save_asset(RETARGETER_PATH, False):
+        raise RuntimeError("Failed to save retargeter")
     asset_subsystem = unreal.get_editor_subsystem(unreal.EditorAssetSubsystem)
     unreal.EditorAssetLibrary.make_directory(TARGET_FOLDER)
 

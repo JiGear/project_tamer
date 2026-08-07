@@ -100,6 +100,7 @@ def load_or_create_retargeter(asset_tools, source_rig, target_rig):
 
     controller.set_ik_rig(unreal.RetargetSourceOrTarget.SOURCE, source_rig)
     controller.set_ik_rig(unreal.RetargetSourceOrTarget.TARGET, target_rig)
+    controller.remove_all_ops()
     controller.add_default_ops()
     return retargeter
 
@@ -107,6 +108,11 @@ def load_or_create_retargeter(asset_tools, source_rig, target_rig):
 def main():
     asset_tools = unreal.AssetToolsHelpers.get_asset_tools()
     source_rig = require_asset(SOURCE_RIG_PATH)
+    source_controller = unreal.IKRigController.get_controller(source_rig)
+    if source_controller is None or not source_controller.set_retarget_root("pelvis"):
+        raise RuntimeError("Failed to set source retarget root to pelvis")
+    if str(source_controller.get_retarget_root()) != "pelvis":
+        raise RuntimeError("Source retarget root verification failed")
     target_mesh = require_asset(TARGET_MESH_PATH)
 
     target_rig = load_or_create_ik_rig(asset_tools)
@@ -115,6 +121,8 @@ def main():
 
     if not unreal.EditorAssetLibrary.save_asset(TARGET_RIG_PATH, False):
         raise RuntimeError(f"Failed to save {TARGET_RIG_PATH}")
+    if not unreal.EditorAssetLibrary.save_asset(SOURCE_RIG_PATH, False):
+        raise RuntimeError(f"Failed to save {SOURCE_RIG_PATH}")
     if not unreal.EditorAssetLibrary.save_asset(RETARGETER_PATH, False):
         raise RuntimeError(f"Failed to save {RETARGETER_PATH}")
 

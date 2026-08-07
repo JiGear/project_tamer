@@ -96,6 +96,7 @@ def configure_retargeter(config, asset_tools, source_rig, target_rig):
         raise RuntimeError(f"Failed to acquire retargeter controller: {path}")
     controller.set_ik_rig(unreal.RetargetSourceOrTarget.SOURCE, source_rig)
     controller.set_ik_rig(unreal.RetargetSourceOrTarget.TARGET, target_rig)
+    controller.remove_all_ops()
     controller.add_default_ops()
     if not unreal.EditorAssetLibrary.save_asset(path, False):
         raise RuntimeError(f"Failed to save IK Retargeter: {path}")

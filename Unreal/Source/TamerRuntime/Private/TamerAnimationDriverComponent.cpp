@@ -22,7 +22,14 @@ void UTamerAnimationDriverComponent::BeginPlay()
     LoadAnimations();
     BindMovementUpdated();
     BindMovementEvents();
-    ResumeLocomotion();
+    if (const ACharacter* Character = Cast<ACharacter>(GetOwner()); Character && Character->GetCharacterMovement()->IsFalling())
+    {
+        PlayJump();
+    }
+    else
+    {
+        ResumeLocomotion();
+    }
 }
 
 bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile* InProfile)
@@ -32,7 +39,14 @@ bool UTamerAnimationDriverComponent::SetAnimationProfile(UTamerAnimationProfile*
     LoadAnimations();
     BindMovementUpdated();
     BindMovementEvents();
-    ResumeLocomotion();
+    if (const ACharacter* Character = Cast<ACharacter>(GetOwner()); Character && Character->GetCharacterMovement()->IsFalling())
+    {
+        PlayJump();
+    }
+    else
+    {
+        ResumeLocomotion();
+    }
     return AnimationProfile != nullptr;
 }
 
@@ -150,6 +164,11 @@ void UTamerAnimationDriverComponent::HandleMovementUpdated(
     const ACharacter* Character = Cast<ACharacter>(GetOwner());
     if (Character)
     {
+        if (const UCharacterMovementComponent* Movement = Character->GetCharacterMovement(); Movement && Movement->IsFalling())
+        {
+            PlayJump();
+            return;
+        }
         const bool bShouldMove = Character->GetVelocity().SizeSquared2D() > 1.0f;
         if (bShouldMove != bPlayingMove)
         {
