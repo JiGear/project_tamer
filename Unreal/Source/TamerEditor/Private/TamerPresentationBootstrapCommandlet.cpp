@@ -43,8 +43,9 @@ bool SaveObjectAsset(UObject* Asset)
 }
 
 template <typename T>
-T* FindOrCreate(const TCHAR* PackageName, const TCHAR* AssetName)
+T* FindOrCreate(const TCHAR* PackageName, const TCHAR* AssetName, bool& bCreated)
 {
+    bCreated = false;
     const FString ObjectPath = FString::Printf(TEXT("%s.%s"), PackageName, AssetName);
     const FString Filename = FPackageName::LongPackageNameToFilename(
         PackageName, FPackageName::GetAssetPackageExtension());
@@ -57,20 +58,26 @@ T* FindOrCreate(const TCHAR* PackageName, const TCHAR* AssetName)
     UPackage* Package = CreatePackage(PackageName);
     T* Created = NewObject<T>(Package, AssetName, RF_Public | RF_Standalone);
     FAssetRegistryModule::AssetCreated(Created);
+    bCreated = true;
     return Created;
 }
 
-void SetBoxBrush(FSlateBrush& Brush, UObject* Texture)
+bool SetBoxBrushIfDifferent(FSlateBrush& Brush, UObject* Texture)
 {
+    const bool bCorrect = Brush.GetResourceObject() == Texture && Brush.DrawAs == ESlateBrushDrawType::Box
+        && Brush.Margin == FMargin(0.12f);
+    if (bCorrect) return false;
     Brush.SetResourceObject(Texture);
     Brush.DrawAs = ESlateBrushDrawType::Box;
     Brush.Margin = FMargin(0.12f);
+    return true;
 }
 
-bool ConfigureProfile()
+bool ConfigureProfile(bool& bChanged)
 {
+    bool bCreated = false;
     UTamerAudioProfile* Profile = FindOrCreate<UTamerAudioProfile>(
-        TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile"), TEXT("DA_Q01_AudioProfile"));
+        TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile"), TEXT("DA_Q01_AudioProfile"), bCreated);
     const USoundBase* Footstep = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Wood_Move_2-1_Cue.Wood_Move_2-1_Cue"), TEXT("Footstep"));
     const USoundBase* Land = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Rock_Impact_11_Cue.Rock_Impact_11_Cue"), TEXT("Land"));
     const USoundBase* Interface = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"), TEXT("Interface"));
@@ -81,19 +88,20 @@ bool ConfigureProfile()
     const USoundBase* Creature = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"), TEXT("Creature"));
     const USoundBase* Route = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"), TEXT("RouteTransition"));
     if (!Profile || !Footstep || !Land || !Interface || !Attack || !Skill1 || !Skill2 || !Hit || !Creature || !Route) return false;
-    Profile->Footstep = const_cast<USoundBase*>(Footstep); Profile->Land = const_cast<USoundBase*>(Land);
-    Profile->Command = const_cast<USoundBase*>(Interface); Profile->UIConfirm = const_cast<USoundBase*>(Interface);
-    Profile->BasicAttack = const_cast<USoundBase*>(Attack); Profile->Skill1 = const_cast<USoundBase*>(Skill1);
-    Profile->Skill2 = const_cast<USoundBase*>(Skill2); Profile->Hit = const_cast<USoundBase*>(Hit);
-    Profile->DownDeath = const_cast<USoundBase*>(Creature); Profile->Revive = const_cast<USoundBase*>(Route);
-    Profile->WaveTransition = const_cast<USoundBase*>(Creature); Profile->RouteTransition = const_cast<USoundBase*>(Route);
+    auto Assign = [&bChanged](TSoftObjectPtr<USoundBase>& Target, const USoundBase* Value)
+    { if (Target.Get() != Value) { Target = const_cast<USoundBase*>(Value); bChanged = true; } };
+    bChanged = bCreated;
+    Assign(Profile->Footstep, Footstep); Assign(Profile->Land, Land); Assign(Profile->Command, Interface); Assign(Profile->UIConfirm, Interface);
+    Assign(Profile->BasicAttack, Attack); Assign(Profile->Skill1, Skill1); Assign(Profile->Skill2, Skill2); Assign(Profile->Hit, Hit);
+    Assign(Profile->DownDeath, Creature); Assign(Profile->Revive, Route); Assign(Profile->WaveTransition, Creature); Assign(Profile->RouteTransition, Route);
     return true;
 }
 
-bool ConfigureStyle()
+bool ConfigureStyle(bool& bChanged)
 {
+    bool bCreated = false;
     UTamerPresentationStyle* Style = FindOrCreate<UTamerPresentationStyle>(
-        TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle"), TEXT("DA_Q01_PresentationStyle"));
+        TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle"), TEXT("DA_Q01_PresentationStyle"), bCreated);
     UObject* Panel = LoadRequired<UObject>(TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"), TEXT("PanelTexture"));
     UObject* Nested = LoadRequired<UObject>(TEXT("/Game/Tamer/UI/PNG/Default/Transparent_center/panel-transparent-center-000.panel-transparent-center-000"), TEXT("NestedTexture"));
     UObject* Accent = LoadRequired<UObject>(TEXT("/Game/Tamer/UI/PNG/Double/Border/panel-border-000.panel-border-000"), TEXT("AccentTexture"));
@@ -101,15 +109,19 @@ bool ConfigureStyle()
     USoundBase* Interface = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Interface_1-1_Cue.Interface_1-1_Cue"), TEXT("StyleConfirm"));
     USoundBase* Route = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"), TEXT("StyleRoute"));
     if (!Style || !Panel || !Nested || !Accent || !Divider || !Interface || !Route) return false;
-    SetBoxBrush(Style->PanelBrush, Panel); SetBoxBrush(Style->NestedPanelBrush, Nested);
-    SetBoxBrush(Style->AccentBrush, Accent); SetBoxBrush(Style->DividerBrush, Divider);
-    SetBoxBrush(Style->ReachableNodeBrush, Accent); SetBoxBrush(Style->LockedNodeBrush, Nested); SetBoxBrush(Style->ResolvedNodeBrush, Panel);
-    Style->HoverSound.SetResourceObject(Interface); Style->ConfirmSound.SetResourceObject(Interface); Style->AcceptedRouteSound.SetResourceObject(Route);
+    bChanged = bCreated;
+    bChanged |= SetBoxBrushIfDifferent(Style->PanelBrush, Panel); bChanged |= SetBoxBrushIfDifferent(Style->NestedPanelBrush, Nested);
+    bChanged |= SetBoxBrushIfDifferent(Style->AccentBrush, Accent); bChanged |= SetBoxBrushIfDifferent(Style->DividerBrush, Divider);
+    bChanged |= SetBoxBrushIfDifferent(Style->ReachableNodeBrush, Accent); bChanged |= SetBoxBrushIfDifferent(Style->LockedNodeBrush, Nested); bChanged |= SetBoxBrushIfDifferent(Style->ResolvedNodeBrush, Panel);
+    if (Style->HoverSound.GetResourceObject() != Interface) { Style->HoverSound.SetResourceObject(Interface); bChanged = true; }
+    if (Style->ConfirmSound.GetResourceObject() != Interface) { Style->ConfirmSound.SetResourceObject(Interface); bChanged = true; }
+    if (Style->AcceptedRouteSound.GetResourceObject() != Route) { Style->AcceptedRouteSound.SetResourceObject(Route); bChanged = true; }
     return true;
 }
 
-bool ConfigureBlueprint(const TCHAR* BlueprintPath)
+bool ConfigureBlueprint(const TCHAR* BlueprintPath, bool& bChanged)
 {
+    bChanged = false;
     UBlueprint* Blueprint = LoadRequired<UBlueprint>(BlueprintPath, TEXT("Blueprint"));
     UTamerAudioProfile* Profile = LoadRequired<UTamerAudioProfile>(TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile"), TEXT("AudioProfile"));
     if (!Blueprint || !Profile || !Blueprint->SimpleConstructionScript) return false;
@@ -120,13 +132,20 @@ bool ConfigureBlueprint(const TCHAR* BlueprintPath)
         if (Node && Node->ComponentClass && Node->ComponentClass->IsChildOf(UTamerAudioComponent::StaticClass())) AudioNodes.Add(Node);
     }
     USCS_Node* AudioNode = AudioNodes.Num() ? AudioNodes[0] : Blueprint->SimpleConstructionScript->CreateNode(UTamerAudioComponent::StaticClass(), TEXT("TamerAudio"));
-    for (int32 Index = AudioNodes.Num() - 1; Index > 0; --Index) Blueprint->SimpleConstructionScript->RemoveNode(AudioNodes[Index]);
-    if (AudioNodes.IsEmpty()) Blueprint->SimpleConstructionScript->AddNode(AudioNode);
+    for (int32 Index = AudioNodes.Num() - 1; Index > 0; --Index) { Blueprint->SimpleConstructionScript->RemoveNode(AudioNodes[Index]); bChanged = true; }
+    if (AudioNodes.IsEmpty()) { Blueprint->SimpleConstructionScript->AddNode(AudioNode); bChanged = true; }
     UTamerAudioComponent* Template = Cast<UTamerAudioComponent>(AudioNode->ComponentTemplate);
-    if (!Template || !Template->SetAudioProfile(Profile)) return false;
+    if (!Template) return false;
+    if (Template->GetAudioProfile() != Profile) { if (!Template->SetAudioProfile(Profile)) return false; bChanged = true; }
+    if (!bChanged) return true;
     FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
     FKismetEditorUtilities::CompileBlueprint(Blueprint);
     return Blueprint->Status != BS_Error;
+}
+
+bool SaveIfChanged(UObject* Asset, bool bChanged)
+{
+    return !bChanged || SaveObjectAsset(Asset);
 }
 
 bool PrevalidateInputs(bool& bAudioInputs, bool& bUiInputs, bool& bBlueprintInputs)
@@ -189,18 +208,19 @@ int32 UTamerPresentationBootstrapCommandlet::Main(const FString& Params)
     using namespace TamerPresentationBootstrap;
     bool bAudioInputs = false, bUiInputs = false, bBlueprintInputs = false;
     const bool bPrevalidated = PrevalidateInputs(bAudioInputs, bUiInputs, bBlueprintInputs);
-    const bool bProfile = bPrevalidated && ConfigureProfile();
-    const bool bStyle = bProfile && ConfigureStyle();
-    const bool bTrainer = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"));
-    const bool bLearningAI = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"));
+    bool bProfileChanged = false, bStyleChanged = false, bTrainerChanged = false, bLearningAIChanged = false;
+    const bool bProfile = bPrevalidated && ConfigureProfile(bProfileChanged);
+    const bool bStyle = bProfile && ConfigureStyle(bStyleChanged);
+    const bool bTrainer = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"), bTrainerChanged);
+    const bool bLearningAI = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"), bLearningAIChanged);
     UTamerAudioProfile* Profile = bLearningAI ? LoadObject<UTamerAudioProfile>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile")) : nullptr;
     UTamerPresentationStyle* Style = bLearningAI ? LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")) : nullptr;
     const bool bReadyToSave = bAudioInputs && bUiInputs && bBlueprintInputs && bPrevalidated
         && bProfile && bStyle && bTrainer && bLearningAI && Profile && Style;
-    const bool bSaved = bReadyToSave && SaveObjectAsset(Profile) && SaveObjectAsset(Style)
-        && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")))
-        && SaveObjectAsset(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI")));
+    const bool bSaved = bReadyToSave && SaveIfChanged(Profile, bProfileChanged) && SaveIfChanged(Style, bStyleChanged)
+        && SaveIfChanged(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")), bTrainerChanged)
+        && SaveIfChanged(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI")), bLearningAIChanged);
     const bool bValid = bPrevalidated && bProfile && bStyle && bTrainer && bLearningAI && bSaved;
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioInputs=%s UiInputs=%s BlueprintInputs=%s Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s Saved=%s Valid=%s"), bAudioInputs ? TEXT("true") : TEXT("false"), bUiInputs ? TEXT("true") : TEXT("false"), bBlueprintInputs ? TEXT("true") : TEXT("false"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioInputs=%s UiInputs=%s BlueprintInputs=%s Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s ProfileChanged=%s StyleChanged=%s TrainerChanged=%s LearningAIChanged=%s Saved=%s Valid=%s"), bAudioInputs ? TEXT("true") : TEXT("false"), bUiInputs ? TEXT("true") : TEXT("false"), bBlueprintInputs ? TEXT("true") : TEXT("false"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bProfileChanged ? TEXT("true") : TEXT("false"), bStyleChanged ? TEXT("true") : TEXT("false"), bTrainerChanged ? TEXT("true") : TEXT("false"), bLearningAIChanged ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }
