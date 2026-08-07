@@ -9,6 +9,9 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture.h"
 #include "GameFramework/Actor.h"
+#include "Sound/SoundCue.h"
+#include "Sound/SoundNodeWavePlayer.h"
+#include "Sound/SoundWave.h"
 #include "TamerAudioComponent.h"
 #include "TamerAudioProfile.h"
 #include "TamerEnvironmentSubsystem.h"
@@ -45,12 +48,35 @@ bool LoadsObjectAt(const TCHAR* Path)
     return LoadObject<UObject>(nullptr, Path) != nullptr;
 }
 
+bool HasDerivedLoopingCue(const TCHAR* CuePath, const TCHAR* WavePath)
+{
+    const USoundCue* Cue = LoadObject<USoundCue>(nullptr, CuePath);
+    const USoundNodeWavePlayer* Player = Cue && Cue->AllNodes.Num() == 1
+        ? Cast<USoundNodeWavePlayer>(Cue->AllNodes[0]) : nullptr;
+    return Cue && Player && Cue->FirstNode == Player && Player->bLooping
+        && GetPathNameSafe(Player->GetSoundWave()) == WavePath;
+}
+
 bool CueDependsOnWave(const TCHAR* CuePackage, const TCHAR* WavePackage)
 {
     FAssetRegistryModule& Registry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry"));
     TArray<FName> Dependencies;
     Registry.Get().GetDependencies(FName(CuePackage), Dependencies, UE::AssetRegistry::EDependencyCategory::Package);
-    return Dependencies.Contains(FName(WavePackage));
+    bool bExpectedWaveFound = false;
+    for (const FName Dependency : Dependencies)
+    {
+        const FString DependencyPath = Dependency.ToString();
+        if (!DependencyPath.StartsWith(TEXT("/Game/Free_Sounds_Pack/wav/")))
+        {
+            continue;
+        }
+        if (DependencyPath != WavePackage)
+        {
+            return false;
+        }
+        bExpectedWaveFound = true;
+    }
+    return bExpectedWaveFound;
 }
 
 bool ValidateComponent(const TCHAR* ClassPath)
@@ -165,10 +191,7 @@ bool HasFreeParticleCookDirectory()
 {
     TArray<FString> Directories;
     GConfig->GetArray(TEXT("/Script/UnrealEd.ProjectPackagingSettings"), TEXT("DirectoriesToAlwaysCook"), Directories, GGameIni);
-    return Directories.ContainsByPredicate([](const FString& Entry)
-    {
-        return Entry.Contains(TEXT("/Game/FreeParticle_SoftTofu"));
-    });
+    return Directories.Contains(TEXT("(Path=\"/Game/FreeParticle_SoftTofu\")"));
 }
 
 bool HasNoVendorBlueprintDependencies(const TCHAR* BlueprintPackage)
@@ -208,10 +231,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && LoadsAt(Profile->Revive, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"))
         && LoadsAt(Profile->WaveTransition, TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"))
         && LoadsAt(Profile->RouteTransition, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"))
-        && LoadsAt(Profile->GrassAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"))
-        && LoadsAt(Profile->FireAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"))
-        && LoadsAt(Profile->WaterAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"))
-        && LoadsAt(Profile->BossAmbient, TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"))
+        && LoadsAt(Profile->GrassAmbient, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient.SC_Q01_GrassAmbient"))
+        && LoadsAt(Profile->FireAmbient, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient.SC_Q01_FireAmbient"))
+        && LoadsAt(Profile->WaterAmbient, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient.SC_Q01_WaterAmbient"))
+        && LoadsAt(Profile->BossAmbient, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient.SC_Q01_BossAmbient"))
         && FMath::IsNearlyEqual(Profile->AmbientVolume, 0.18f)
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1.Wood_Move_2-1"))
         && LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Rock_Impact_11.Rock_Impact_11"))
@@ -226,6 +249,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
     bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2.Fire_Burning_Loop_2"));
     bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3.Ambient_Water_Stream_Calm_3"));
     bAudio &= LoadsObjectAt(TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1.Ambient_Rain_Moderate_Loop_1"));
+    bAudio &= HasDerivedLoopingCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient.SC_Q01_GrassAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04.Ambient_Birds_Loop_04"));
+    bAudio &= HasDerivedLoopingCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient.SC_Q01_FireAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2.Fire_Burning_Loop_2"));
+    bAudio &= HasDerivedLoopingCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient.SC_Q01_WaterAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3.Ambient_Water_Stream_Calm_3"));
+    bAudio &= HasDerivedLoopingCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient.SC_Q01_BossAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1.Ambient_Rain_Moderate_Loop_1"));
     UTamerPresentationStyle* Style = LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle"));
     const bool bTheme = Style
         && IsBoxAt(Style->PanelBrush, TEXT("/Game/Tamer/UI/PNG/Default/Panel/panel-000.panel-000"))
@@ -259,10 +286,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Hit_Generic_2-1"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Creature_1-21"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Magical_Interface_5-1"));
-    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04"));
-    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2"));
-    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3"));
-    bAudio &= CueDependsOnWave(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3"));
+    bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1"));
     bool bValid = Check(bAudio, TEXT("AudioProfile")); bValid &= Check(bComponents, TEXT("FeedbackComponents"));
     bValid &= Check(bTheme, TEXT("Theme")); bValid &= Check(bEnvironmentContract, TEXT("EnvironmentSubsystem")); bValid &= Check(bFootstepConfig, TEXT("FootstepConfig")); bValid &= Check(bVendorGameplayRefs, TEXT("VendorGameplayRefs")); bValid &= Check(bRouteStylePath, TEXT("RouteStylePath"));
     UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s FootstepConfig=%s EnvironmentSubsystem=%s Theme=%s RouteStylePath=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bFootstepConfig ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteStylePath ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));

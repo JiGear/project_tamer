@@ -8,6 +8,8 @@
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Misc/PackageName.h"
 #include "Sound/SoundBase.h"
+#include "Sound/SoundCue.h"
+#include "Sound/SoundNodeWavePlayer.h"
 #include "TamerAudioComponent.h"
 #include "TamerAudioProfile.h"
 #include "TamerPresentationStyle.h"
@@ -87,10 +89,10 @@ bool ConfigureProfile(bool& bChanged)
     const USoundBase* Hit = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue.Hit_Generic_2-1_Cue"), TEXT("Hit"));
     const USoundBase* Creature = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"), TEXT("Creature"));
     const USoundBase* Route = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"), TEXT("RouteTransition"));
-    const USoundBase* GrassAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"), TEXT("GrassAmbient"));
-    const USoundBase* FireAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"), TEXT("FireAmbient"));
-    const USoundBase* WaterAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"), TEXT("WaterAmbient"));
-    const USoundBase* BossAmbient = LoadRequired<USoundBase>(TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"), TEXT("BossAmbient"));
+    const USoundBase* GrassAmbient = LoadRequired<USoundBase>(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient.SC_Q01_GrassAmbient"), TEXT("GrassAmbient"));
+    const USoundBase* FireAmbient = LoadRequired<USoundBase>(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient.SC_Q01_FireAmbient"), TEXT("FireAmbient"));
+    const USoundBase* WaterAmbient = LoadRequired<USoundBase>(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient.SC_Q01_WaterAmbient"), TEXT("WaterAmbient"));
+    const USoundBase* BossAmbient = LoadRequired<USoundBase>(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient.SC_Q01_BossAmbient"), TEXT("BossAmbient"));
     if (!Profile || !Footstep || !Land || !Interface || !Attack || !Skill1 || !Skill2 || !Hit || !Creature || !Route
         || !GrassAmbient || !FireAmbient || !WaterAmbient || !BossAmbient) return false;
     auto Assign = [&bChanged](TSoftObjectPtr<USoundBase>& Target, const USoundBase* Value)
@@ -102,6 +104,30 @@ bool ConfigureProfile(bool& bChanged)
     Assign(Profile->GrassAmbient, GrassAmbient); Assign(Profile->FireAmbient, FireAmbient);
     Assign(Profile->WaterAmbient, WaterAmbient); Assign(Profile->BossAmbient, BossAmbient);
     if (!FMath::IsNearlyEqual(Profile->AmbientVolume, 0.18f)) { Profile->AmbientVolume = 0.18f; bChanged = true; }
+    return true;
+}
+
+bool ConfigureAmbientCue(const TCHAR* PackageName, const TCHAR* AssetName, const TCHAR* WavePath, bool& bChanged)
+{
+    bool bCreated = false;
+    USoundCue* Cue = FindOrCreate<USoundCue>(PackageName, AssetName, bCreated);
+    USoundWave* Wave = LoadRequired<USoundWave>(WavePath, AssetName);
+    if (!Cue || !Wave) return false;
+
+    USoundNodeWavePlayer* Player = Cue->AllNodes.Num() == 1 ? Cast<USoundNodeWavePlayer>(Cue->AllNodes[0]) : nullptr;
+    const bool bCorrect = Player && Cue->FirstNode == Player && Player->GetSoundWave() == Wave && Player->bLooping;
+    bChanged = bCreated;
+    if (bCorrect) return true;
+
+    Cue->Modify();
+    Cue->AllNodes.Reset();
+    Player = NewObject<USoundNodeWavePlayer>(Cue, TEXT("AmbientWavePlayer"));
+    if (!Player) return false;
+    Player->SetSoundWave(Wave);
+    Player->bLooping = true;
+    Cue->FirstNode = Player;
+    Cue->AllNodes.Add(Player);
+    bChanged = true;
     return true;
 }
 
@@ -168,10 +194,6 @@ bool PrevalidateInputs(bool& bAudioInputs, bool& bUiInputs, bool& bBlueprintInpu
         TEXT("/Game/Free_Sounds_Pack/cue/Hit_Generic_2-1_Cue.Hit_Generic_2-1_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Creature_1-21_Cue.Creature_1-21_Cue"),
         TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"),
-        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Birds_Loop_04_Cue.Ambient_Birds_Loop_04_Cue"),
-        TEXT("/Game/Free_Sounds_Pack/cue/Fire_Burning_Loop_2_Cue.Fire_Burning_Loop_2_Cue"),
-        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Water_Stream_Calm_3_Cue.Ambient_Water_Stream_Calm_3_Cue"),
-        TEXT("/Game/Free_Sounds_Pack/cue/Ambient_Rain_Moderate_Loop_1_Cue.Ambient_Rain_Moderate_Loop_1_Cue"),
         TEXT("/Game/Free_Sounds_Pack/wav/Wood_Move_2-1.Wood_Move_2-1"),
         TEXT("/Game/Free_Sounds_Pack/wav/Rock_Impact_11.Rock_Impact_11"),
         TEXT("/Game/Free_Sounds_Pack/wav/Interface_1-1.Interface_1-1"),
@@ -224,19 +246,29 @@ int32 UTamerPresentationBootstrapCommandlet::Main(const FString& Params)
     using namespace TamerPresentationBootstrap;
     bool bAudioInputs = false, bUiInputs = false, bBlueprintInputs = false;
     const bool bPrevalidated = PrevalidateInputs(bAudioInputs, bUiInputs, bBlueprintInputs);
+    bool bGrassAmbientChanged = false, bFireAmbientChanged = false, bWaterAmbientChanged = false, bBossAmbientChanged = false;
+    const bool bGrassAmbient = bPrevalidated && ConfigureAmbientCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient"), TEXT("SC_Q01_GrassAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Birds_Loop_04.Ambient_Birds_Loop_04"), bGrassAmbientChanged);
+    const bool bFireAmbient = bGrassAmbient && ConfigureAmbientCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient"), TEXT("SC_Q01_FireAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Fire_Burning_Loop_2.Fire_Burning_Loop_2"), bFireAmbientChanged);
+    const bool bWaterAmbient = bFireAmbient && ConfigureAmbientCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient"), TEXT("SC_Q01_WaterAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3.Ambient_Water_Stream_Calm_3"), bWaterAmbientChanged);
+    const bool bBossAmbient = bWaterAmbient && ConfigureAmbientCue(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient"), TEXT("SC_Q01_BossAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1.Ambient_Rain_Moderate_Loop_1"), bBossAmbientChanged);
     bool bProfileChanged = false, bStyleChanged = false, bTrainerChanged = false, bLearningAIChanged = false;
-    const bool bProfile = bPrevalidated && ConfigureProfile(bProfileChanged);
+    const bool bProfile = bBossAmbient && ConfigureProfile(bProfileChanged);
     const bool bStyle = bProfile && ConfigureStyle(bStyleChanged);
     const bool bTrainer = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"), bTrainerChanged);
     const bool bLearningAI = bProfile && ConfigureBlueprint(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI"), bLearningAIChanged);
     UTamerAudioProfile* Profile = bLearningAI ? LoadObject<UTamerAudioProfile>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/DA_Q01_AudioProfile.DA_Q01_AudioProfile")) : nullptr;
     UTamerPresentationStyle* Style = bLearningAI ? LoadObject<UTamerPresentationStyle>(nullptr, TEXT("/Game/Tamer/Presentation/UI/DA_Q01_PresentationStyle.DA_Q01_PresentationStyle")) : nullptr;
     const bool bReadyToSave = bAudioInputs && bUiInputs && bBlueprintInputs && bPrevalidated
-        && bProfile && bStyle && bTrainer && bLearningAI && Profile && Style;
-    const bool bSaved = bReadyToSave && SaveIfChanged(Profile, bProfileChanged) && SaveIfChanged(Style, bStyleChanged)
+        && bGrassAmbient && bFireAmbient && bWaterAmbient && bBossAmbient && bProfile && bStyle && bTrainer && bLearningAI && Profile && Style;
+    const bool bSaved = bReadyToSave
+        && SaveIfChanged(LoadObject<USoundCue>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_GrassAmbient.SC_Q01_GrassAmbient")), bGrassAmbientChanged)
+        && SaveIfChanged(LoadObject<USoundCue>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_FireAmbient.SC_Q01_FireAmbient")), bFireAmbientChanged)
+        && SaveIfChanged(LoadObject<USoundCue>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient.SC_Q01_WaterAmbient")), bWaterAmbientChanged)
+        && SaveIfChanged(LoadObject<USoundCue>(nullptr, TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient.SC_Q01_BossAmbient")), bBossAmbientChanged)
+        && SaveIfChanged(Profile, bProfileChanged) && SaveIfChanged(Style, bStyleChanged)
         && SaveIfChanged(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")), bTrainerChanged)
         && SaveIfChanged(LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI")), bLearningAIChanged);
-    const bool bValid = bPrevalidated && bProfile && bStyle && bTrainer && bLearningAI && bSaved;
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioInputs=%s UiInputs=%s BlueprintInputs=%s Prevalidated=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s ProfileChanged=%s StyleChanged=%s TrainerChanged=%s LearningAIChanged=%s Saved=%s Valid=%s"), bAudioInputs ? TEXT("true") : TEXT("false"), bUiInputs ? TEXT("true") : TEXT("false"), bBlueprintInputs ? TEXT("true") : TEXT("false"), bPrevalidated ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bProfileChanged ? TEXT("true") : TEXT("false"), bStyleChanged ? TEXT("true") : TEXT("false"), bTrainerChanged ? TEXT("true") : TEXT("false"), bLearningAIChanged ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
+    const bool bValid = bPrevalidated && bGrassAmbient && bFireAmbient && bWaterAmbient && bBossAmbient && bProfile && bStyle && bTrainer && bLearningAI && bSaved;
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_BOOTSTRAP_SUMMARY AudioInputs=%s UiInputs=%s BlueprintInputs=%s Prevalidated=%s GrassAmbient=%s FireAmbient=%s WaterAmbient=%s BossAmbient=%s AudioProfile=%s Style=%s Trainer=%s LearningAI=%s GrassAmbientChanged=%s FireAmbientChanged=%s WaterAmbientChanged=%s BossAmbientChanged=%s ProfileChanged=%s StyleChanged=%s TrainerChanged=%s LearningAIChanged=%s Saved=%s Valid=%s"), bAudioInputs ? TEXT("true") : TEXT("false"), bUiInputs ? TEXT("true") : TEXT("false"), bBlueprintInputs ? TEXT("true") : TEXT("false"), bPrevalidated ? TEXT("true") : TEXT("false"), bGrassAmbient ? TEXT("true") : TEXT("false"), bFireAmbient ? TEXT("true") : TEXT("false"), bWaterAmbient ? TEXT("true") : TEXT("false"), bBossAmbient ? TEXT("true") : TEXT("false"), bProfile ? TEXT("true") : TEXT("false"), bStyle ? TEXT("true") : TEXT("false"), bTrainer ? TEXT("true") : TEXT("false"), bLearningAI ? TEXT("true") : TEXT("false"), bGrassAmbientChanged ? TEXT("true") : TEXT("false"), bFireAmbientChanged ? TEXT("true") : TEXT("false"), bWaterAmbientChanged ? TEXT("true") : TEXT("false"), bBossAmbientChanged ? TEXT("true") : TEXT("false"), bProfileChanged ? TEXT("true") : TEXT("false"), bStyleChanged ? TEXT("true") : TEXT("false"), bTrainerChanged ? TEXT("true") : TEXT("false"), bLearningAIChanged ? TEXT("true") : TEXT("false"), bSaved ? TEXT("true") : TEXT("false"), bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }
