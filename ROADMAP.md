@@ -16,9 +16,12 @@ C++ is introduced only after a Blueprint implementation proves the need.
   updates and play Command, Skill1, Skill2, Hit, and terminal Death from the
   existing accepted gameplay branches. Blueprint warnings-as-errors compile,
   targeted save, exact pin inspection, whitespace check, and final review
-  pass. External UBT is currently blocked before product compilation by the
-  open Editor's active Live Coding session, so A02 remains `IN PROGRESS` until
-  the native compile gate and deferred visible PIE close.
+  pass. Owner-triggered Live Coding then completed at 18:22 KST with one
+  changed package/class re-instanced, 29 functions remapped, and `Live coding
+  succeeded`, so the required Editor native compile gate is clean. A02 remains
+  `IN PROGRESS` only because visible animation PIE is deferred under D-0030;
+  the Live Coding data-type warning also keeps cold UBT/package validation in
+  the later release-compatibility queue.
 
 - **Directive boundary:** TD-007 expired at 18:00 KST after the above
   17:50-started in-flight unit. New work follows the recorded M5 → R1 order;

@@ -45,9 +45,16 @@ gameplay execution order.
   success; targeted asset save returned `true`; exact pin reinspection and
   `git diff --check` pass. Final fix-only review: `APPROVE - no findings`.
 - External UBT attempted after the source change exited `1` before product
-  compilation: `Unable to build while Live Coding is active`. The running
-  editor must perform a Live Coding compile or exit before UBT can supply the
-  required clean native gate. No compile-clean or PIE claim is made yet.
+  compilation: `Unable to build while Live Coding is active`. This was an
+  environment/mode block, not a product compile result.
+- The owner then triggered Editor Live Coding at 18:22 KST. Editor log evidence:
+  `Starting Live Coding compile` → `Reload/Re-instancing Complete: 1 package
+  changed, 1 class changed, 9 classes unchanged, 12 enums unchanged, 9
+  scriptstructs unchanged, 29 functions remapped` → `Live coding succeeded`.
+  This satisfies the milestone's Editor compile gate. Its warning that data
+  type changes may affect packaging is retained as a cold UBT/package
+  compatibility item, not counted as a compile failure. Human PIE is still
+  open under D-0030, so A02 remains `IN PROGRESS`.
 
 Implementation commits: `4c2e79f`, `201ffa0`, `712a77d`, `b2f5717`.
 
@@ -62,6 +69,9 @@ Compatibility closure (D-0035):
 | Data growth | All animation choices live in one Profile asset; missing Profile references are automatic audit failures |
 | Editor layout | New call nodes are placed after existing accepted branches and exact persisted pins were re-inspected; no prior gameplay node was moved onto another node |
 | Human visibility | Idle/Move/action/death appearance and retarget quality remain explicitly open under D-0030 |
+
+Compile evidence head: `5f53dbf` product ancestry (`b2f5717` implementation),
+Editor Live Coding log timestamp `2026-08-07 18:22 KST`.
 
 ### 2026-08-07 — runtime Anim Blueprint wiring restored
 

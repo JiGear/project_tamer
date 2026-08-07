@@ -12,10 +12,12 @@
   Q/E/R, accepted Skill1/2, nonlethal Hit, and terminal Death are persistently
   wired to `Play*` calls without changing gameplay branches. Both affected
   Blueprints compile warnings-as-errors and targeted save succeeds; final
-  read-only review is `APPROVE - no findings`. The new native source UBT is
-  still open because the running editor has Live Coding active and external
-  UBT exits before compilation with `Unable to build while Live Coding is
-  active`; compile-clean and human PIE are not claimed yet.
+  read-only review is `APPROVE - no findings`. Owner-triggered Live Coding at
+  18:22 KST then compiled and re-instanced the native change successfully:
+  `1 package changed`, `1 class changed`, `29 functions remapped`, followed by
+  `Live coding succeeded`. A02 is now Editor compile-clean. The accompanying
+  data-type packaging warning keeps a cold UBT/package gate as later release
+  compatibility work; human animation PIE remains open under D-0030.
 
 - TD-007 expired at 2026-08-07 18:00 KST. The animation repair started at
   17:50 and completed as its permitted in-flight unit; new work returns to the
