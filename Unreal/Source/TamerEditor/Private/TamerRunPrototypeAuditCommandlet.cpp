@@ -69,6 +69,103 @@ bool HasCentersWithinCanvas(const FTamerRouteLayout& Layout)
     }
     return true;
 }
+
+bool HasExpectedRouteTopology(const TArray<FTamerRunMapNode>& Nodes)
+{
+    const TMap<FName, TArray<FName>> ExpectedOutgoing = {
+        {TEXT("R1_D1_START"), {TEXT("R1_D2_FIRE"), TEXT("R1_D2_WATER")}},
+        {TEXT("R1_D2_FIRE"), {TEXT("R1_D3_SHRINE"), TEXT("R1_D3_REST")}},
+        {TEXT("R1_D2_WATER"), {TEXT("R1_D3_TREASURE"), TEXT("R1_D3_AUGMENT")}},
+        {TEXT("R1_D3_SHRINE"), {TEXT("R1_D4_LORE")}},
+        {TEXT("R1_D3_REST"), {TEXT("R1_D4_LORE")}},
+        {TEXT("R1_D3_TREASURE"), {TEXT("R1_D4_LORE")}},
+        {TEXT("R1_D3_AUGMENT"), {TEXT("R1_D4_LORE")}},
+        {TEXT("R1_D4_LORE"), {TEXT("R1_D5_BOSS")}},
+        {TEXT("R1_D5_BOSS"), {}}
+    };
+    if (Nodes.Num() != ExpectedOutgoing.Num())
+    {
+        return false;
+    }
+    for (const FTamerRunMapNode& Node : Nodes)
+    {
+        const TArray<FName>* Expected = ExpectedOutgoing.Find(Node.NodeId);
+        if (!Expected || Node.OutgoingNodeIds != *Expected)
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+float SignedTwiceTriangleArea(const FVector2f& Start, const FVector2f& End, const FVector2f& Point)
+{
+    return (End.X - Start.X) * (Point.Y - Start.Y)
+        - (End.Y - Start.Y) * (Point.X - Start.X);
+}
+
+bool SegmentsCrossStrictly(
+    const FVector2f& FirstStart,
+    const FVector2f& FirstEnd,
+    const FVector2f& SecondStart,
+    const FVector2f& SecondEnd)
+{
+    const float FirstStartSide = SignedTwiceTriangleArea(SecondStart, SecondEnd, FirstStart);
+    const float FirstEndSide = SignedTwiceTriangleArea(SecondStart, SecondEnd, FirstEnd);
+    const float SecondStartSide = SignedTwiceTriangleArea(FirstStart, FirstEnd, SecondStart);
+    const float SecondEndSide = SignedTwiceTriangleArea(FirstStart, FirstEnd, SecondEnd);
+    return ((FirstStartSide > 0.0f && FirstEndSide < 0.0f) || (FirstStartSide < 0.0f && FirstEndSide > 0.0f))
+        && ((SecondStartSide > 0.0f && SecondEndSide < 0.0f) || (SecondStartSide < 0.0f && SecondEndSide > 0.0f));
+}
+
+bool HasNoCrossingNonAdjacentRouteEdges(const TArray<FTamerRunMapNode>& Nodes, const FTamerRouteLayout& Layout)
+{
+    struct FRouteEdge
+    {
+        FName Start;
+        FName End;
+    };
+
+    TArray<FRouteEdge> Edges;
+    for (const FTamerRunMapNode& Node : Nodes)
+    {
+        if (!Layout.Centers.Contains(Node.NodeId))
+        {
+            return false;
+        }
+        for (const FName& OutgoingNodeId : Node.OutgoingNodeIds)
+        {
+            if (!Layout.Centers.Contains(OutgoingNodeId))
+            {
+                return false;
+            }
+            Edges.Add({Node.NodeId, OutgoingNodeId});
+        }
+    }
+
+    for (int32 Left = 0; Left < Edges.Num(); ++Left)
+    {
+        for (int32 Right = Left + 1; Right < Edges.Num(); ++Right)
+        {
+            const FRouteEdge& First = Edges[Left];
+            const FRouteEdge& Second = Edges[Right];
+            if (First.Start == Second.Start || First.Start == Second.End
+                || First.End == Second.Start || First.End == Second.End)
+            {
+                continue;
+            }
+            if (SegmentsCrossStrictly(
+                Layout.Centers.FindChecked(First.Start),
+                Layout.Centers.FindChecked(First.End),
+                Layout.Centers.FindChecked(Second.Start),
+                Layout.Centers.FindChecked(Second.End)))
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 }
 
 UTamerRunPrototypeAuditCommandlet::UTamerRunPrototypeAuditCommandlet()
@@ -103,12 +200,16 @@ int32 UTamerRunPrototypeAuditCommandlet::Main(const FString& Params)
     bool bValid = Expect(
         InitialMap.Num() == 9 && EdgeCount == 11 && bDeterministicOrder,
         TEXT("RouteMapShape"));
+    bValid &= Expect(HasExpectedRouteTopology(InitialMap), TEXT("RouteTopology"));
     const FTamerRouteLayout InitialLayout = BuildTamerRouteLayout(InitialMap);
     bValid &= Expect(
         InitialLayout.Centers.Num() == InitialMap.Num()
         && HasCentersWithinCanvas(InitialLayout),
         TEXT("DynamicLayout"));
     bValid &= Expect(HasNoOverlappingCenters(InitialLayout), TEXT("NoOverlap"));
+    bValid &= Expect(
+        HasNoCrossingNonAdjacentRouteEdges(InitialMap, InitialLayout),
+        TEXT("RouteEdgesDoNotCross"));
 
     TArray<FTamerRunMapNode> SyntheticNodes;
     const TArray<TPair<FName, int32>> SyntheticDefinitions = {
@@ -193,7 +294,9 @@ int32 UTamerRunPrototypeAuditCommandlet::Main(const FString& Params)
     bValid &= Expect(
         RestResolved.bSucceeded
         && RestResolved.bPartyRestored
-        && Run->GetRunState().ReachableNodeIds.Contains(TEXT("R1_D4_LORE")),
+        && RestResolved.Summary.ToString() == TEXT("야영지에서 파티가 회복했습니다.")
+        && Run->GetRunState().Phase == ETamerRunPhase::Map
+        && Run->GetRunState().ReachableNodeIds == TArray<FName>{TEXT("R1_D4_LORE")},
         TEXT("RestRoute"));
 
     Run->StartPrototypeRun(1357);

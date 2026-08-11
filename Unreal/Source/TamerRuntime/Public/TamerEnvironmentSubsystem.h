@@ -52,13 +52,30 @@ private:
         Boss
     };
 
+    // Node variants layer location-specific dressing over the element-wide theme.
+    enum class ENodeVariant : uint8
+    {
+        Grass,
+        Start,
+        Shrine,
+        Camp,
+        Lore,
+        Fire,
+        Water,
+        Treasure,
+        Augment,
+        Boss
+    };
+
     UFUNCTION()
     void HandleRunStateChanged(const FTamerRunState& State);
 
     bool IsTamerLabWorld() const;
     ETheme ResolveTheme(const FTamerRunState& State) const;
-    void ApplyTheme(ETheme NewTheme);
-    void BuildDressing(ETheme Theme);
+    ENodeVariant ResolveNodeVariant(const FTamerRunState& State, ETheme Theme) const;
+    // The cached node is part of the dressing identity: same-element nodes still rebuild.
+    void ApplyTheme(ETheme NewTheme, FName NewNodeId, ENodeVariant NewVariant);
+    void BuildDressing(ETheme Theme, ENodeVariant Variant);
     void ClearDressing();
 
     UPROPERTY(Transient)
@@ -86,7 +103,7 @@ private:
     UPROPERTY()
     TMap<FName, TSoftObjectPtr<UTexture>> LutAssets;
 
-    // CDO soft reference: Grass only; Glow/Star systems are intentionally not adopted.
+    // Retained as an empty reflected compatibility slot; ambient leaves are not bound at runtime.
     UPROPERTY()
     TSoftObjectPtr<UNiagaraSystem> GrassLeafSystem;
 

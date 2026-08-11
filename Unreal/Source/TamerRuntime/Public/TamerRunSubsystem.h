@@ -99,4 +99,5 @@ private:
     TSoftObjectPtr<UTamerPresentationStyle> PresentationStyleAsset;
     bool bOwnedPause = false;
     bool bOwnedCursor = false;
+    bool bOwnedInputMode = false;
 };

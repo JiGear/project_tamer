@@ -2,6 +2,20 @@
 
 ## Current State
 
+- Day 15 R1 route/visibility correction is implemented on local `main` as an
+  uncommitted candidate. The Trainer invisibility report was not a missing mesh
+  or animation asset: `BP_TamerGameMode` spawns `BP_Trainer`, but neither the
+  pawn nor `L_TamerLab` had a gameplay camera. The idempotent presentation
+  bootstrap now saves one third-person `TamerCameraBoom` and one
+  `TamerFollowCamera`; repeat bootstrap reports `TrainerChanged=false`.
+  Route rows use predecessor topology, non-adjacent crossings audit to zero,
+  reachable lines/readability/input focus are strengthened, and Rest keeps its
+  success summary visible. The persistent Lab shell now rebuilds distinct
+  node-specific collision-free arena dressing without destroying the
+  level-placed party or WaveManager. Cold UBT and presentation, animation,
+  run, command, and scoped Blueprint gates pass. D-0030 visible PIE remains
+  open; literal streamed zone maps remain after party snapshot/restore.
+
 - Day 15 Q01 automatic presentation integration is at `dcdee55`. A shared
   `UTamerAudioProfile` and no-Tick `UTamerAudioComponent` are assigned exactly
   once to both Trainer and LearningAI through an idempotent headless editor

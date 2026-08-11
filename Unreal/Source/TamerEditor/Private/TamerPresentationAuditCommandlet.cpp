@@ -8,6 +8,12 @@
 #include "Engine/SimpleConstructionScript.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/Texture.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "Components/SkeletalMeshComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/GameModeBase.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/Actor.h"
 #include "Sound/SoundCue.h"
 #include "Sound/SoundNodeWavePlayer.h"
@@ -95,6 +101,64 @@ bool ValidateComponent(const TCHAR* ClassPath)
         && !Component->PrimaryComponentTick.bCanEverTick;
 }
 
+bool HasTrainerCameraContract()
+{
+    UBlueprint* Blueprint = LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"));
+    const ACharacter* Character = Blueprint && Blueprint->GeneratedClass
+        ? Cast<ACharacter>(Blueprint->GeneratedClass->GetDefaultObject()) : nullptr;
+    const UCapsuleComponent* Capsule = Character ? Character->GetCapsuleComponent() : nullptr;
+    if (!Blueprint || !Blueprint->SimpleConstructionScript || !Blueprint->GeneratedClass || !Character || !Capsule)
+    {
+        return false;
+    }
+
+    TArray<USCS_Node*> BoomNodes;
+    TArray<USCS_Node*> CameraNodes;
+    for (USCS_Node* Node : Blueprint->SimpleConstructionScript->GetAllNodes())
+    {
+        if (Node && Node->ComponentClass && Node->ComponentClass->IsChildOf(USpringArmComponent::StaticClass()))
+        {
+            BoomNodes.Add(Node);
+        }
+        else if (Node && Node->ComponentClass && Node->ComponentClass->IsChildOf(UCameraComponent::StaticClass()))
+        {
+            CameraNodes.Add(Node);
+        }
+    }
+    const USCS_Node* BoomNode = BoomNodes.Num() == 1 ? BoomNodes[0] : nullptr;
+    const USCS_Node* CameraNode = CameraNodes.Num() == 1 ? CameraNodes[0] : nullptr;
+    const USpringArmComponent* Boom = BoomNode ? Cast<USpringArmComponent>(BoomNode->ComponentTemplate) : nullptr;
+    const UCameraComponent* Camera = CameraNode ? Cast<UCameraComponent>(CameraNode->ComponentTemplate) : nullptr;
+    return BoomNode && CameraNode && Boom && Camera
+        && BoomNode->GetVariableName() == TEXT("TamerCameraBoom")
+        && CameraNode->GetVariableName() == TEXT("TamerFollowCamera")
+        && BoomNode->bIsParentComponentNative
+        && BoomNode->ParentComponentOrVariableName == Capsule->GetFName()
+        && BoomNode->ParentComponentOwnerClassName.IsNone()
+        && BoomNode->GetChildNodes().Contains(CameraNode)
+        && !CameraNode->bIsParentComponentNative
+        && CameraNode->ParentComponentOrVariableName.IsNone()
+        && CameraNode->ParentComponentOwnerClassName.IsNone()
+        && CameraNode->AttachToName == USpringArmComponent::SocketName
+        && FMath::IsNearlyEqual(Boom->TargetArmLength, 350.0f)
+        && Boom->bUsePawnControlRotation && Boom->bDoCollisionTest
+        && !Camera->bUsePawnControlRotation && Camera->bAutoActivate;
+}
+
+bool HasTrainerPawnAndMeshContract()
+{
+    UBlueprint* GameMode = LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/Core/BP_TamerGameMode.BP_TamerGameMode"));
+    UBlueprint* Trainer = LoadObject<UBlueprint>(nullptr, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer"));
+    const AGameModeBase* GameModeDefault = GameMode && GameMode->GeneratedClass
+        ? Cast<AGameModeBase>(GameMode->GeneratedClass->GetDefaultObject()) : nullptr;
+    const ACharacter* TrainerDefault = Trainer && Trainer->GeneratedClass
+        ? Cast<ACharacter>(Trainer->GeneratedClass->GetDefaultObject()) : nullptr;
+    const USkeletalMeshComponent* Mesh = TrainerDefault ? TrainerDefault->GetMesh() : nullptr;
+    return GameModeDefault && Trainer && Trainer->GeneratedClass
+        && GameModeDefault->DefaultPawnClass == Trainer->GeneratedClass
+        && Mesh && Mesh->GetSkeletalMeshAsset() && Mesh->IsVisible() && !Mesh->bHiddenInGame;
+}
+
 bool HasCookReferences()
 {
     const UTamerEnvironmentSubsystem* Default = GetDefault<UTamerEnvironmentSubsystem>();
@@ -172,7 +236,7 @@ bool HasCookReferences()
         && Validate.template operator()<UTexture>(TEXT("LutAssets"), LutReferences, UE_ARRAY_COUNT(LutReferences));
 }
 
-bool HasGrassLeafContract()
+bool HasUnboundGrassLeafContract()
 {
     const UTamerEnvironmentSubsystem* Default = GetDefault<UTamerEnvironmentSubsystem>();
     const FSoftObjectProperty* LeafProperty = CastField<FSoftObjectProperty>(
@@ -183,15 +247,14 @@ bool HasGrassLeafContract()
         return false;
     }
     const FSoftObjectPtr& LeafReference = LeafProperty->GetPropertyValue_InContainer(Default);
-    return LeafReference.ToSoftObjectPath().ToString() == TEXT("/Game/FreeParticle_SoftTofu/Niagara/NS_leaf.NS_leaf")
-        && LeafReference.LoadSynchronous() != nullptr;
+    return LeafReference.IsNull();
 }
 
-bool HasFreeParticleCookDirectory()
+bool HasNoFreeParticleCookDirectory()
 {
     TArray<FString> Directories;
     GConfig->GetArray(TEXT("/Script/UnrealEd.ProjectPackagingSettings"), TEXT("DirectoriesToAlwaysCook"), Directories, GGameIni);
-    return Directories.Contains(TEXT("(Path=\"/Game/FreeParticle_SoftTofu\")"));
+    return !Directories.Contains(TEXT("(Path=\"/Game/FreeParticle_SoftTofu\")"));
 }
 
 bool HasNoVendorBlueprintDependencies(const TCHAR* BlueprintPackage)
@@ -267,8 +330,10 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
         && SoundAt(Style->AcceptedRouteSound, TEXT("/Game/Free_Sounds_Pack/cue/Magical_Interface_5-1_Cue.Magical_Interface_5-1_Cue"));
     const bool bComponents = ValidateComponent(TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer_C"))
         && ValidateComponent(TEXT("/Game/Tamer/AI/Characters/BP_LearningAI.BP_LearningAI_C"));
+    const bool bTrainerCamera = HasTrainerCameraContract();
+    const bool bTrainerPawnAndMesh = HasTrainerPawnAndMeshContract();
     const bool bEnvironmentContract = UTamerEnvironmentSubsystem::StaticClass() != nullptr && HasCookReferences()
-        && HasGrassLeafContract() && HasFreeParticleCookDirectory();
+        && HasUnboundGrassLeafContract() && HasNoFreeParticleCookDirectory();
     const bool bNoTick = !UTamerAudioComponent::StaticClass()->GetDefaultObject<UTamerAudioComponent>()->PrimaryComponentTick.bCanEverTick;
     const bool bFootstepConfig = bNoTick && Profile && Profile->FootstepDistance > 0.0f
         && Profile->MinimumFootstepSpeed > 0.0f && Profile->MinimumFootstepInterval > 0.0f;
@@ -291,7 +356,8 @@ int32 UTamerPresentationAuditCommandlet::Main(const FString& Params)
     bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_WaterAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Water_Stream_Calm_3"));
     bAudio &= CueDependsOnWave(TEXT("/Game/Tamer/Presentation/Audio/SC_Q01_BossAmbient"), TEXT("/Game/Free_Sounds_Pack/wav/Ambient_Rain_Moderate_Loop_1"));
     bool bValid = Check(bAudio, TEXT("AudioProfile")); bValid &= Check(bComponents, TEXT("FeedbackComponents"));
+    bValid &= Check(bTrainerCamera, TEXT("TrainerCamera")); bValid &= Check(bTrainerPawnAndMesh, TEXT("TrainerPawnAndMesh"));
     bValid &= Check(bTheme, TEXT("Theme")); bValid &= Check(bEnvironmentContract, TEXT("EnvironmentSubsystem")); bValid &= Check(bFootstepConfig, TEXT("FootstepConfig")); bValid &= Check(bVendorGameplayRefs, TEXT("VendorGameplayRefs")); bValid &= Check(bRouteStylePath, TEXT("RouteStylePath"));
-    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s FootstepConfig=%s EnvironmentSubsystem=%s Theme=%s RouteStylePath=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bFootstepConfig ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteStylePath ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));
+    UE_LOG(LogTemp, Display, TEXT("TAMER_PRESENTATION_AUDIT_SUMMARY AudioProfile=%s FeedbackComponents=%s TrainerCamera=%s TrainerPawnAndMesh=%s FootstepConfig=%s EnvironmentSubsystem=%s Theme=%s RouteStylePath=%s VendorGameplayRefs=%d Valid=%s"), bAudio ? TEXT("true") : TEXT("false"), bComponents ? TEXT("true") : TEXT("false"), bTrainerCamera ? TEXT("true") : TEXT("false"), bTrainerPawnAndMesh ? TEXT("true") : TEXT("false"), bFootstepConfig ? TEXT("true") : TEXT("false"), bEnvironmentContract ? TEXT("true") : TEXT("false"), bTheme ? TEXT("true") : TEXT("false"), bRouteStylePath ? TEXT("true") : TEXT("false"), bVendorGameplayRefs ? 0 : 1, bValid ? TEXT("true") : TEXT("false"));
     return bValid ? 0 : 1;
 }

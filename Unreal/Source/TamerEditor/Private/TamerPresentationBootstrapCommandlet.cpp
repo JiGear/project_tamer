@@ -4,6 +4,10 @@
 #include "Engine/Blueprint.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
+#include "Camera/CameraComponent.h"
+#include "Components/CapsuleComponent.h"
+#include "GameFramework/Character.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Kismet2/KismetEditorUtilities.h"
 #include "Kismet2/BlueprintEditorUtils.h"
 #include "Misc/PackageName.h"
@@ -153,6 +157,140 @@ bool ConfigureStyle(bool& bChanged)
     return true;
 }
 
+bool ConfigureTrainerCamera(UBlueprint* Blueprint, bool& bChanged)
+{
+    if (!Blueprint || !Blueprint->SimpleConstructionScript || !Blueprint->GeneratedClass)
+    {
+        return false;
+    }
+
+    const ACharacter* Character = Cast<ACharacter>(Blueprint->GeneratedClass->GetDefaultObject());
+    const UCapsuleComponent* Capsule = Character ? Character->GetCapsuleComponent() : nullptr;
+    if (!Capsule)
+    {
+        UE_LOG(LogTemp, Error, TEXT("TAMER_PRESENTATION_BOOTSTRAP_CAMERA_MISSING_CAPSULE Blueprint=%s"), *GetPathNameSafe(Blueprint));
+        return false;
+    }
+
+    USimpleConstructionScript* SCS = Blueprint->SimpleConstructionScript;
+    TArray<USCS_Node*> BoomNodes;
+    TArray<USCS_Node*> CameraNodes;
+    for (USCS_Node* Node : SCS->GetAllNodes())
+    {
+        if (!Node || !Node->ComponentClass)
+        {
+            continue;
+        }
+        if (Node->ComponentClass->IsChildOf(USpringArmComponent::StaticClass()))
+        {
+            BoomNodes.Add(Node);
+        }
+        else if (Node->ComponentClass->IsChildOf(UCameraComponent::StaticClass()))
+        {
+            CameraNodes.Add(Node);
+        }
+    }
+
+    auto SelectPreferredNode = [](const TArray<USCS_Node*>& Nodes, FName ExpectedName) -> USCS_Node*
+    {
+        for (USCS_Node* Node : Nodes)
+        {
+            if (Node->GetVariableName() == ExpectedName)
+            {
+                return Node;
+            }
+        }
+        return Nodes.IsEmpty() ? nullptr : Nodes[0];
+    };
+
+    constexpr const TCHAR* BoomVariableName = TEXT("TamerCameraBoom");
+    constexpr const TCHAR* CameraVariableName = TEXT("TamerFollowCamera");
+    USCS_Node* BoomNode = SelectPreferredNode(BoomNodes, BoomVariableName);
+    USCS_Node* CameraNode = SelectPreferredNode(CameraNodes, CameraVariableName);
+    for (USCS_Node* Node : BoomNodes)
+    {
+        if (Node != BoomNode)
+        {
+            SCS->RemoveNode(Node);
+            bChanged = true;
+        }
+    }
+    for (USCS_Node* Node : CameraNodes)
+    {
+        if (Node != CameraNode)
+        {
+            SCS->RemoveNode(Node);
+            bChanged = true;
+        }
+    }
+
+    if (!BoomNode)
+    {
+        BoomNode = SCS->CreateNode(USpringArmComponent::StaticClass(), BoomVariableName);
+        SCS->AddNode(BoomNode);
+        bChanged = true;
+    }
+    if (!CameraNode)
+    {
+        CameraNode = SCS->CreateNode(UCameraComponent::StaticClass(), CameraVariableName);
+        BoomNode->AddChildNode(CameraNode);
+        bChanged = true;
+    }
+
+    if (BoomNode->GetVariableName() != BoomVariableName)
+    {
+        BoomNode->SetVariableName(BoomVariableName);
+        bChanged = true;
+    }
+    if (CameraNode->GetVariableName() != CameraVariableName)
+    {
+        CameraNode->SetVariableName(CameraVariableName);
+        bChanged = true;
+    }
+
+    const bool bBoomAttachedToCapsule = BoomNode->bIsParentComponentNative
+        && BoomNode->ParentComponentOrVariableName == Capsule->GetFName()
+        && BoomNode->ParentComponentOwnerClassName.IsNone();
+    if (!bBoomAttachedToCapsule)
+    {
+        BoomNode->SetParent(Capsule);
+        bChanged = true;
+    }
+
+    const bool bCameraChildOfBoom = BoomNode->GetChildNodes().Contains(CameraNode)
+        && !CameraNode->bIsParentComponentNative
+        && CameraNode->ParentComponentOrVariableName.IsNone()
+        && CameraNode->ParentComponentOwnerClassName.IsNone()
+        && CameraNode->AttachToName == USpringArmComponent::SocketName;
+    if (!bCameraChildOfBoom)
+    {
+        if (!BoomNode->GetChildNodes().Contains(CameraNode))
+        {
+            BoomNode->AddChildNode(CameraNode);
+        }
+        // Direct SCS children are represented by ChildNodes. SetParent(USCS_Node*) is
+        // reserved for inherited SCS parents and creates cyclic fix-up metadata here.
+        CameraNode->bIsParentComponentNative = false;
+        CameraNode->ParentComponentOrVariableName = NAME_None;
+        CameraNode->ParentComponentOwnerClassName = NAME_None;
+        CameraNode->AttachToName = USpringArmComponent::SocketName;
+        bChanged = true;
+    }
+
+    USpringArmComponent* Boom = Cast<USpringArmComponent>(BoomNode->ComponentTemplate);
+    UCameraComponent* Camera = Cast<UCameraComponent>(CameraNode->ComponentTemplate);
+    if (!Boom || !Camera)
+    {
+        return false;
+    }
+    if (!FMath::IsNearlyEqual(Boom->TargetArmLength, 350.0f)) { Boom->TargetArmLength = 350.0f; bChanged = true; }
+    if (!Boom->bUsePawnControlRotation) { Boom->bUsePawnControlRotation = true; bChanged = true; }
+    if (!Boom->bDoCollisionTest) { Boom->bDoCollisionTest = true; bChanged = true; }
+    if (Camera->bUsePawnControlRotation) { Camera->bUsePawnControlRotation = false; bChanged = true; }
+    if (!Camera->bAutoActivate) { Camera->SetAutoActivate(true); bChanged = true; }
+    return true;
+}
+
 bool ConfigureBlueprint(const TCHAR* BlueprintPath, bool& bChanged)
 {
     bChanged = false;
@@ -171,6 +309,8 @@ bool ConfigureBlueprint(const TCHAR* BlueprintPath, bool& bChanged)
     UTamerAudioComponent* Template = Cast<UTamerAudioComponent>(AudioNode->ComponentTemplate);
     if (!Template) return false;
     if (Template->GetAudioProfile() != Profile) { if (!Template->SetAudioProfile(Profile)) return false; bChanged = true; }
+    if (FCString::Strcmp(BlueprintPath, TEXT("/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer")) == 0
+        && !ConfigureTrainerCamera(Blueprint, bChanged)) return false;
     if (!bChanged) return true;
     FBlueprintEditorUtils::MarkBlueprintAsStructurallyModified(Blueprint);
     FKismetEditorUtilities::CompileBlueprint(Blueprint);

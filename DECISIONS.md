@@ -627,3 +627,14 @@ Editor authoring.
 - TD-007 retired at its 2026-08-07 18:00 KST cycle-boundary check; the A02
   animation repair begun at 17:50 KST finished as its permitted in-flight unit,
   and the recorded M5 → R1 dependency order is restored for new work.
+
+## D-0040 (2026-08-08) — Minimal verification-log retention
+
+1. At each task-cycle boundary, remove run-created failed-attempt, duplicate,
+   obsolete, and one-use allowlist logs as soon as their diagnosis is closed.
+2. Preserve only the minimum current logs required for compile/audit/review
+   evidence or an active root-cause investigation. Durable journal and
+   milestone evidence records the relevant command, result, and conclusion.
+3. Cleanup is local-only and exact-path scoped. Never remove owner-created
+   logs, evidence required by an incomplete escalation, or unrelated temporary
+   artifacts merely because they share a parent directory.

@@ -333,3 +333,37 @@ one chunk at a time.
 Design, CSV validation, and non-destructive read-only preflight may proceed
 independently under TD-001. No milestone completion is claimed at this boundary,
 and no compile or PIE result is implied by it.
+
+## Day 15 correction evidence — 2026-08-08
+
+This correction keeps R1 `IN PROGRESS`; D-0030 human PIE is still open.
+
+- UBT: `Build.bat UnrealEditor Win64 Development
+  -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex
+  -MaxParallelActions=2` → exit `0`, `Result: Succeeded`.
+- `TamerPresentationBootstrap`: final repeat → exit `0`,
+  `TrainerChanged=false`, `Valid=true`.
+- `TamerPresentationAudit`: exit `0`, `TrainerCamera=true`,
+  `TrainerPawnAndMesh=true`, `EnvironmentSubsystem=true`, `Valid=true`.
+- `TamerAnimationAudit -Root=/Game/Tamer/Characters/Trainer/Animations
+  -CharacterClass=/Game/Tamer/AI/Characters/BP_Trainer.BP_Trainer_C` → exit
+  `0`, eight animations, camera/spring arm `1/1`, `Failed=0`.
+- `TamerRunPrototypeAudit`: exit `0`; `DynamicLayout=true`,
+  `NewIdsAndSparseDepths=true`, `RouteEdgesDoNotCross=true`,
+  `RestRoute=true`, final `Valid=true`.
+- `TamerCommandSchemaAudit`: exit `0`, `Valid=true`.
+- Scoped `CompileAllBlueprints` allowlist for Trainer, LearningAI, TamerGameMode,
+  and WaveManager: exit `0`, 0 errors, 0 warnings, 0 failed loads.
+- `git diff --check`: exit `0`.
+- Independent read-only camera/bootstrap review: `APPROVE - no findings`.
+- Independent flow review found two issues on its first pass: unconditional
+  input-mode normalization and Event-body replacement. Both were corrected;
+  focused UBT/run audit passed and re-review returned `APPROVE - no findings`.
+
+The chosen transition is node-keyed arena reconstruction inside persistent
+`L_TamerLab`, not `OpenLevel`. Actual top-level travel would currently destroy
+the level-placed party, HP/Down/order, WaveManager ordinal/timers, and HUD.
+Separate streamed zone map assets therefore remain gated on native party and
+wave snapshot/restore. This is a compatibility boundary, not a claim that the
+requested visual node differences were deferred: all nine Episode 1 nodes now
+select distinct or element-specific collision-free dressing immediately.

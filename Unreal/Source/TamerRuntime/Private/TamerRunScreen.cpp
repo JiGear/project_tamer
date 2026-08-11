@@ -132,17 +132,22 @@ public:
                     : bReachable
                         ? ReachableColor
                         : LockedColor;
-                const float Thickness = bCompleted ? 4.0f : (bReachable ? 3.0f : 2.0f);
-                for (float Distance = 0.0f; Distance < Length; Distance += 18.0f)
+                const float Thickness = bCompleted ? 4.0f : (bReachable ? 5.0f : 1.25f);
+                const float DashPitch = bReachable ? 16.0f : 26.0f;
+                const float DashLength = bReachable ? 14.0f : 6.0f;
+                const FLinearColor EdgeColor = bReachable
+                    ? Color.CopyWithNewOpacity(1.0f)
+                    : bCompleted ? Color : Color.CopyWithNewOpacity(Color.A * 0.45f);
+                for (float Distance = 0.0f; Distance < Length; Distance += DashPitch)
                 {
-                    const float DashEnd = FMath::Min(Distance + 10.0f, Length);
+                    const float DashEnd = FMath::Min(Distance + DashLength, Length);
                     TArray<FVector2f> Dash = {
                         Start + Direction * Distance,
                         Start + Direction * DashEnd
                     };
                     FSlateDrawElement::MakeLines(OutDrawElements, LayerId,
                         AllottedGeometry.ToPaintGeometry(), Dash,
-                        ESlateDrawEffect::None, Color, true, Thickness);
+                        ESlateDrawEffect::None, EdgeColor, true, Thickness);
                 }
             }
         }
@@ -162,9 +167,9 @@ private:
 FTamerRouteLayout BuildTamerRouteLayout(const TArray<FTamerRunMapNode>& Nodes)
 {
     constexpr float HorizontalPitch = 160.0f;
-    constexpr float VerticalPitch = 130.0f;
+    constexpr float VerticalPitch = 105.0f;
     constexpr float HorizontalMargin = 90.0f;
-    constexpr float VerticalMargin = 70.0f;
+    constexpr float VerticalMargin = 54.0f;
 
     TMap<int32, TArray<const FTamerRunMapNode*>> Rows;
     for (const FTamerRunMapNode& Node : Nodes)
@@ -175,20 +180,58 @@ FTamerRouteLayout BuildTamerRouteLayout(const TArray<FTamerRunMapNode>& Nodes)
     TArray<int32> Depths;
     Rows.GetKeys(Depths);
     Depths.Sort();
+    TMap<FName, TArray<FName>> PredecessorIds;
+    for (const FTamerRunMapNode& Node : Nodes)
+    {
+        for (const FName OutgoingNodeId : Node.OutgoingNodeIds)
+        {
+            PredecessorIds.FindOrAdd(OutgoingNodeId).Add(Node.NodeId);
+        }
+    }
+
+    TMap<FName, float> OrderedPredecessorPositions;
     int32 MaxRowCount = 1;
     for (const int32 Depth : Depths)
     {
         TArray<const FTamerRunMapNode*>& Row = Rows.FindChecked(Depth);
-        Row.Sort([](const FTamerRunMapNode& Left, const FTamerRunMapNode& Right)
+        Row.Sort([&OrderedPredecessorPositions, &PredecessorIds](const FTamerRunMapNode& Left, const FTamerRunMapNode& Right)
         {
+            const auto Barycenter = [&OrderedPredecessorPositions, &PredecessorIds](const FTamerRunMapNode& Node)
+            {
+                const TArray<FName>* Predecessors = PredecessorIds.Find(Node.NodeId);
+                float Sum = 0.0f;
+                int32 Count = 0;
+                if (Predecessors)
+                {
+                    for (const FName PredecessorId : *Predecessors)
+                    {
+                        if (const float* Position = OrderedPredecessorPositions.Find(PredecessorId))
+                        {
+                            Sum += *Position;
+                            ++Count;
+                        }
+                    }
+                }
+                return Count > 0 ? Sum / Count : -1.0f;
+            };
+            const float LeftBarycenter = Barycenter(Left);
+            const float RightBarycenter = Barycenter(Right);
+            if (!FMath::IsNearlyEqual(LeftBarycenter, RightBarycenter))
+            {
+                return LeftBarycenter < RightBarycenter;
+            }
             return Left.NodeId.LexicalLess(Right.NodeId);
         });
+        for (int32 NodeIndex = 0; NodeIndex < Row.Num(); ++NodeIndex)
+        {
+            OrderedPredecessorPositions.Add(Row[NodeIndex]->NodeId, static_cast<float>(NodeIndex));
+        }
         MaxRowCount = FMath::Max(MaxRowCount, Row.Num());
     }
 
     FTamerRouteLayout Layout;
     Layout.CanvasSize.X = FMath::Max(1000.0f, HorizontalMargin * 2.0f + HorizontalPitch * FMath::Max(0, MaxRowCount - 1));
-    Layout.CanvasSize.Y = FMath::Max(660.0f, VerticalMargin * 2.0f + VerticalPitch * FMath::Max(0, Depths.Num() - 1));
+    Layout.CanvasSize.Y = FMath::Max(580.0f, VerticalMargin * 2.0f + VerticalPitch * FMath::Max(0, Depths.Num() - 1));
     for (int32 DepthIndex = 0; DepthIndex < Depths.Num(); ++DepthIndex)
     {
         const TArray<const FTamerRunMapNode*>& Row = Rows.FindChecked(Depths[DepthIndex]);
@@ -206,7 +249,7 @@ FTamerRouteLayout BuildTamerRouteLayout(const TArray<FTamerRunMapNode>& Nodes)
 TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
 {
     return SAssignNew(RootBorder, SBorder)
-        .Padding(FMargin(36.0f))
+        .Padding(FMargin(18.0f))
         .BorderImage(ResolveBrush(PresentationStyle ? &PresentationStyle->PanelBrush : nullptr))
         .BorderBackgroundColor(PresentationStyle ? PresentationStyle->PanelTint : FLinearColor(0.015f, 0.025f, 0.04f, 0.96f))
         .HAlign(HAlign_Center)
@@ -218,7 +261,7 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
                 SNew(SVerticalBox)
                 + SVerticalBox::Slot()
                 .AutoHeight()
-                .Padding(0.0f, 0.0f, 0.0f, 14.0f)
+                .Padding(0.0f, 0.0f, 0.0f, 10.0f)
                 [
                     SAssignNew(TitleText, STextBlock)
                     .Font(RunFont(PresentationStyle ? PresentationStyle->TitleFontSize : 30))
@@ -226,7 +269,7 @@ TSharedRef<SWidget> UTamerRunScreen::RebuildWidget()
                 ]
                 + SVerticalBox::Slot()
                 .AutoHeight()
-                .Padding(0.0f, 0.0f, 0.0f, 22.0f)
+                .Padding(0.0f, 0.0f, 0.0f, 12.0f)
                 [
                     SAssignNew(BodyText, STextBlock)
                     .Font(RunFont(PresentationStyle ? PresentationStyle->BodyFontSize : 18))
@@ -376,7 +419,7 @@ void UTamerRunScreen::RefreshFromRunState()
                         [
                             SNew(STextBlock)
                             .Text(Node.DisplayName)
-                            .Font(RunFont(13))
+                            .Font(RunFont(16))
                             .ColorAndOpacity(TextColor)
                             .Justification(ETextJustify::Center)
                         ]
@@ -407,6 +450,7 @@ void UTamerRunScreen::RefreshFromRunState()
                             + SOverlay::Slot()
                             [
                                 SNew(STamerRouteLines)
+                                .Visibility(EVisibility::HitTestInvisible)
                                 .Nodes(AllNodes)
                                 .State(State)
                                 .Layout(Layout)
@@ -469,6 +513,7 @@ void UTamerRunScreen::FocusFirstEnabledButton()
             RootBorder->RegisterActiveTimer(0.0f, FWidgetActiveTimerDelegate::CreateLambda([Button](double, float)
             {
                 FSlateApplication::Get().SetKeyboardFocus(Button.ToSharedRef(), EFocusCause::SetDirectly);
+                FSlateApplication::Get().SetUserFocus(0, Button.ToSharedRef(), EFocusCause::SetDirectly);
                 return EActiveTimerReturnType::Stop;
             }));
             break;
@@ -516,9 +561,16 @@ FReply UTamerRunScreen::HandleRouteNode(FName NodeId)
     UTamerRunSubsystem* Run = GameInstance ? GameInstance->GetSubsystem<UTamerRunSubsystem>() : nullptr;
     if (Run)
     {
-        if (Run->SelectReachableNode(NodeId).bSucceeded)
+        const FTamerRunResolution Resolution = Run->SelectReachableNode(NodeId);
+        if (Resolution.bSucceeded)
         {
             PlayUIFeedback(ETamerUIFeedback::AcceptedRoute);
+            RouteResolutionSummary = Resolution.Summary;
+            RefreshFromRunState();
+            if (Run->GetRunState().Phase == ETamerRunPhase::Map && BodyText.IsValid())
+            {
+                BodyText->SetText(RouteResolutionSummary);
+            }
         }
     }
     return FReply::Handled();

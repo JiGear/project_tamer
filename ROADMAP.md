@@ -8,6 +8,22 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **2026-08-08 R1 route/visibility correction:** `BP_Trainer` now has an
+  idempotently bootstrapped third-person `TamerCameraBoom` +
+  `TamerFollowCamera`; cold audits see one of each while the mesh remains
+  visible and all eight animation sequences remain playable. The native route
+  layout orders each depth from predecessor topology instead of lexical IDs,
+  keeps the 1280x720 canvas readable, proves zero non-adjacent edge crossings,
+  owns `GameAndUI` input while open, and preserves the selected Rest/action
+  summary after the synchronous state refresh. Episode 1 keeps `L_TamerLab`
+  as the persistent gameplay shell so level-placed party/WaveManager state is
+  not destroyed; each Start/Fire/Water/Shrine/Rest/Treasure/Augment/Lore/Boss
+  node now rebuilds a distinct collision/nav/shadow-free arena dressing.
+  UBT, presentation/animation/run/command audits, idempotent camera bootstrap,
+  and the four affected Blueprint compiles pass. Separate streamed `.umap`
+  arenas remain after native party snapshot/restore rather than using unsafe
+  `OpenLevel` now. Human visible/input verification stays queued by D-0030.
+
 - **Q01 production presentation automatic closure (`dcdee55`):** the current
   playable slice now has an idempotently assigned shared audio profile and
   no-Tick movement/action audio components on Trainer and LearningAI; a

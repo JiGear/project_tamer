@@ -527,8 +527,10 @@ void UTamerRunSubsystem::RefreshRunScreen()
         {
             RunScreen->RefreshFromRunState();
         }
-        if (!InputOwner.IsValid())
+        if (RunScreen && !InputOwner.IsValid())
         {
+            const bool bForeignUiLikelyOwnsInput = PlayerController->IsPaused()
+                || PlayerController->bShowMouseCursor;
             InputOwner = PlayerController;
             bOwnedPause = !PlayerController->IsPaused() && PlayerController->SetPause(true);
             bOwnedCursor = !PlayerController->bShowMouseCursor;
@@ -536,9 +538,18 @@ void UTamerRunSubsystem::RefreshRunScreen()
             {
                 PlayerController->bShowMouseCursor = true;
             }
-            // UE exposes no way to query or restore the prior input mode. To avoid replacing
-            // a foreign UI mode, this screen does not claim PlayerController input-mode
-            // ownership. Its active Slate focus supplies keyboard/controller navigation.
+
+            if (!bForeignUiLikelyOwnsInput)
+            {
+                // Only a known gameplay-owned controller is normalized back to GameOnly.
+                // A pre-existing paused/cursor UI keeps its foreign input-mode ownership.
+                FInputModeGameAndUI InputMode;
+                InputMode.SetWidgetToFocus(RunScreen->TakeWidget());
+                InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+                InputMode.SetHideCursorDuringCapture(false);
+                PlayerController->SetInputMode(InputMode);
+                bOwnedInputMode = true;
+            }
         }
     }
     else
@@ -556,6 +567,10 @@ void UTamerRunSubsystem::DismissRunScreen(bool bRestoreOwnedInput)
     RunScreen = nullptr;
     if (bRestoreOwnedInput && InputOwner.IsValid())
     {
+        if (bOwnedInputMode)
+        {
+            InputOwner->SetInputMode(FInputModeGameOnly());
+        }
         if (bOwnedPause && InputOwner->IsPaused())
         {
             InputOwner->SetPause(false);
@@ -568,6 +583,7 @@ void UTamerRunSubsystem::DismissRunScreen(bool bRestoreOwnedInput)
     InputOwner.Reset();
     bOwnedPause = false;
     bOwnedCursor = false;
+    bOwnedInputMode = false;
 }
 
 void UTamerRunSubsystem::HandleWorldCleanup(UWorld* World, bool bSessionEnded, bool bCleanupResources)

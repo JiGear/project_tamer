@@ -19,6 +19,7 @@ namespace TamerEnvironment
 {
 constexpr float Perimeter = 1180.0f;
 constexpr float Edge = 1080.0f;
+constexpr float BackgroundDistance = 7500.0f;
 
 struct FDecorationSpec
 {
@@ -67,7 +68,6 @@ UTamerEnvironmentSubsystem::UTamerEnvironmentSubsystem()
         {TEXT("Adventure"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Adventure.Adventure")))},
         {TEXT("Afternoon"), TSoftObjectPtr<UTexture>(FSoftObjectPath(TEXT("/Game/100_Luts_Pack_V2/LUTS/Variety/Afternoon.Afternoon")))},
     };
-    GrassLeafSystem = TSoftObjectPtr<UNiagaraSystem>(FSoftObjectPath(TEXT("/Game/FreeParticle_SoftTofu/Niagara/NS_leaf.NS_leaf")));
 }
 
 void UTamerEnvironmentSubsystem::Initialize(FSubsystemCollectionBase& Collection)
@@ -141,8 +141,8 @@ void UTamerEnvironmentSubsystem::HandleRunStateChanged(const FTamerRunState& Sta
         return;
     }
 
-    CachedNodeId = State.CurrentNodeId;
-    ApplyTheme(ResolveTheme(State));
+    const ETheme NewTheme = ResolveTheme(State);
+    ApplyTheme(NewTheme, State.CurrentNodeId, ResolveNodeVariant(State, NewTheme));
 }
 
 bool UTamerEnvironmentSubsystem::IsTamerLabWorld() const
@@ -173,22 +173,50 @@ UTamerEnvironmentSubsystem::ETheme UTamerEnvironmentSubsystem::ResolveTheme(cons
     }
 }
 
-void UTamerEnvironmentSubsystem::ApplyTheme(ETheme NewTheme)
+UTamerEnvironmentSubsystem::ENodeVariant UTamerEnvironmentSubsystem::ResolveNodeVariant(
+    const FTamerRunState& State,
+    ETheme Theme) const
 {
-    if (CachedTheme == NewTheme && IsValid(DressingOwner))
+    // These node IDs are the authored Episode 1 landmarks; all other nodes retain their element preset.
+    if (State.CurrentNodeId == TEXT("R1_D1_START")) return ENodeVariant::Start;
+    if (State.CurrentNodeId == TEXT("R1_D3_SHRINE")) return ENodeVariant::Shrine;
+    if (State.CurrentNodeId == TEXT("R1_D4_LORE")) return ENodeVariant::Lore;
+    if (State.CurrentNodeId == TEXT("R1_D3_TREASURE")) return ENodeVariant::Treasure;
+    if (State.CurrentNodeId == TEXT("R1_D3_AUGMENT")) return ENodeVariant::Augment;
+
+    FTamerRunMapNode Node;
+    if (RunSubsystem && RunSubsystem->GetNode(State.CurrentNodeId, Node)
+        && Node.NodeType == ETamerRunNodeType::Rest)
+    {
+        return ENodeVariant::Camp;
+    }
+
+    switch (Theme)
+    {
+    case ETheme::Fire: return ENodeVariant::Fire;
+    case ETheme::Water: return ENodeVariant::Water;
+    case ETheme::Boss: return ENodeVariant::Boss;
+    default: return ENodeVariant::Grass;
+    }
+}
+
+void UTamerEnvironmentSubsystem::ApplyTheme(ETheme NewTheme, FName NewNodeId, ENodeVariant NewVariant)
+{
+    if (CachedTheme == NewTheme && CachedNodeId == NewNodeId && IsValid(DressingOwner))
     {
         return;
     }
 
     ClearDressing();
     CachedTheme = NewTheme;
+    CachedNodeId = NewNodeId;
     if (NewTheme != ETheme::None)
     {
-        BuildDressing(NewTheme);
+        BuildDressing(NewTheme, NewVariant);
     }
 }
 
-void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
+void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme, ENodeVariant Variant)
 {
     UWorld* World = GetWorld();
     if (!World || !IsTamerLabWorld())
@@ -197,7 +225,6 @@ void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
     }
 
     FActorSpawnParameters SpawnParameters;
-    SpawnParameters.Name = TEXT("TamerEnvironmentDressing");
     SpawnParameters.ObjectFlags = RF_Transient;
     SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
     DressingOwner = World->SpawnActor<AActor>(AActor::StaticClass(), FTransform::Identity, SpawnParameters);
@@ -216,31 +243,96 @@ void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
 
     using namespace TamerEnvironment;
     FName LutKey = NAME_None;
-    switch (Theme)
+    switch (Variant)
     {
-    case ETheme::Grass:
+    case ENodeVariant::Start:
         AddPreset(*this, {
-            {TEXT("GrassMountain"), TEXT("Mountain"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.2f)}, {TEXT("GrassOak"), TEXT("Oak"), FVector(-Perimeter, -600, 0), FRotator(0, 25, 0)}, {TEXT("GrassTree"), TEXT("TreeB"), FVector(Perimeter, 380, 0), FRotator(0, -30, 0)}, {TEXT("GrassFern"), TEXT("Fern"), FVector(-Edge, 760, 0), FRotator(0, 80, 0), FVector(1.4f)}, {TEXT("GrassRock"), TEXT("RockBig"), FVector(Edge, -780, 0), FRotator(0, -70, 0)}, {TEXT("GrassMound"), TEXT("GrassMoundA"), FVector(-720, Perimeter, 0), FRotator(0, 10, 0), FVector(1.6f)}
+            {TEXT("StartMountain"), TEXT("Mountain"), FVector(0, BackgroundDistance, 0), FRotator(0, 180, 0), FVector(2.2f)}, {TEXT("StartOak"), TEXT("Oak"), FVector(-Perimeter, -600, 0), FRotator(0, 25, 0)}, {TEXT("StartTree"), TEXT("TreeB"), FVector(Perimeter, 380, 0), FRotator(0, -30, 0)}, {TEXT("StartFern"), TEXT("Fern"), FVector(-Edge, 760, 0), FRotator(0, 80, 0), FVector(1.4f)}, {TEXT("StartRock"), TEXT("RockBig"), FVector(Edge, -780, 0), FRotator(0, -70, 0)}, {TEXT("StartMound"), TEXT("GrassMoundA"), FVector(-720, Perimeter, 0), FRotator(0, 10, 0), FVector(1.6f)}
         });
         LutKey = TEXT("Landscape");
         break;
-    case ETheme::Fire:
+    case ENodeVariant::Shrine:
+        AddPreset(*this, {
+            {TEXT("ShrineOak"), TEXT("Oak"), FVector(-Perimeter, 480, 0), FRotator(0, 30, 0), FVector(1.2f)},
+            {TEXT("ShrineBirch"), TEXT("Birch"), FVector(Perimeter, 540, 0), FRotator(0, -25, 0), FVector(1.4f)},
+            {TEXT("ShrineWallLeft"), TEXT("Wall"), FVector(-650, Perimeter, 0), FRotator(0, 180, 0), FVector(0.9f)},
+            {TEXT("ShrineWallRight"), TEXT("Wall"), FVector(650, Perimeter, 0), FRotator(0, 180, 0), FVector(0.9f)},
+            {TEXT("ShrineRoot"), TEXT("Root"), FVector(-Edge, -700, 0), FRotator(0, 70, 0), FVector(1.5f)},
+            {TEXT("ShrineFern"), TEXT("Fern"), FVector(Edge, -760, 0), FRotator(0, -80, 0), FVector(1.8f)}
+        });
+        LutKey = TEXT("Landscape");
+        break;
+    case ENodeVariant::Camp:
+        AddPreset(*this, {
+            {TEXT("CampFire"), TEXT("Campfire"), FVector(0, 860, 0), FRotator(0, 180, 0), FVector(1.25f)},
+            {TEXT("CampStumpLeft"), TEXT("Stump"), FVector(-760, 780, 0), FRotator(0, 35, 0), FVector(1.4f)},
+            {TEXT("CampStumpRight"), TEXT("Stump"), FVector(760, 780, 0), FRotator(0, -45, 0), FVector(1.4f)},
+            {TEXT("CampWillow"), TEXT("Willow"), FVector(-Perimeter, -420, 0), FRotator(0, 35, 0)},
+            {TEXT("CampBirch"), TEXT("Birch"), FVector(Perimeter, -460, 0), FRotator(0, -30, 0), FVector(1.3f)},
+            {TEXT("CampRock"), TEXT("RockSmall"), FVector(0, Perimeter, 0), FRotator(0, 10, 0), FVector(1.7f)}
+        });
+        LutKey = TEXT("Afternoon");
+        break;
+    case ENodeVariant::Lore:
+        AddPreset(*this, {
+            {TEXT("LoreWallLeft"), TEXT("Wall"), FVector(-Perimeter, 320, 0), FRotator(0, 90, 0)},
+            {TEXT("LoreWallRight"), TEXT("Wall"), FVector(Perimeter, 520, 0), FRotator(0, -90, 0)},
+            {TEXT("LoreRubble"), TEXT("Rubble"), FVector(-700, Perimeter, 0), FRotator(0, 170, 0), FVector(1.4f)},
+            {TEXT("LoreRoot"), TEXT("Root"), FVector(780, Perimeter, 0), FRotator(0, -20, 0), FVector(1.7f)},
+            {TEXT("LoreRock"), TEXT("RockBig"), FVector(-Edge, -760, 0), FRotator(0, 80, 0)},
+            {TEXT("LoreGrass"), TEXT("TallGrass"), FVector(Edge, -740, 0), FRotator(0, -60, 0), FVector(1.7f)}
+        });
+        LutKey = TEXT("Adventure");
+        break;
+    case ENodeVariant::Fire:
         AddPreset(*this, {
             {TEXT("FireTree"), TEXT("TreeD"), FVector(-Perimeter, 520, 0), FRotator(0, 65, 0)}, {TEXT("FireWillow"), TEXT("Willow"), FVector(Perimeter, -520, 0), FRotator(0, -45, 0)}, {TEXT("FireDirt"), TEXT("DirtMound"), FVector(-1450, 1450, 0), FRotator(0, 20, 0), FVector(0.75f)}, {TEXT("FireRubble"), TEXT("Rubble"), FVector(780, Perimeter, 0), FRotator(0, 180, 0)}, {TEXT("FireRock"), TEXT("RockSmall"), FVector(-Edge, -800, 0), FRotator(0, 120, 0), FVector(1.5f)}, {TEXT("FireCamp"), TEXT("Campfire"), FVector(Edge, 820, 0), FRotator(0, -90, 0)}
         });
         LutKey = TEXT("Adventure");
         break;
-    case ETheme::Water:
+    case ENodeVariant::Water:
         AddPreset(*this, {
             {TEXT("WaterBirch"), TEXT("Birch"), FVector(-Perimeter, -480, 0), FRotator(0, 20, 0), FVector(1.3f)}, {TEXT("WaterWillow"), TEXT("Willow"), FVector(Perimeter, 560, 0), FRotator(0, 150, 0)}, {TEXT("WaterBush"), TEXT("Bush"), FVector(-Edge, 760, 0), FRotator(0, -15, 0), FVector(1.6f)}, {TEXT("WaterGrass"), TEXT("MixedGrass"), FVector(Edge, -760, 0), FRotator(0, 90, 0), FVector(1.6f)}, {TEXT("WaterRoot"), TEXT("Root"), FVector(760, Perimeter, 0), FRotator(0, 180, 0)}, {TEXT("WaterMound"), TEXT("GrassMoundD"), FVector(-800, Perimeter, 0), FRotator(0, 15, 0), FVector(1.5f)}
         });
         LutKey = TEXT("Afternoon");
         break;
-    case ETheme::Boss:
+    case ENodeVariant::Treasure:
         AddPreset(*this, {
-            {TEXT("BossMountain"), TEXT("Mountain"), FVector(0, Perimeter, 0), FRotator(0, 180, 0), FVector(2.5f)}, {TEXT("BossWallLeft"), TEXT("Wall"), FVector(-Perimeter, 220, 0), FRotator(0, 90, 0)}, {TEXT("BossWallRight"), TEXT("Wall"), FVector(Perimeter, -220, 0), FRotator(0, -90, 0)}, {TEXT("BossStump"), TEXT("Stump"), FVector(-Edge, -760, 0), FRotator(0, 50, 0), FVector(1.7f)}, {TEXT("BossRock"), TEXT("RockBig"), FVector(Edge, 760, 0), FRotator(0, -40, 0), FVector(1.4f)}, {TEXT("BossGrass"), TEXT("TallGrass"), FVector(-700, Perimeter, 0), FRotator(0, 0, 0), FVector(1.6f)}
+            {TEXT("TreasureWillow"), TEXT("Willow"), FVector(-Perimeter, 540, 0), FRotator(0, 40, 0)},
+            {TEXT("TreasureRoot"), TEXT("Root"), FVector(Perimeter, -620, 0), FRotator(0, -70, 0), FVector(1.8f)},
+            {TEXT("TreasureRockLeft"), TEXT("RockBig"), FVector(-Edge, -760, 0), FRotator(0, 55, 0), FVector(1.2f)},
+            {TEXT("TreasureRockRight"), TEXT("RockSmall"), FVector(Edge, -760, 0), FRotator(0, -80, 0), FVector(2.0f)},
+            {TEXT("TreasureGrass"), TEXT("MixedGrass"), FVector(0, Perimeter, 0), FRotator(0, 20, 0), FVector(2.0f)},
+            {TEXT("TreasureMound"), TEXT("GrassMoundD"), FVector(-760, Perimeter, 0), FRotator(0, -10, 0), FVector(1.3f)}
+        });
+        LutKey = TEXT("Afternoon");
+        break;
+    case ENodeVariant::Augment:
+        AddPreset(*this, {
+            {TEXT("AugmentBirch"), TEXT("Birch"), FVector(-Perimeter, 580, 0), FRotator(0, 25, 0), FVector(1.45f)},
+            {TEXT("AugmentBush"), TEXT("Bush"), FVector(Perimeter, -540, 0), FRotator(0, -30, 0), FVector(2.0f)},
+            {TEXT("AugmentRoot"), TEXT("Root"), FVector(-780, Perimeter, 0), FRotator(0, 150, 0), FVector(1.6f)},
+            {TEXT("AugmentFern"), TEXT("Fern"), FVector(780, Perimeter, 0), FRotator(0, -135, 0), FVector(2.0f)},
+            {TEXT("AugmentGrass"), TEXT("TallGrass"), FVector(-Edge, -720, 0), FRotator(0, 55, 0), FVector(1.8f)},
+            {TEXT("AugmentMound"), TEXT("GrassMoundA"), FVector(Edge, -760, 0), FRotator(0, -25, 0), FVector(1.6f)}
+        });
+        LutKey = TEXT("Afternoon");
+        break;
+    case ENodeVariant::Boss:
+        AddPreset(*this, {
+            {TEXT("BossMountain"), TEXT("Mountain"), FVector(0, BackgroundDistance, 0), FRotator(0, 180, 0), FVector(2.5f)}, {TEXT("BossWallLeft"), TEXT("Wall"), FVector(-Perimeter, 220, 0), FRotator(0, 90, 0)}, {TEXT("BossWallRight"), TEXT("Wall"), FVector(Perimeter, -220, 0), FRotator(0, -90, 0)}, {TEXT("BossStump"), TEXT("Stump"), FVector(-Edge, -760, 0), FRotator(0, 50, 0), FVector(1.7f)}, {TEXT("BossRock"), TEXT("RockBig"), FVector(Edge, 760, 0), FRotator(0, -40, 0), FVector(1.4f)}, {TEXT("BossGrass"), TEXT("TallGrass"), FVector(-700, Perimeter, 0), FRotator(0, 0, 0), FVector(1.6f)}
         });
         LutKey = TEXT("Adventure");
+        break;
+    case ENodeVariant::Grass:
+        AddPreset(*this, {
+            {TEXT("GrassOak"), TEXT("Oak"), FVector(-Perimeter, -600, 0), FRotator(0, 25, 0)},
+            {TEXT("GrassTree"), TEXT("TreeB"), FVector(Perimeter, 380, 0), FRotator(0, -30, 0)},
+            {TEXT("GrassFern"), TEXT("Fern"), FVector(-Edge, 760, 0), FRotator(0, 80, 0), FVector(1.4f)},
+            {TEXT("GrassRock"), TEXT("RockBig"), FVector(Edge, -780, 0), FRotator(0, -70, 0)},
+            {TEXT("GrassMound"), TEXT("GrassMoundA"), FVector(-720, Perimeter, 0), FRotator(0, 10, 0), FVector(1.6f)}
+        });
+        LutKey = TEXT("Landscape");
         break;
     default:
         return;
@@ -291,20 +383,6 @@ void UTamerEnvironmentSubsystem::BuildDressing(ETheme Theme)
         }
     }
 
-    if (Theme == ETheme::Grass)
-    {
-        if (UNiagaraSystem* LeafSystem = GrassLeafSystem.LoadSynchronous())
-        {
-            LeafEffect = NewObject<UNiagaraComponent>(DressingOwner, TEXT("GrassLeafEffect"));
-            DressingOwner->AddInstanceComponent(LeafEffect);
-            LeafEffect->SetupAttachment(DressingOwner->GetRootComponent());
-            LeafEffect->SetRelativeLocation(FVector(-900.0f, 900.0f, 180.0f));
-            LeafEffect->SetAutoDestroy(false);
-            LeafEffect->SetAsset(LeafSystem);
-            LeafEffect->RegisterComponent();
-            LeafEffect->Activate(true);
-        }
-    }
 }
 
 void UTamerEnvironmentSubsystem::ClearDressing()
@@ -357,6 +435,8 @@ UStaticMeshComponent* UTamerEnvironmentSubsystem::AddDecoration(
     Component->SetMobility(EComponentMobility::Static);
     Component->SetStaticMesh(Mesh);
     Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+    Component->SetCastShadow(false);
+    Component->SetAffectDistanceFieldLighting(false);
     Component->SetGenerateOverlapEvents(false);
     Component->SetCanEverAffectNavigation(false);
     Component->PrimaryComponentTick.bCanEverTick = false;

@@ -4,11 +4,13 @@
 #include "Animation/AnimSequence.h"
 #include "Animation/Skeleton.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "Camera/CameraComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/Blueprint.h"
 #include "Engine/SCS_Node.h"
 #include "Engine/SimpleConstructionScript.h"
 #include "GameFramework/Actor.h"
+#include "GameFramework/SpringArmComponent.h"
 #include "Modules/ModuleManager.h"
 #include "TamerAnimationDriverComponent.h"
 #include "TamerAnimationProfile.h"
@@ -75,8 +77,11 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
 
         double MaxTranslation = 0.0;
         double MaxScale = 0.0;
+        double MaxRootTranslation = 0.0;
+        double MaxRootDisplacement = 0.0;
         FName TranslationBone = NAME_None;
         FName ScaleBone = NAME_None;
+        const FName RootBone = Sequence->GetSkeleton()->GetReferenceSkeleton().GetBoneName(0);
         int32 UnresolvedTrackCount = 0;
         bool bHasTransformDifferentFromReference = false;
         for (const FName TrackName : TrackNames)
@@ -95,6 +100,8 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                 Sequence->GetSkeleton()->GetReferenceSkeleton().GetRefBonePose()[BoneIndex];
             TArray<FTransform> Transforms;
             DataModel->GetBoneTrackTransforms(TrackName, Transforms);
+            const FVector InitialTranslation = Transforms.IsEmpty()
+                ? FVector::ZeroVector : Transforms[0].GetTranslation();
             for (const FTransform& Transform : Transforms)
             {
                 bHasTransformDifferentFromReference |= !Transform.Equals(ReferenceTransform, 1.e-4f);
@@ -111,6 +118,14 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                     MaxScale = Scale;
                     ScaleBone = TrackName;
                 }
+
+                if (TrackName == RootBone)
+                {
+                    MaxRootTranslation = FMath::Max(MaxRootTranslation,
+                        static_cast<double>(Transform.GetTranslation().Length()));
+                    MaxRootDisplacement = FMath::Max(MaxRootDisplacement,
+                        static_cast<double>((Transform.GetTranslation() - InitialTranslation).Length()));
+                }
             }
         }
 
@@ -126,11 +141,12 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
 
         ++AuditedCount;
         UE_LOG(LogTemp, Display,
-            TEXT("TAMER_ANIM_AUDIT Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f UnresolvedTracks=%d TransformDifferentFromReference=%s MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s"),
+            TEXT("TAMER_ANIM_AUDIT Asset=%s Skeleton=%s Tracks=%d Frames=%d Duration=%.3f UnresolvedTracks=%d TransformDifferentFromReference=%s MaxTranslation=%.3f TranslationBone=%s MaxScale=%.3f ScaleBone=%s RootBone=%s MaxRootTranslation=%.3f MaxRootDisplacement=%.3f"),
             *Asset.GetObjectPathString(), *GetNameSafe(Sequence->GetSkeleton()),
             TrackNames.Num(), FrameCount, PlayLength, UnresolvedTrackCount,
             bHasTransformDifferentFromReference ? TEXT("true") : TEXT("false"), MaxTranslation,
-            *TranslationBone.ToString(), MaxScale, *ScaleBone.ToString());
+            *TranslationBone.ToString(), MaxScale, *ScaleBone.ToString(), *RootBone.ToString(),
+            MaxRootTranslation, MaxRootDisplacement);
     }
 
     UE_LOG(LogTemp, Display, TEXT("TAMER_ANIM_AUDIT_SUMMARY Root=%s Audited=%d Failed=%d"),
@@ -159,8 +175,48 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                     *CharacterClassPath);
             }
 
+            TArray<UCameraComponent*> Cameras;
+            TArray<USpringArmComponent*> SpringArms;
+            CharacterCDO->GetComponents(Cameras);
+            CharacterCDO->GetComponents(SpringArms);
+            if (const UBlueprint* Blueprint = Cast<UBlueprint>(CharacterClass->ClassGeneratedBy))
+            {
+                if (const USimpleConstructionScript* SCS = Blueprint->SimpleConstructionScript)
+                {
+                    for (const USCS_Node* Node : SCS->GetAllNodes())
+                    {
+                        if (UCameraComponent* Camera = Cast<UCameraComponent>(Node ? Node->ComponentTemplate : nullptr))
+                        {
+                            Cameras.AddUnique(Camera);
+                        }
+                        if (USpringArmComponent* SpringArm = Cast<USpringArmComponent>(Node ? Node->ComponentTemplate : nullptr))
+                        {
+                            SpringArms.AddUnique(SpringArm);
+                        }
+                    }
+                }
+            }
+            UE_LOG(LogTemp, Display,
+                TEXT("TAMER_ANIM_WIRING_CAMERA Class=%s CameraComponents=%d SpringArms=%d"),
+                *CharacterClassPath, Cameras.Num(), SpringArms.Num());
+            if (Cameras.IsEmpty() || SpringArms.IsEmpty())
+            {
+                ++FailedCount;
+                UE_LOG(LogTemp, Error,
+                    TEXT("TAMER_ANIM_WIRING_CAMERA_SETUP_MISSING Class=%s CameraComponents=%d SpringArms=%d Expected=third_person_camera_and_boom"),
+                    *CharacterClassPath, Cameras.Num(), SpringArms.Num());
+            }
+
             bool bHasExpectedTrainerWiring = false;
             bool bUsesSingleNodeFallback = false;
+            const bool bActorVisible = !CharacterCDO->IsHidden();
+            UE_LOG(LogTemp, Display, TEXT("TAMER_ANIM_WIRING_VISIBILITY Class=%s ActorHidden=%s"),
+                *CharacterClassPath, bActorVisible ? TEXT("false") : TEXT("true"));
+            if (!bActorVisible)
+            {
+                ++FailedCount;
+                UE_LOG(LogTemp, Error, TEXT("TAMER_ANIM_WIRING_ACTOR_HIDDEN Class=%s"), *CharacterClassPath);
+            }
             for (USkeletalMeshComponent* Mesh : Meshes)
             {
                 const UClass* AnimClass = Mesh ? Mesh->GetAnimClass() : nullptr;
@@ -179,11 +235,21 @@ int32 UTamerAnimationAuditCommandlet::Main(const FString& Params)
                     && Mesh->GetName() == TEXT("CharacterMesh0")
                     && bHasDriverFallbackWiring;
                 UE_LOG(LogTemp, Display,
-                    TEXT("TAMER_ANIM_WIRING_MESH Class=%s Component=%s Mesh=%s AnimationMode=%d AnimClass=%s"),
+                    TEXT("TAMER_ANIM_WIRING_MESH Class=%s Component=%s Mesh=%s AnimationMode=%d AnimClass=%s Visible=%s HiddenInGame=%s"),
                     *CharacterClassPath, *GetNameSafe(Mesh),
                     *GetNameSafe(Mesh ? Mesh->GetSkeletalMeshAsset() : nullptr),
                     Mesh ? static_cast<int32>(Mesh->GetAnimationMode()) : -1,
-                    *GetPathNameSafe(AnimClass));
+                    *GetPathNameSafe(AnimClass),
+                    Mesh && Mesh->IsVisible() ? TEXT("true") : TEXT("false"),
+                    Mesh && Mesh->bHiddenInGame ? TEXT("true") : TEXT("false"));
+                if (Mesh && Mesh->GetName() == TEXT("CharacterMesh0")
+                    && (!Mesh->IsVisible() || Mesh->bHiddenInGame))
+                {
+                    ++FailedCount;
+                    UE_LOG(LogTemp, Error,
+                        TEXT("TAMER_ANIM_WIRING_MESH_HIDDEN Class=%s Component=%s"),
+                        *CharacterClassPath, *GetNameSafe(Mesh));
+                }
             }
             if (!bHasExpectedTrainerWiring)
             {

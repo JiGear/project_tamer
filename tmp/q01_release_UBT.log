@@ -1,0 +1,28 @@
+Using bundled DotNet SDK version: 10.0 win-x64
+Running UnrealBuildTool: dotnet "..\..\Engine\Binaries\DotNET\UnrealBuildTool\UnrealBuildTool.dll" UnrealEditor Win64 Development -Project=C:\develop\project_tamer\Unreal\Unreal.uproject -WaitMutex -MaxParallelActions=2
+Log file: C:\Users\user\AppData\Local\UnrealBuildTool\Log.txt
+Executing up to 2 actions based on MaxProcessorCount override
+Using 'git status' to determine working set for adaptive non-unity build (C:\develop\project_tamer).
+UbaServer - Listening on 0.0.0.0:1345
+Invalidating makefile for UnrealEditor (working set of source files changed)
+Building UnrealEditor...
+===== Toolchain Information =====
+Using ISPC compiler (C:\Program Files\Epic Games\UE_5.8\Engine\Source\ThirdParty\Intel\ISPC\bin\Windows\ispc.exe)
+  Intel(r) Implicit SPMD Program Compiler (Intel(r) ISPC), 1.24.0 (build commit  @ 20250404, LLVM 18.1.2) 
+Using Visual Studio 14.44.35228 toolchain (C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC\14.44.35207) and Windows 10.0.26100.0 SDK (C:\Program Files (x86)\Windows Kits\10).
+=================================
+Using Unreal Build Accelerator local executor to run 3 action(s)
+  CPU 6 physical cores, 12 logical cores
+  Memory 31.62 GB physical, 49.12 GB/56.35 GB committed
+  UBA Storage capacity 40 GB
+[1/3] Link [x64] UnrealEditor-TamerEditor.dll
+[2/3] Link [x64] UnrealEditor-TamerEditor.lib
+   C:/develop/project_tamer/Unreal/Intermediate/Build/Win64/x64/UnrealEditor/Development/TamerEditor/UnrealEditor-TamerEditor.lib 라이브러리 및 C:/develop/project_tamer/Unreal/Intermediate/Build/Win64/x64/UnrealEditor/Development/TamerEditor/UnrealEditor-TamerEditor.exp 개체를 생성하고 있습니다.
+[3/3] WriteMetadata UnrealEditor.target [NoUba]
+
+Total time in Unreal Build Accelerator local executor: 2.08 seconds
+Output binary: C:\Program Files\Epic Games\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe
+
+Result: Succeeded
+Total execution time: 5.65 seconds
+Trace written to file C:\Users\user\AppData\Local\UnrealBuildTool\Trace.uba with size 5.4kb

@@ -21,7 +21,7 @@ enum class ETamerUIFeedback : uint8
 
 struct FTamerRouteLayout
 {
-    FVector2f CanvasSize = FVector2f(1000.0f, 660.0f);
+    FVector2f CanvasSize = FVector2f(1000.0f, 580.0f);
     TMap<FName, FVector2f> Centers;
 };
 
@@ -56,6 +56,7 @@ private:
     TSharedPtr<STextBlock> BodyText;
     TSharedPtr<SVerticalBox> ChoiceBox;
     TArray<TSharedPtr<SButton>> FocusableButtons;
+    FText RouteResolutionSummary;
     UPROPERTY(Transient)
     TObjectPtr<UTamerPresentationStyle> PresentationStyle;
     FButtonStyle ReachableNodeButtonStyle;
