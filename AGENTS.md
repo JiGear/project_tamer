@@ -5,14 +5,22 @@ Both Claude Code and Codex sessions follow it. `CLAUDE.md` only points here.
 
 ## Scope And Safety
 
-- This is a local test lab. All work is **local-only**: no push, no remote, no
-  CI, no publishing, no visibility changes. "Isolated branch workflow" means
-  local git branches and worktrees, never GitHub Actions or remote branches.
-- Product code is the Unreal Engine project under `Tamer/` — `Tamer/Source/**`
-  (C++, Codex-authored) plus editor assets `Tamer/Content/**` and `Tamer/Config/**`
-  (human-authored: BP / BT / BB / widgets / Niagara / input). Harness files are
-  `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `SESSION.md`, `DECISIONS.md`,
-  `README.md`, `docs/`, `.claude/`, `.codex/`, `scripts/`.
+- Product work uses isolated local branches/worktrees. AI may make ordinary
+  fast-forward pushes only to `task/*` and `review/*` for remote backup and
+  owner review. `main` merge/push, PR merge, tag/release, remote branch
+  deletion, force/non-fast-forward push, CI/deployment, publishing, and
+  visibility changes require explicit owner approval. This policy supersedes
+  older local-only wording in historical decisions or plans.
+- Product code is the Unreal Engine project under `Unreal/` —
+  `Unreal/Source/**` (C++) plus product assets under `/Game/Tamer/**`, stored at
+  `Unreal/Content/Tamer/**`; project configuration is `Unreal/Config/**`.
+  Agents may create or modify textual source/configuration through normal file
+  tools, but never directly binary-edit `.uasset` or `.umap`; those binaries
+  are created or changed only through Unreal Editor/Commandlet workflows and
+  must retain an explicit human Editor/PIE verification gate. Harness files are
+  `AGENTS.md`, `CLAUDE.md`, `ROADMAP.md`, `SESSION.md`, `DIRECTIVES.md`,
+  `DECISIONS.md`, `README.md`, `docs/`, `.claude/`, `.codex/`, `scripts/`, and
+  `tools/`.
 - Never print or store credentials. Never run destructive operations
   (`git reset --hard` on shared branches, history rewrites, deletions of
   unmerged work) without an explicit user instruction.
@@ -51,6 +59,46 @@ Both Claude Code and Codex sessions follow it. `CLAUDE.md` only points here.
   focus-stealing, or audible run is a defect. The principle is fixed;
   the concrete mechanism (flags, launch helpers) is per-project and lives
   in that project's harness docs.
+
+## Minimum Hermes Automation Contract
+
+The Hermes `project-tamer` Kanban board is the durable queue for autonomous
+work. Discord conversation remains the owner-facing intake and reporting
+surface.
+
+1. **Intake and routing:** Rayquaza converts an authorized development request
+   into a bounded card. Cross-domain or ambiguous work goes to
+   `production-lugia`; otherwise it may go directly to `system-dialga`,
+   `art-zacian`, or `qa-mew` when ownership is unambiguous.
+2. **Specification:** every implementation card records its `main` base SHA,
+   objective, owned paths, non-goals, runnable completion conditions, required
+   checks, human-only checks, approval boundaries, and an isolated
+   `task/*` branch/worktree. Missing material product decisions block the card;
+   minor implementation choices use the safest reversible default.
+3. **Execution:** `system-dialga` owns gameplay/runtime implementation;
+   `art-zacian` owns art/content pipeline work. One writer owns a path at a
+   time. Workers never directly edit `.uasset`/`.umap`, spend credits, expose
+   credentials, or perform approval-gated remote actions.
+4. **Independent verification:** every authored candidate has a dependent
+   `qa-mew` card. QA independently inspects the diff and runs the applicable
+   Build/Test/Commandlet gates. Automatic PASS never closes listed Editor/PIE
+   observations.
+5. **Handoff and integration:** worker summaries include changed files, exact
+   commands, exit codes, evidence paths, residual risks, and the candidate
+   branch/SHA. Passing candidates may be fast-forward pushed to `task/*` or
+   consolidated in `review/*`; `main` integration still requires owner
+   approval.
+6. **Failure behavior:** two consecutive infrastructure/worker failures block
+   the card with evidence instead of retrying forever. A failed QA card returns
+   findings to the owning implementation role; approval-boundary failures stop
+   and are reported to Rayquaza.
+7. **Reporting:** Rayquaza reports `완료 / 검증 / 사람 확인 필요 / 막힘 /
+   결정 필요` and mentions the configured Project Tamer completion role.
+
+A minimal end-to-end automation smoke is complete only when a harmless card is
+created on `project-tamer`, claimed by its assigned profile, completed with a
+structured result, followed by a dependent `qa-mew` card that independently
+passes, with both run histories retained.
 
 ## Session Start
 
