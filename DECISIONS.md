@@ -638,3 +638,20 @@ Editor authoring.
 3. Cleanup is local-only and exact-path scoped. Never remove owner-created
    logs, evidence required by an incomplete escalation, or unrelated temporary
    artifacts merely because they share a parent directory.
+
+## D-0041 (2026-08-13) — Tripo candidates enter through a reproducible quarantine contract
+
+1. Tripo Studio downloads and OpenAPI results first enter a hash-addressed,
+   Git-ignored quarantine. They never become product assets merely because a
+   generation or download succeeded.
+2. A versioned manifest records prompt/input references, task or Studio
+   reference, model version, timestamp, cost, license evidence, technical
+   budget, intended asset type/name, and a `/Game/Tamer/**` destination.
+3. Only candidates passing GLB structural/budget checks and the explicit
+   license review gate receive byte-identical intermediate and Unreal import
+   staging copies. Unreal Editor import and visual/PIE review remain human
+   gates; this tooling never creates or modifies `.uasset` files.
+4. The Tripo API adapter follows the official v3 endpoint split and refuses
+   direct paid task creation without an explicit local `--approve-paid` flag.
+   Tests use `TRIPO_API_BASE` with localhost mock endpoints only; secrets stay
+   in `TRIPO_API_KEY` or the ignored local `.env`.

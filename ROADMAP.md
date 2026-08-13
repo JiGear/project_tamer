@@ -8,6 +8,17 @@ C++ is introduced only after a Blueprint implementation proves the need.
 
 ## Cursor
 
+- **2026-08-13 T01 Tripo Bridge:** a local Art tooling side slice now collects
+  Tripo Studio/API GLBs through a versioned provenance/license/budget manifest,
+  validates GLB v2 structure and technical limits, and promotes eligible files
+  as byte-identical quarantine → intermediate → Unreal import staging copies.
+  The handoff contract permits only `/Game/Tamer/**`, never writes `.uasset`,
+  and keeps actual visual import/PIE adoption human-gated. The existing v3 API
+  adapter now has an explicit paid-call guard and a localhost-overridable base;
+  syntax, six offline/mock tests, dry-run, hash identity, and the legacy asset
+  pipeline QA pass. No paid task or remote change was made. Product cursor
+  remains the pre-existing M5/C05/R1/Q01 residual queue.
+
 - **2026-08-08 R1 route/visibility correction:** `BP_Trainer` now has an
   idempotently bootstrapped third-person `TamerCameraBoom` +
   `TamerFollowCamera`; cold audits see one of each while the mesh remains
@@ -286,6 +297,7 @@ C++ is introduced only after a Blueprint implementation proves the need.
 | R1 | Roguelike Phase 1 — run loop, branching map, capture, data layer | C05 | complex | IN PROGRESS (native route/event run integrated with the three-wave arena; 30-monster/5-zone DataTables and deterministic smoke pass; capture and human PIE remain) |
 | R2 | Roguelike Phase 2 — evolution, elements, synergy, trainer/base meta | R1 | complex | PLANNED |
 | R3 | Roguelike Phase 3 — desire augments, synergy, boss purify | R2 | complex | PLANNED |
+| T01 | Tripo collection, validation, and Unreal staging bridge | — (Art tooling side slice) | simple | DONE (offline/mock gates; real candidate Editor review remains per asset) |
 
 ## Roguelike Demo Track (post-M5, portfolio target)
 

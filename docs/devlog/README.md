@@ -24,6 +24,7 @@ driver, or blue-screen troubleshooting.
 | [Day 13](day-13-2026-08-06.md) | 2026-08-06 | M5/D-0022 recipient and selection-preservation baseline owner-PIE passed | Create C05 canonical command Enums, then `S_TamerCommandEvent` |
 | [Day 14](day-14-2026-08-07.md) | 2026-08-07 | A02 target clips regenerated; Idle/Move/Jump and explicit action events wired; audit 8/8, UBT and all Blueprints compile-clean | Reopen Editor and visually confirm Idle/Jump/Death in the deferred consolidated PIE pass |
 | [Day 15](day-15-2026-08-08.md) | 2026-08-08 | Q01 audio, Episode 1 dressing/ambience/leaf, and route presentation integrated; all automatic gates clean | Create a finite pause-safe route-confirm Niagara, then consolidated PIE |
+| [Day 16](day-16-2026-08-13.md) | 2026-08-13 | T01 Tripo collection/validation/Unreal staging bridge offline and mock gates pass | Collect the first real no-cost/owner-approved candidate, then perform its Editor import review |
 
 ## Entry Contract
 

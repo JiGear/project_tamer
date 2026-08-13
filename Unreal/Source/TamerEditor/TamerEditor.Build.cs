@@ -15,6 +15,7 @@ public class TamerEditor : ModuleRules
             "BlueprintGraph",
             "SlateCore",
             "AssetRegistry",
+            "AssetTools",
             "GameplayTags",
             "TamerRuntime"
         });

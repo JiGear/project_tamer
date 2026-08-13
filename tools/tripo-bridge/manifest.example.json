@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "asset_id": "MON_TripoExample",
+  "display_name": "Tripo example creature",
+  "source": {
+    "provider": "tripo",
+    "task_id": "replace-with-task-id-or-remove",
+    "studio_download_reference": "replace-with-studio-project-or-download-reference",
+    "generated_at": "2026-08-13T00:00:00Z",
+    "model_version": "v3.1-20260211"
+  },
+  "provenance": {
+    "prompt": "Record the exact prompt used to generate the model.",
+    "input_references": ["local-reference-filename.png"],
+    "cost_status": "unknown",
+    "credits": 0
+  },
+  "license": {
+    "label": "Record the applicable Tripo plan/terms or asset license",
+    "source_url": "https://www.tripo3d.ai/terms-of-use",
+    "commercial_use_reviewed": false,
+    "notes": "Set commercial_use_reviewed only after a human review."
+  },
+  "intended_unreal": {
+    "asset_name": "SK_MON_TripoExample",
+    "destination": "/Game/Tamer/Art/Creatures/MON_TripoExample",
+    "asset_type": "skeletal_mesh"
+  },
+  "technical_budget": {
+    "max_triangles": 20000,
+    "max_materials": 8,
+    "max_textures": 24,
+    "target_height_m": 1.2,
+    "height_tolerance_m": 0.05
+  }
+}

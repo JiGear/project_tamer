@@ -2,6 +2,17 @@
 
 ## Current State
 
+- Day 16 T01 Tripo Bridge is implemented as a local-only Art tooling slice.
+  Tripo Studio/manual GLBs and the existing OpenAPI adapter now converge on a
+  manifest-backed, SHA-256-addressed quarantine → intermediate → Unreal import
+  staging contract. Structural/budget/license gates protect promotion, target
+  paths are restricted to `/Game/Tamer/**`, and `.uasset` is never written.
+  Direct API calls fail closed without `--approve-paid`; six offline/localhost
+  mock tests, dry-run, syntax, byte-identity, ignore, whitespace, and existing
+  asset-pipeline QA gates pass. No real Tripo task, credit, account, remote, or
+  product asset mutation occurred. Actual candidate import/visual PIE remains a
+  per-asset human gate. Product cursor remains unchanged.
+
 - Day 15 R1 route/visibility correction is implemented on local `main` as an
   uncommitted candidate. The Trainer invisibility report was not a missing mesh
   or animation asset: `BP_TamerGameMode` spawns `BP_Trainer`, but neither the

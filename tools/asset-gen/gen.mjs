@@ -7,20 +7,21 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 
 // Provider URLs and defaults are intentionally centralized: update these when APIs change.
-const TRIPO_API_BASE = 'https://openapi.tripo3d.ai/v3';
-const TRIPO_UPLOAD_ENDPOINT = `${TRIPO_API_BASE}/files`;
-const TRIPO_TASK_ENDPOINT = `${TRIPO_API_BASE}/tasks`;
+const DEFAULT_TRIPO_API_BASE = 'https://openapi.tripo3d.ai/v3';
+const tripoApiBase = () => (process.env.TRIPO_API_BASE || DEFAULT_TRIPO_API_BASE).replace(/\/$/, '');
+const tripoUploadEndpoint = () => `${tripoApiBase()}/files`;
+const tripoTaskEndpoint = () => `${tripoApiBase()}/tasks`;
 const DEFAULT_TRIPO_MODEL_VERSION = 'v3.0-20250812';
 const TRIPO_POLL_INTERVAL_MS = 5_000;
 const TRIPO_TIMEOUT_MS = 10 * 60_000;
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
-const DOTENV_PATH = path.join(SCRIPT_DIR, '.env');
+const DOTENV_PATH = path.join(SCRIPT_DIR, 'Tripo.env');
 
 function usage() {
   return `Usage:
-  node tools/asset-gen/gen.mjs multiview --image <path.png> --out-dir <folder> [--json]
-  node tools/asset-gen/gen.mjs model (--image <path.png> | --views-dir <folder>) [--texture true] [--model-version <id>] --out <path.glb> [--json]`;
+  node tools/asset-gen/gen.mjs multiview --image <path.png> --out-dir <folder> --approve-paid [--json]
+  node tools/asset-gen/gen.mjs model (--image <path.png> | --views-dir <folder>) [--texture true] [--model-version <id>] --out <path.glb> --approve-paid [--json]`;
 }
 
 function fail(message) {
@@ -34,8 +35,8 @@ function parseArgs(tokens) {
     const token = rest[index];
     if (!token.startsWith('--')) fail(`Unexpected argument: ${token}\n${usage()}`);
     const name = token.slice(2);
-    if (name === 'json') {
-      options.json = true;
+    if (name === 'json' || name === 'approve-paid') {
+      options[name] = true;
       continue;
     }
     const value = rest[index + 1];
@@ -116,7 +117,7 @@ async function readJson(response, description) {
 async function uploadTripoImage(image) {
   const form = new FormData();
   form.append('file', new Blob([image.bytes], { type: image.mimeType }), path.basename(image.absolutePath));
-  const response = await fetch(TRIPO_UPLOAD_ENDPOINT, {
+  const response = await fetch(tripoUploadEndpoint(), {
     method: 'POST',
     headers: { Authorization: `Bearer ${requiredEnv('TRIPO_API_KEY')}` },
     body: form,
@@ -128,7 +129,7 @@ async function uploadTripoImage(image) {
 }
 
 async function createTripoTask(endpoint, body, description) {
-  const response = await fetch(`${TRIPO_API_BASE}${endpoint}`, {
+  const response = await fetch(`${tripoApiBase()}${endpoint}`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${requiredEnv('TRIPO_API_KEY')}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
@@ -148,7 +149,7 @@ function tripoModelUrl(task) {
 async function pollTripoTask(taskId, requireModel = true) {
   const startedAt = Date.now();
   while (Date.now() - startedAt < TRIPO_TIMEOUT_MS) {
-    const response = await fetch(`${TRIPO_TASK_ENDPOINT}/${encodeURIComponent(taskId)}`, {
+    const response = await fetch(`${tripoTaskEndpoint()}/${encodeURIComponent(taskId)}`, {
       headers: { Authorization: `Bearer ${requiredEnv('TRIPO_API_KEY')}` },
     });
     const result = await readJson(response, 'Tripo task status request');
@@ -169,6 +170,7 @@ async function pollTripoTask(taskId, requireModel = true) {
 }
 
 async function runModel(options) {
+  if (!options['approve-paid']) fail('Refusing a paid Tripo request without --approve-paid. Use the asset runner --approve-tripo gate or approve the direct call explicitly.');
   const output = requiredOption(options, 'out');
   const texture = parseBoolean(options.texture, true);
   let endpoint = '/generation/image-to-model';
@@ -197,11 +199,12 @@ async function runModel(options) {
 }
 
 async function runMultiview(options) {
+  if (!options['approve-paid']) fail('Refusing a paid Tripo request without --approve-paid. Use the asset runner --approve-tripo gate or approve the direct call explicitly.');
   const image = await readImage(requiredOption(options, 'image'));
   const outDir = path.resolve(requiredOption(options, 'out-dir'));
   const taskId = await createTripoTask('/generation/image-to-multiview', { input: await uploadTripoImage(image) }, 'Tripo multiview task creation');
   const completed = await pollTripoTask(taskId, false);
-  const taskResponse = await fetch(`${TRIPO_TASK_ENDPOINT}/${encodeURIComponent(taskId)}`, { headers: { Authorization: `Bearer ${requiredEnv('TRIPO_API_KEY')}` } });
+  const taskResponse = await fetch(`${tripoTaskEndpoint()}/${encodeURIComponent(taskId)}`, { headers: { Authorization: `Bearer ${requiredEnv('TRIPO_API_KEY')}` } });
   const task = (await readJson(taskResponse, 'Tripo multiview result request')).data;
   const output = task?.output || {};
   const names = { front: output.front_view_url, left: output.left_view_url, back: output.back_view_url, right: output.right_view_url };
