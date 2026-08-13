@@ -13,6 +13,8 @@
   product asset mutation occurred. Actual candidate import/visual PIE remains a
   per-asset human gate. Product cursor remains unchanged.
 
+- Continuity correction for exact base `81a0674`: that commit did contain seven SlimeGreen `.uasset`/`.umap` product packages and one candidate input PNG. It did not contain a source GLB, candidate manifest/handoff, task/download reference, prompt, timestamp/model, cost/credit record, or reviewed license/plan. The remediation successor removes those eight files, forbids reliance on the opaque packages, and records their exact rejected hashes in `docs/assets/slimegreen-tripo-quarantine-81a0674.md`. Editor load/cook and rendered visual acceptance remain unperformed human-owner gates for any future, fully sourced candidate.
+
 - Day 15 R1 route/visibility correction is implemented on local `main` as an
   uncommitted candidate. The Trainer invisibility report was not a missing mesh
   or animation asset: `BP_TamerGameMode` spawns `BP_Trainer`, but neither the

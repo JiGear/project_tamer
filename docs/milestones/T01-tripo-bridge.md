@@ -72,3 +72,7 @@ Tested from local `main` base/head `e42f2eef0bb29a38aba2423708f062052719d4b5` (w
 
 No real Tripo task, paid credit, external upload, Unreal mutation, `.uasset`
 write, remote change, commit, or push occurred.
+
+## Post-commit correction — SlimeGreen at `81a0674`
+
+The statement above is scoped to the original T01 tooling run. Exact base `81a06744f810c2b3be83133d9d06fd0a4c4a2acf` later committed seven SlimeGreen product packages and an input PNG without a source GLB, candidate manifest, handoff, task/download reference, prompt, timestamp/model, cost/credits, or reviewed license/plan. The remediation successor removes those eight files; their hashes and the provenance FAIL matrix are recorded in `docs/assets/slimegreen-tripo-quarantine-81a0674.md`. The bridge remains DONE as offline tooling, but SlimeGreen product adoption is rejected pending a new source-hashed collection and human Editor load/cook/rendered-visual review.

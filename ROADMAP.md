@@ -19,6 +19,8 @@ C++ is introduced only after a Blueprint implementation proves the need.
   pipeline QA pass. No paid task or remote change was made. Product cursor
   remains the pre-existing M5/C05/R1/Q01 residual queue.
 
+- **2026-08-13 SlimeGreen provenance remediation:** exact base `81a0674` contained seven SlimeGreen product packages and one input PNG, despite the T01 continuity text above. No candidate-specific task/download reference, prompt, timestamp/model, cost/credit, license/plan review, source GLB, source SHA-256, or handoff existed. The successor candidate therefore removes all eight files from product adoption and records their rejected hashes in `docs/assets/slimegreen-tripo-quarantine-81a0674.md`. A newly manifested, source-hashed candidate plus human Editor load/cook and visual review is required before any SlimeGreen product adoption.
+
 - **2026-08-08 R1 route/visibility correction:** `BP_Trainer` now has an
   idempotently bootstrapped third-person `TamerCameraBoom` +
   `TamerFollowCamera`; cold audits see one of each while the mesh remains
