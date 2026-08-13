@@ -5,9 +5,13 @@ Both Claude Code and Codex sessions follow it. `CLAUDE.md` only points here.
 
 ## Scope And Safety
 
-- This is a local test lab. All work is **local-only**: no push, no remote, no
-  CI, no publishing, no visibility changes. "Isolated branch workflow" means
-  local git branches and worktrees, never GitHub Actions or remote branches.
+- This is a private development lab. AI workers may push ordinary fast-forward
+  updates to `task/*` and `review/*` branches for durable handoff and owner
+  inspection. `main` merge/push, PR merge, tags/releases, remote branch
+  deletion, force/non-fast-forward push, CI/deployment changes, publishing, and
+  visibility changes still require explicit owner approval. "Isolated branch
+  workflow" means task-specific branches and worktrees; remote task/review
+  branches are handoff candidates, never authorization to merge or release.
 - Product code is the Unreal Engine project under `Tamer/` — `Tamer/Source/**`
   (C++, Codex-authored) plus editor assets `Tamer/Content/**` and `Tamer/Config/**`
   (human-authored: BP / BT / BB / widgets / Niagara / input). Harness files are

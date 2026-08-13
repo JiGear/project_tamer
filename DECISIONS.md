@@ -1,5 +1,15 @@
 # Decisions (append-only)
 
+## D-0037 (2026-08-13) — Remote task/review branch handoff policy
+
+The owner authorized AI workers to push ordinary fast-forward updates to
+`task/*` and `review/*` branches so 24-hour VPS work is durable and reviewable
+from the Windows workstation and GitHub. This authorization does not include
+`main` merge/push, PR merge, tags/releases, remote branch deletion,
+force/non-fast-forward push, CI/deployment changes, publishing, or visibility
+changes; those remain owner-gated. Windows remains the Unreal Build,
+Editor/PIE, and binary-asset validation environment.
+
 ## D-0001 (TODO date) — Harness adoption
 
 This project adopted the orchestration harness (see `.harness-version`).
