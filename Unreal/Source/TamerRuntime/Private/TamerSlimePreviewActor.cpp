@@ -2,17 +2,15 @@
 
 #include "Components/SceneComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Engine/World.h"
 
 ATamerSlimePreviewActor::ATamerSlimePreviewActor()
 {
     PrimaryActorTick.bCanEverTick = true;
-
     SceneRoot = CreateDefaultSubobject<USceneComponent>(TEXT("SceneRoot"));
     SetRootComponent(SceneRoot);
-
     AnimatedRoot = CreateDefaultSubobject<USceneComponent>(TEXT("AnimatedRoot"));
     AnimatedRoot->SetupAttachment(SceneRoot);
-
     MeshComponent = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("SlimeMesh"));
     MeshComponent->SetupAttachment(AnimatedRoot);
     MeshComponent->SetCollisionEnabled(ECollisionEnabled::NoCollision);
@@ -24,6 +22,7 @@ void ATamerSlimePreviewActor::BeginPlay()
 {
     Super::BeginPlay();
     PatrolOrigin = GetActorLocation();
+    PatrolPlaneZ = PatrolOrigin.Z;
     if (PreviewMesh)
     {
         MeshComponent->SetStaticMesh(PreviewMesh);
@@ -41,26 +40,31 @@ void ATamerSlimePreviewActor::BeginPlay()
 void ATamerSlimePreviewActor::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (!FMath::IsFinite(DeltaSeconds) || DeltaSeconds <= 0.0f) return;
+    const float SafeDelta = FMath::Min(DeltaSeconds, 0.25f);
+    AttackClock += SafeDelta;
+    if (AttackElapsed < 0.0f && AttackClock >= AttackInterval) { AttackClock = 0.0f; AttackElapsed = 0.0f; }
 
-    AttackClock += DeltaSeconds;
-    if (AttackElapsed < 0.0f && AttackClock >= AttackInterval)
-    {
-        AttackClock = 0.0f;
-        AttackElapsed = 0.0f;
-    }
+    FTamerSlimeLocomotionConfig Config;
+    Config.PatrolDistance = PatrolDistance;
+    Config.MaxSpeed = PatrolSpeed;
+    Config.Acceleration = PatrolAcceleration;
+    Config.Deceleration = PatrolDeceleration;
+    Config.TurnCompressionDuration = TurnCompressionDuration;
+    Config.StrideLength = StrideLength;
+    const bool bAttackActive = AttackElapsed >= 0.0f;
+    const FTamerSlimeLocomotionOutput Locomotion = FTamerSlimeLocomotion::Step(Config, LocomotionState, SafeDelta, bAttackActive);
 
-    MovePhase += DeltaSeconds * 7.0f;
     float ForwardOffset = 0.0f;
-    float VerticalOffset = FMath::Max(0.0f, FMath::Sin(MovePhase)) * 22.0f;
-    FVector VisualScale(1.0f + 0.06f * FMath::Cos(MovePhase), 1.0f + 0.06f * FMath::Cos(MovePhase), 1.0f - 0.09f * FMath::Cos(MovePhase));
-
+    float VerticalOffset = Locomotion.VerticalOffset;
+    FVector VisualScale = Locomotion.VisualScale;
     if (AttackElapsed >= 0.0f)
     {
-        AttackElapsed += DeltaSeconds;
+        AttackElapsed += SafeDelta;
         if (AttackElapsed < 0.42f)
         {
             const float Alpha = AttackElapsed / 0.42f;
-            VisualScale = FMath::Lerp(FVector(1.0f), FVector(1.24f, 1.24f, 0.62f), FMath::Sin(Alpha * UE_PI * 0.5f));
+            VisualScale = FMath::Lerp(FVector::OneVector, FVector(1.24f, 1.24f, 0.62f), FMath::Sin(Alpha * UE_PI * 0.5f));
             VerticalOffset = 0.0f;
         }
         else if (AttackElapsed < 0.70f)
@@ -76,23 +80,22 @@ void ATamerSlimePreviewActor::Tick(float DeltaSeconds)
             ForwardOffset = (1.0f - Alpha) * 185.0f;
             VisualScale = FMath::Lerp(FVector(1.18f, 1.18f, 0.72f), FVector::OneVector, Alpha);
         }
-        else
-        {
-            AttackElapsed = -1.0f;
-        }
-    }
-    else
-    {
-        PatrolOffset += PatrolDirection * PatrolSpeed * DeltaSeconds;
-        if (FMath::Abs(PatrolOffset) >= PatrolDistance)
-        {
-            PatrolOffset = FMath::Clamp(PatrolOffset, -PatrolDistance, PatrolDistance);
-            PatrolDirection *= -1.0f;
-            SetActorRotation(PatrolDirection > 0.0f ? FRotator::ZeroRotator : FRotator(0.0f, 180.0f, 0.0f));
-        }
+        else AttackElapsed = -1.0f;
     }
 
-    SetActorLocation(PatrolOrigin + FVector(PatrolOffset, 0.0f, 0.0f));
+    const float CurrentFacing = FMath::Cos(FMath::DegreesToRadians(GetActorRotation().Yaw));
+    if (!bAttackActive && static_cast<float>(Locomotion.Direction) * CurrentFacing < 0.0f)
+        SetActorRotation(Locomotion.Direction > 0 ? FRotator::ZeroRotator : FRotator(0.0f, 180.0f, 0.0f));
+
+    const FVector HorizontalLocation = PatrolOrigin + FVector(Locomotion.Offset, 0.0f, 0.0f);
+    FHitResult FloorHit;
+    FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(TamerSlimeFloor), false, this);
+    const FVector TraceStart(HorizontalLocation.X, HorizontalLocation.Y, PatrolPlaneZ + FloorTraceDistance * 0.5f);
+    const FVector TraceEnd(HorizontalLocation.X, HorizontalLocation.Y, PatrolPlaneZ - FloorTraceDistance);
+    if (GetWorld() && GetWorld()->LineTraceSingleByChannel(FloorHit, TraceStart, TraceEnd, ECC_Visibility, QueryParams) && FloorHit.bBlockingHit && FMath::IsFinite(FloorHit.ImpactPoint.Z))
+        PatrolPlaneZ = FMath::FInterpConstantTo(PatrolPlaneZ, FloorHit.ImpactPoint.Z, SafeDelta, FloorFollowSpeed);
+
+    SetActorLocation(FVector(HorizontalLocation.X, HorizontalLocation.Y, PatrolPlaneZ), false, nullptr, ETeleportType::None);
     AnimatedRoot->SetRelativeLocation(FVector(ForwardOffset, 0.0f, VerticalOffset));
     AnimatedRoot->SetRelativeScale3D(VisualScale);
 }
